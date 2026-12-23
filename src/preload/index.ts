@@ -225,6 +225,11 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     learn: (projectId: string, name: string) => ipcRenderer.invoke('dossier:learn', projectId, name)
   },
   ledger: { read: () => ipcRenderer.invoke('ledger:read') },
+  morning: {
+    read: () => ipcRenderer.invoke('morning:read'),
+    online: () => ipcRenderer.invoke('morning:online'),
+    write: () => ipcRenderer.invoke('morning:write')
+  },
   projectDocs: {
     add: (projectId: string) => ipcRenderer.invoke('project-docs:add', projectId),
     addFolder: (projectId: string) => ipcRenderer.invoke('project-docs:add-folder', projectId),

@@ -7,6 +7,7 @@ import { RUN_PREVIEW_MAX } from '../shared/automationLog'
 import { notesNote } from '../shared/automationNotes'
 import {
   DIGEST_ID,
+  MORNING_ID,
   newAttempt,
   heldUntil,
   dueTime,
@@ -51,9 +52,10 @@ import { shouldWaitForCharger } from '../shared/battery'
 import { readBattery } from './battery'
 import { upcomingEventRun } from './eventAutomation'
 import { eventKey } from '../shared/eventAutomation'
+import { prepareMorning } from './morning'
 import { commentOnTable, isMonthClose, saveMonthClose, tableFor } from './monthCloseRun'
 
-/** The automation just prepared, for whoever has to notify. */
+/** The automation just prepared, for whoever has to notify. `chatId` is empty for the morning sheet, which is not a chat. */
 export type Finished = { automazione: Automation; chatId: string }
 
 /** True while one is running, so that two checks do not overlap. */
@@ -312,6 +314,30 @@ export function noteMissedRuns(now = new Date()): void {
 }
 
 /**
+ * Prepares the morning sheet at its time. It has no chat: the notice opens the page.
+ *
+ * @param run - the automation and its appointment
+ * @param now - the current moment
+ * @param onFinished - told when the page is ready
+ */
+async function runMorning(
+  { automazione: automation, previsto: planned }: DueRun,
+  now: Date,
+  onFinished: (finished: Finished) => void
+): Promise<void> {
+  recordOutcome(automation.id, newAttempt(automation, planned, now))
+  const startedAt = Date.now()
+  const text = await prepareMorning()
+  recordOutcome(automation.id, { ...newAttempt(automation, planned, now), fatto: true })
+  // ! The history travels to the phone: it says that the page is ready, not what is on it.
+  logRun(automation.id, startedAt, false, undefined, computerTexts().morning.onComputer)
+  const signature = fingerprint(text)
+  recordSignature(automation.id, signature)
+  if (shouldAnnounce(automation, signature)) onFinished({ automazione: automation, chatId: '' })
+  publish({ type: 'cambiato' })
+}
+
+/**
  * Runs the automation that is waiting, if it is time and the model is free.
  * One at a time: the others get their turn in later rounds.
  *
@@ -328,6 +354,12 @@ export async function checkAutomations(
   working = true
   let keepAwake: number | undefined
   try {
+    // ! Before looking for the model: the page comes out also without it, only without its two lines.
+    const morning = nextDueRun(
+      scheduled().filter(({ id }) => id === MORNING_ID),
+      now
+    )
+    if (morning) return await runMorning(morning, now, onFinished)
     // A model that does not respond does not count as an attempt: retried next round.
     if (!(await ollamaStatus(getSettings())).online || replyInProgress()) return
     // Read again: during the wait it may have been turned off or moved.

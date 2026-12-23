@@ -10,6 +10,7 @@ import { isQuickShortcut } from './quickShortcut'
 import { MODES, type ChatStart, type Attachment, type Mode, type Settings, type ReplyVersion } from './types'
 import {
   LOCK_MINUTES,
+  ONLINE_QUERY_MAX,
   ASK_TEXT_MAX,
   PROCEDURE_ID_MAX,
   AUTO_COPY_FOLDER_MAX,
@@ -158,6 +159,8 @@ const CHECKS: Record<keyof Settings, Check> = {
   telegramUsers: isString(TELEGRAM_USERS_MAX),
   telegramAutomations: isBoolean,
   waitForCharger: isBoolean,
+  morningPlace: isString(ONLINE_QUERY_MAX),
+  morningNews: isBoolean,
   devicePermissions: isObject,
   automationsPausedUntil: (value) => isNumber(value) && (value as number) <= Date.now() + AUTOMATION_PAUSE_MAX_MS,
   retentionDays: isNumber,

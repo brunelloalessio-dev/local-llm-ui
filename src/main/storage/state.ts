@@ -41,6 +41,8 @@ export let data: PersistedState = {
     telegramAutomations: false,
     automationsPausedUntil: 0,
     waitForCharger: true,
+    morningPlace: '',
+    morningNews: false,
     devicePermissions: NO_PERMISSIONS,
     retentionDays: 30,
     keepVoiceNotes: false,

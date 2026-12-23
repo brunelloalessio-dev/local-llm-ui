@@ -49,6 +49,7 @@ import { contract } from './en/contract'
 import { dossier } from './en/dossier'
 import { minutes } from './en/minutes'
 import { ledger } from './en/ledger'
+import { morning } from './en/morning'
 import { paper } from './en/paper'
 import { warranty } from './en/warranty'
 import { quick } from './en/quick'
@@ -191,6 +192,7 @@ export const en: Testi = {
   dossier,
   minutes,
   ledger,
+  morning,
   paper,
   warranty,
   pdfPassword,

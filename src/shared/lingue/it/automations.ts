@@ -211,6 +211,10 @@ export const automations = {
   replyReady: (name: string) => `«${name}»: la risposta è pronta.`,
   /** The ready-made automations, by their id. */
   presets: {
+    'pronta-mattino': {
+      nome: 'Il foglio del mattino',
+      richiesta: 'Prepara il foglio del mattino: impegni di oggi, scadenze, promemoria e cosa aspetta me.'
+    },
     'pronta-notizie': {
       nome: 'Notizie a pranzo',
       richiesta:

@@ -1,3 +1,4 @@
+import { showMorning } from '../components/morning/morningStore'
 import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import type { ChatEvent, OllamaStatus, PersistedState } from '../../../shared/types'
 import { rememberServer } from '../remoteClient'
@@ -98,6 +99,7 @@ export function useConnection({
     const offCommand = window.lume.onCommand((command) => {
       if (command === 'settings') setSettingsOpen(true)
       if (command === 'new-chat') handlers.current.newChat()
+      if (command === 'morning') showMorning(true)
       if (command.startsWith('ask:')) handlers.current.askText(command.slice('ask:'.length))
       if (command.startsWith('apri:')) handlers.current.openChat(command.slice('apri:'.length))
     })

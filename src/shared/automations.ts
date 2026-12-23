@@ -434,12 +434,25 @@ export function digestTimeOf(automations: Automation[]): string {
 
 /** The ready-made automation that prepares the month's closing from a project's documents. */
 export const MONTH_CLOSE_ID = 'pronta-chiusura-mese'
+/** The ready-made automation that prepares the morning sheet. ! It writes no chat: the page stays in the window. */
+export const MORNING_ID = 'pronta-mattino'
 
 /**
  * The proposals shown switched off in the list. The id is fixed: once saved, a proposal
  * is not offered again even if renamed, and it comes back when deleted.
  */
 export const READY_AUTOMATIONS: ReadyAutomation[] = [
+  {
+    id: MORNING_ID,
+    ...ITALIAN.presets[MORNING_ID],
+    ora: '07:00',
+    giorni: [0, 1, 2, 3, 4, 5, 6],
+    quadernoId: '',
+    // The Calendar and the documents are on the page: weather and news are read by the program.
+    webSearch: false,
+    mode: 'chat',
+    attiva: false
+  },
   {
     id: 'pronta-notizie',
     ...ITALIAN.presets['pronta-notizie'],

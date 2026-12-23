@@ -1,5 +1,6 @@
 import { ChevronLeft } from 'lucide-react'
-import { shownName } from '../../../../shared/automations'
+import { MORNING_ID, shownName } from '../../../../shared/automations'
+import { useLanguage } from '../../language'
 import { Sheet } from '../common/Sheet'
 import { AutomationActions } from './AutomationActions'
 import { AutomationAlert } from './AutomationAlert'
@@ -19,7 +20,10 @@ import { useAutomationSheetState } from './automationSheet'
  */
 export function AutomationForm() {
   const { draft, saved, texts, readOnly, errorText, show, save } = useAutomationSheetState()
+  const inside = useLanguage().testi.morning.chosenInside
   if (!draft) return null
+  // The morning sheet is put together by Fioca: only when it comes and how it tells can change.
+  const morning = draft.id === MORNING_ID
   return (
     <Sheet title={saved ? shownName(saved, texts) : texts.newTitle}>
       <form
@@ -35,13 +39,14 @@ export function AutomationForm() {
           {texts.all}
         </button>
         <fieldset disabled={readOnly} className="space-y-3 disabled:opacity-60">
+          {morning && <p className="text-white/70">{inside}</p>}
           <AutomationFields />
-          <AutomationTrigger />
-          <AutomationFolder />
+          {!morning && <AutomationTrigger />}
+          {!morning && <AutomationFolder />}
           <AutomationRepeat />
-          <AutomationChoices />
+          {!morning && <AutomationChoices />}
           <AutomationAlert />
-          <AutomationNotes />
+          {!morning && <AutomationNotes />}
         </fieldset>
         {errorText && <p className="text-xs leading-5 text-red-300">{errorText}</p>}
         <AutomationActions />

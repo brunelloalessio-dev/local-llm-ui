@@ -17,11 +17,12 @@ const HABITS = [
   },
   {
     id: 'limit',
-    where: (file) => file.startsWith('src/') && /\.tsx?$/.test(file) && file !== 'src/shared/limits.ts',
+    where: (file) =>
+      file.startsWith('src/') && /\.tsx?$/.test(file) && !/^src\/shared\/limits(Papers)?\.ts$/.test(file),
     // `const X_MAX = 8`, `export const NAME_MIN_AGE = 5 * 60`: a name with MAX, MIN or LIMIT as a whole word.
     line: /^\s*(?:export\s+)?const\s+[A-Z][A-Z0-9_]*_(?:MAX|MIN|LIMIT)(?![A-Z])[A-Z0-9_]*\s*(?::[^=]+)?=\s*[\d(]/,
     advice:
-      'un limite numerico scritto nel file: i limiti stanno in src/shared/limits.ts (restano qui solo le soglie di un formato)'
+      'un limite numerico scritto nel file: i limiti stanno in src/shared/limits.ts e limitsPapers.ts (restano qui solo le soglie di un formato)'
   },
   {
     id: 'typeof',

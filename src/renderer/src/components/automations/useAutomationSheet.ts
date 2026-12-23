@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { type ReadyAutomation } from '../../../../shared/automations'
+import { useCloseSheet } from '../common/closeSheet'
+import { showMorning } from '../morning/morningStore'
+import { MORNING_ID, type ReadyAutomation } from '../../../../shared/automations'
 import { type AutomationResult } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useAutomations } from './automationsState'
@@ -13,6 +15,7 @@ import { draftChanged, newDraft, type Draft } from './automationDraft'
 export function useAutomationSheet() {
   const host = useAutomations()
   const { testi } = useLanguage()
+  const close = useCloseSheet()
   const texts = testi.automations
   // A proposal from the chat opens straight in the form, as a new automation switched on.
   const [draft, setDraft] = useState<Draft | null>(() =>
@@ -35,6 +38,11 @@ export function useAutomationSheet() {
   const show = (next: Draft | null) => {
     setErrorText('')
     setDraft(next)
+  }
+  /** Opens the morning sheet in place of this one. */
+  const openMorning = () => {
+    close()
+    showMorning(true)
   }
   const saved = draft ? host.automations.find((automation) => automation.id === draft.id) : undefined
   const changed = draft ? draftChanged(draft, saved, texts) : false
@@ -60,7 +68,8 @@ export function useAutomationSheet() {
       setDraft({ ...draft, [field]: value })
     },
     save,
-    tryNow: () => tryDraft({ readOnly: host.readOnly, changed, save, draft, ask, onOpenChat: host.onOpenChat })
+    tryNow: () =>
+      tryDraft({ readOnly: host.readOnly, changed, save, draft, ask, onOpenChat: host.onOpenChat, openMorning })
   }
 }
 
@@ -125,6 +134,7 @@ async function saveDraft(
  * @param input.draft the draft, or null on the list
  * @param input.ask the call to the computer
  * @param input.onOpenChat opens the chat of the trial
+ * @param input.openMorning opens the morning sheet, which has no chat
  * @returns nothing
  */
 async function tryDraft(input: {
@@ -134,10 +144,13 @@ async function tryDraft(input: {
   draft: Draft | null
   ask: (operation: () => Promise<AutomationResult>) => Promise<AutomationResult | null>
   onOpenChat: (chatId: string, state: AutomationResult['state']) => void
+  openMorning: () => void
 }): Promise<void> {
   if (!input.draft) return
   // Try what is on screen: save first, if something changed.
   if (!input.readOnly && input.changed && !(await input.save())) return
+  // The morning sheet is a page of the window, not a chat: elsewhere the computer says where it opens.
+  if (input.draft.id === MORNING_ID && window.lume.morning) return input.openMorning()
   const result = await input.ask(() => window.lume.provaAutomazione(input.draft!.id))
   if (result?.chatId) input.onOpenChat(result.chatId, result.state)
 }

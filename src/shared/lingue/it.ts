@@ -48,6 +48,7 @@ import { contract } from './it/contract'
 import { dossier } from './it/dossier'
 import { minutes } from './it/minutes'
 import { ledger } from './it/ledger'
+import { morning } from './it/morning'
 import { paper } from './it/paper'
 import { warranty } from './it/warranty'
 import { quick } from './it/quick'
@@ -190,6 +191,7 @@ export const it = {
   dossier,
   minutes,
   ledger,
+  morning,
   paper,
   warranty,
   pdfPassword,

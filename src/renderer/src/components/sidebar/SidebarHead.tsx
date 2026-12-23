@@ -1,3 +1,4 @@
+import { MorningButton } from '../morning/MorningButton'
 import { KeptButton } from '../kept/KeptButton'
 import { LedgerButton } from '../ledger/LedgerButton'
 import { ListsButton } from '../lists/ListsButton'
@@ -65,6 +66,7 @@ export function SidebarHead() {
                   <span className="truncate">{labels.automazioni}</span>
                 </button>
               )}
+              <MorningButton />
               <WeekButton />
               <ListsButton />
               <KeptButton />

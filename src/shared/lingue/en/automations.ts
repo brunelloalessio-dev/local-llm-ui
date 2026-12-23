@@ -171,6 +171,10 @@ export const automations: Testi['automations'] = {
   },
   replyReady: (name: string) => `“${name}”: the answer is ready.`,
   presets: {
+    'pronta-mattino': {
+      nome: 'The morning sheet',
+      richiesta: 'Prepare the morning sheet: today’s appointments, deadlines, reminders and what is waiting for me.'
+    },
     'pronta-notizie': {
       nome: 'Lunchtime news',
       richiesta:

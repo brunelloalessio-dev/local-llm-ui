@@ -20,7 +20,7 @@ import {
   unregisterQuickShortcut
 } from './quickWindow'
 import { quickAccelerator, quickKeysLabel, type QuickShortcut } from '../shared/quickShortcut'
-import { longReplyChat, noteWindowReply } from './longReply'
+import { noteWindowReply } from './longReply'
 import { asksSmallWindow, startAddresses } from './openAddress'
 import { registerOriginals } from './originals'
 import { registerTalkIpc } from './talkBall'
@@ -38,17 +38,17 @@ import {
 } from 'electron'
 import { writeFileSync } from 'fs'
 import { join } from 'path'
-import { doneMessage } from '../shared/automations'
 import type { Body, OperationName } from '../shared/operations'
 import { MIN_WINDOW } from '../shared/windowBounds'
 import { savedBounds, saveBounds } from './windowBounds'
-import type { ChatEvent, ChatStart, Command, AlreadyAttached, SetupApi } from '../shared/types'
+import type { ChatStart, Command, AlreadyAttached, SetupApi } from '../shared/types'
 import { checkForUpdates } from './updater'
 import { autoCopyStatus, startAutoCopy } from './autoCopy'
 import { startRecordingSweep } from './storage/recordings'
 import { startMeaningIndex } from './semanticIdle'
 import { recoverUnfinished, saveBeforeQuit } from './reply/unfinished'
-import { startAutomations, type Finished } from './automationRunner'
+import { startAutomations } from './automationRunner'
+import { notices } from './notices'
 import { alsoToTelegram, startTelegram } from './bot/telegramResults'
 import { dockIcon } from './dockIcon'
 import { setAppMenu, trayMenu } from './appMenu'
@@ -62,14 +62,14 @@ import { handleMcp } from './mcp/ipc'
 import { exportChatPdf } from './exportPdf'
 import { exportChatDocx } from './exportDocx'
 import { shareChat } from './shareChat'
-import { startTimers, type Rang } from './timers'
+import { startTimers } from './timers'
 import { subscribe, publish } from './eventStream'
 import { setUpPaths, defaultPython } from './paths'
 import { SETUP } from './setup'
 import { hasAdHocSignature } from './signature'
 import { applyNetwork, remoteInfo, startRemote, stopRemote } from './remote'
 import { createService } from './service'
-import { getConversation, getSettings, getState, loadStore, updateSettings } from './store'
+import { getConversation, getSettings, loadStore, updateSettings } from './store'
 
 /** The window, if open, and the tray icon (not on Mac). */
 let mainWindow: BrowserWindow | null = null
@@ -204,55 +204,6 @@ function sendCommand(name: Command): void {
   else send()
 }
 
-/** Kept aside: a garbage-collected notification no longer responds to clicks. */
-const notifications = new Map<string, Notification>()
-
-/**
- * Notifies that an automation has written its chat.
- *
- * @param finished - the automation and its chat
- */
-function notifyFinished({ automazione: automation, chatId }: Finished): void {
-  // With the window in front, the new chat is already visible.
-  if (!Notification.isSupported() || mainWindow?.isFocused()) return
-  const notification = new Notification({ title: 'Fioca', body: doneMessage(automation, computerTexts().automations) })
-  // It opens that very chat, even if the click comes the next day.
-  notification.on('click', () => (getConversation(chatId) ? sendCommand(`apri:${chatId}`) : showWindow()))
-  notifications.set(automation.id, notification)
-  notification.show()
-}
-
-/**
- * Notifies that a timer set in a chat ran out, if the window is behind.
- *
- * @param rang - the chat and what it was for
- */
-function notifyTimer({ chatId, text }: Rang): void {
-  // Looking at another chat is not seeing this one: the notification is skipped only when it is already open.
-  const seen = mainWindow?.isFocused() && getState().activeId === chatId
-  if (!Notification.isSupported() || seen) return
-  const notification = new Notification({ title: 'Fioca', body: computerTexts().computer.timerRang(text) })
-  notification.on('click', () => (getConversation(chatId) ? sendCommand(`apri:${chatId}`) : showWindow()))
-  const key = `timer:${chatId}:${Date.now()}`
-  notification.on('close', () => notifications.delete(key))
-  notifications.set(key, notification)
-  notification.show()
-}
-
-/**
- * Notifies that a long answer asked for from the window is ready, if the window is behind.
- *
- * @param event - what happened in a reply
- */
-function notifyLongReply(event: ChatEvent): void {
-  const chatId = longReplyChat(event, Date.now())
-  if (!chatId || !Notification.isSupported() || mainWindow?.isFocused()) return
-  const notification = new Notification({ title: 'Fioca', body: computerTexts().computer.replyReady })
-  notification.on('click', () => sendCommand(`apri:${chatId}`))
-  notifications.set(`reply:${chatId}`, notification)
-  notification.show()
-}
-
 /** Outside the Mac there is no Dock: Fioca stays on in the notification area, for the phone. */
 function createTray(): void {
   if (onMac) {
@@ -303,13 +254,14 @@ app.whenReady().then(() => {
   createWindow()
   createTray()
   onLanguageChange(drawMenus)
-  startAutomations(alsoToTelegram(notifyFinished))
+  const { finished, timer, longReply } = notices(() => mainWindow, showWindow, sendCommand)
+  startAutomations(alsoToTelegram(finished))
   startTelegram()
   startAutoCopy()
   startRecordingSweep()
   startMeaningIndex()
-  startTimers(notifyTimer)
-  subscribe(notifyLongReply)
+  startTimers(timer)
+  subscribe(longReply)
   quickChoice = getSettings().quickShortcut
   registerQuickShortcut(quickChoice)
   app.on('will-quit', unregisterQuickShortcut)

@@ -16,7 +16,8 @@ import {
   LOCK_MINUTES_DEFAULT,
   TELEGRAM_TOKEN_MAX
 } from '../../shared/limits'
-import { boundedText } from '../../shared/validate'
+import { boundedText, oneLine } from '../../shared/validate'
+import { ONLINE_QUERY_MAX } from '../../shared/limits'
 import { normalizePeers } from '../../shared/peers'
 import { normalLockMinutes } from '../../shared/lock'
 import { telegramIds } from '../../shared/telegram'
@@ -84,6 +85,8 @@ export function defaultSettings(): Settings {
     telegramAutomations: false,
     automationsPausedUntil: 0,
     waitForCharger: true,
+    morningPlace: '',
+    morningNews: false,
     devicePermissions: NO_PERMISSIONS,
     retentionDays: 30,
     keepVoiceNotes: false,
@@ -203,6 +206,8 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     telegramAutomations: src.telegramAutomations === true,
     telegramUsers: telegramIds(String(src.telegramUsers || '')).join(','),
     waitForCharger: src.waitForCharger !== false,
+    morningPlace: oneLine(src.morningPlace, ONLINE_QUERY_MAX),
+    morningNews: src.morningNews === true,
     devicePermissions: devicePermissionsFrom(src.devicePermissions),
     automationsPausedUntil: Number.isFinite(src.automationsPausedUntil)
       ? Math.min(Date.now() + AUTOMATION_PAUSE_MAX_MS, Math.max(0, Math.round(Number(src.automationsPausedUntil))))

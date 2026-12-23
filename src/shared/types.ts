@@ -9,6 +9,7 @@ import type { DevicePermissions, PairingApi } from './devices'
 import type { DeadlinesApi } from './deadlines'
 import type { DossierApi } from './dossier'
 import type { LedgerApi } from './ledger'
+import type { MorningApi } from './morning'
 import type { FaceApi } from './faceToFace'
 import type { KeptThing } from './kept'
 import type { KeptApi } from './keptApi'
@@ -323,7 +324,8 @@ export const LIMITS = {
 }
 
 /** What the menu and notifications ask of the window. `apri:` is followed by a chat id. */
-export type Command = 'new-chat' | 'settings' | 'quick-reset' | 'talk-stop' | `apri:${string}` | `ask:${string}`
+export type Command =
+  'new-chat' | 'settings' | 'morning' | 'quick-reset' | 'talk-stop' | `apri:${string}` | `ask:${string}`
 
 /**
  * Everything the interface can ask of the computer (`window.lume`).
@@ -336,6 +338,7 @@ export type LumeApi = CardApi &
   DeadlinesApi &
   DossierApi &
   LedgerApi &
+  MorningApi &
   PairingApi &
   ProjectDocumentsApi &
   /** The week sheet. Only the computer's window has it: the phone is not given the week. */

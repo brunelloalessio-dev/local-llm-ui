@@ -19,7 +19,7 @@ import {
 
 loadStore()
 
-const [news, week, novelty, offers, weekly, page] = READY_AUTOMATIONS
+const [morning, news, week, novelty, offers, weekly, page] = READY_AUTOMATIONS
 const rest = [novelty.id, offers.id, weekly.id, page.id]
 /** A moment in December 2026, where the 7th is a Monday. */
 const at = (day: number, hours: number, minutes = 0) => new Date(2026, 11, day, hours, minutes)
@@ -30,6 +30,7 @@ test('the two ready ones are saved as they are, off until someone touches them',
   assert.deepEqual(
     READY_AUTOMATIONS.map(({ nome, ora, giorni, webSearch, attiva }) => ({ nome, ora, giorni, webSearch, attiva })),
     [
+      { nome: 'Il foglio del mattino', ora: '07:00', giorni: [0, 1, 2, 3, 4, 5, 6], webSearch: false, attiva: false },
       { nome: 'Notizie a pranzo', ora: '12:30', giorni: [0, 1, 2, 3, 4, 5, 6], webSearch: true, attiva: false },
       { nome: 'La mia settimana', ora: '07:00', giorni: [1], webSearch: false, attiva: false },
       { nome: 'Novità che mi interessano', ora: '08:00', giorni: [1, 2, 3, 4, 5], webSearch: true, attiva: false },
@@ -70,15 +71,15 @@ test('turned on after today’s time, a ready one does not run at once', () => {
 })
 
 test('once saved it leaves the ready ones, even with another name, and once deleted it comes back', () => {
-  assert.deepEqual(offered(), [news.id, week.id, ...rest])
+  assert.deepEqual(offered(), [morning.id, news.id, week.id, ...rest])
   const service = createService(() => {})
   service.salvaAutomazione({ ...news, attiva: true }, { remoto: false })
-  assert.deepEqual(offered(), [week.id, ...rest])
+  assert.deepEqual(offered(), [morning.id, week.id, ...rest])
   saveAutomation({ ...news, nome: 'Il mio pranzo', ora: '13:00' })
-  assert.deepEqual(offered(), [week.id, ...rest])
+  assert.deepEqual(offered(), [morning.id, week.id, ...rest])
   assert.equal(getAutomations().filter((a) => a.id === news.id).length, 1)
   deleteAutomation(news.id)
-  assert.deepEqual(offered(), [news.id, week.id, ...rest])
+  assert.deepEqual(offered(), [morning.id, news.id, week.id, ...rest])
 })
 
 test('with twenty automations a ready one is not added', () => {

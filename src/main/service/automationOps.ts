@@ -1,5 +1,5 @@
 import type { Body, OperationName } from '../../shared/operations'
-import { needsInput } from '../../shared/automations'
+import { MORNING_ID, needsInput } from '../../shared/automations'
 import { boundedText } from '../../shared/validate'
 import { runNow } from '../automationRunner'
 import { busyMessage, replyInProgress } from '../chat'
@@ -54,7 +54,14 @@ export function automationOps(): Partial<Record<OperationName, Handler>> {
     // Trying one is like writing in the chat: allowed from the phone even without the code.
     provaAutomazione: (body, caller) => {
       const automation = getAutomations().find((item) => item.id === boundedText(body.id))
-      const refusal = !automation ? computerTexts().errors.automationGone : replyInProgress() ? busyMessage() : ''
+      // ! The morning sheet is not a chat: the window opens it by itself, another device cannot.
+      const refusal = !automation
+        ? computerTexts().errors.automationGone
+        : automation.id === MORNING_ID
+          ? computerTexts().morning.onComputer
+          : replyInProgress()
+            ? busyMessage()
+            : ''
       const chatId = automation && !refusal ? runNow(automation) : undefined
       return { ok: !refusal, errore: refusal || undefined, chatId, state: snapshot(caller) }
     },

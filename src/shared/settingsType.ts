@@ -81,6 +81,10 @@ export type Settings = {
   automationsPausedUntil: number
   /** Heavy automations wait for the charger when the battery is low. Only this computer changes it. */
   waitForCharger: boolean
+  /** The town of the weather on the morning sheet; empty: none. ! It says where one lives: only on this computer. */
+  morningPlace: string
+  /** The news of the day on the morning sheet. */
+  morningNews: boolean
   /** What the paired computers may change from there. Only who is at this computer decides it. */
   devicePermissions: DevicePermissions
   /** 0 keeps every chat. Otherwise the older ones are removed at start. */

@@ -21,6 +21,7 @@ import { SettingsOverlay } from './SettingsOverlay'
 import { useChanges, useOpenOverlays, useSheetActions, useSheetData } from './sheetState'
 import { TriesOverlay } from './TriesOverlay'
 import { WeekOverlay } from './WeekOverlay'
+import { MorningOverlay } from './MorningOverlay'
 import { MeetingsOverlay } from './MeetingsOverlay'
 import { YearAuto } from './YearAuto'
 
@@ -44,6 +45,7 @@ export function AppSheets() {
       <ProjectDocumentsOverlay />
       <DossierOverlay />
       <LedgerOverlay />
+      <MorningOverlay />
       <WeekOverlay />
       <ListsOverlay />
       <CollectionOverlay />

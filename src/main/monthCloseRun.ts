@@ -32,7 +32,7 @@ const COMMENT =
  * @param model - the model of the chat
  * @returns true when it is already loaded, or the free memory can hold it
  */
-async function modelMayComment(model: string): Promise<boolean> {
+export async function modelMayComment(model: string): Promise<boolean> {
   const settings = getSettings()
   const status = await ollamaStatus(settings)
   // A cloud model is online even with Ollama installed here: the table must not leave.

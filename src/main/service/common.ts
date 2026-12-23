@@ -38,6 +38,8 @@ export const SERVER_ONLY_FIELDS = [
   'telegramUsers',
   'telegramAutomations',
   'waitForCharger',
+  'morningPlace',
+  'morningNews',
   'devicePermissions',
   'apriAllAvvio',
   'quickShortcut',
@@ -67,6 +69,7 @@ export function snapshot(caller: Caller) {
     pythonPath: '',
     searxngUrl: '',
     autoCopyFolder: '',
+    morningPlace: '',
     ...addressesForOthers(state.settings)
   }
   // A paired computer with the permission sees the addresses it may change. ! The secrets it can write, never read.
