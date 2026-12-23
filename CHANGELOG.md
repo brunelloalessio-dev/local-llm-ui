@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Da pubblicare
+## 3.6.0 — 2026-12-23
 
 - **Ricordamelo sotto ogni risposta** (sul telefono in **Altro**): Fioca propone un promemoria con la prima data ancora da venire; lo correggi, ed entra solo con **Aggiungi**.
 - **Prossimi 12 mesi:** il confronto di luce e gas dice quanto dovrebbe costare il prossimo anno, e da quali bollette lo ricava.
