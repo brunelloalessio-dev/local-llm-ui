@@ -21,6 +21,19 @@ test('the small window asks, shows the answer and keeps it as a chat', async ({ 
   await quick.keyboard.press('Escape')
 })
 
+test('a table in the small window keeps its buttons and their tooltips', async ({ fioca }) => {
+  const { app, ollama, window: main } = fioca
+  await main.evaluate((model) => (globalThis as any).lume.saveSettings({ defaultModel: model }), FAKE_MODEL)
+  ollama.replies.push('| Voce | Euro |\n| --- | --- |\n| Pane | 3 |')
+  await app.evaluate(({ app: electron }) => electron.emit('second-instance', {}, ['fioca://rapida'], ''))
+  await expect.poll(() => app.windows().find((page) => page.url().includes('#rapida'))).toBeTruthy()
+  const quick = app.windows().find((page) => page.url().includes('#rapida'))!
+  await quick.getByPlaceholder('Chiedi a Fioca…').fill('Una tabella')
+  await quick.keyboard.press('Enter')
+  await quick.getByRole('button', { name: 'CSV' }).hover()
+  await expect(quick.getByRole('tooltip')).toContainText('trascinare')
+})
+
 test('the small window offers to summarise the copied text', async ({ fioca }) => {
   const { app, ollama, window: main } = fioca
   await main.evaluate((model) => (globalThis as any).lume.saveSettings({ defaultModel: model }), FAKE_MODEL)

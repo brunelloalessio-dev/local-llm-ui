@@ -236,6 +236,8 @@ export const chat = {
   expensesSkipped: (count: number) =>
     `${count} ${count === 1 ? 'riga non si è potuta leggere' : 'righe non si sono potute leggere'}: manca un importo o una voce.`,
   expensesCopy: 'Copia le spese',
+  /** The tooltip of the download buttons that can also be dragged. */
+  dragHint: 'Si può anche trascinare in una cartella o in una mail',
   expensesDownload: 'Scarica le spese',
   expensesCsv: 'CSV (un foglio solo)',
   expensesExcel: 'Excel (una scheda per categoria)',

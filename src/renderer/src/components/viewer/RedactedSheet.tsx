@@ -3,6 +3,7 @@ import { docxFromMarkdown } from '../../../../shared/office/docxWrite'
 import { redactedCopy, type CoveredKind } from '../../../../shared/redactedCopy'
 import type { Attachment } from '../../../../shared/types'
 import { useLanguage } from '../../language'
+import { DragHint } from '../common/DragHint'
 import { saveFile } from '../common/saveFile'
 import { DocumentFindContext } from './useDocumentFind'
 import { ViewerFrame } from './ViewerFrame'
@@ -24,8 +25,8 @@ export function RedactedSheet({ doc, onClose }: { doc: Attachment; onClose: () =
   const kinds = (['IBAN', 'CF', 'EMAIL', 'TEL'] satisfies CoveredKind[])
     .map((kind) => ({ kind, values: copy.covered.filter((item) => item.kind === kind) }))
     .filter(({ values }) => values.length)
-  const save = () =>
-    saveFile(docxFromMarkdown(copy.text), DOCX, `${name.replace(/\.[^.]+$/, '')} - ${words.fileWord}.docx`)
+  const fileName = `${name.replace(/\.[^.]+$/, '')} - ${words.fileWord}.docx`
+  const save = () => saveFile(docxFromMarkdown(copy.text), DOCX, fileName)
   return (
     // The search of the document behind is not for this window.
     <DocumentFindContext.Provider value={null}>
@@ -52,9 +53,11 @@ export function RedactedSheet({ doc, onClose }: { doc: Attachment; onClose: () =
           </div>
         </div>
         <div className="flex justify-center border-t border-white/10 px-4 py-2">
-          <button type="button" onClick={save} className="btn btn-solid btn-lg">
-            {words.save}
-          </button>
+          <DragHint name={fileName} content={() => docxFromMarkdown(copy.text)}>
+            <button type="button" onClick={save} className="btn btn-solid btn-lg">
+              {words.save}
+            </button>
+          </DragHint>
         </div>
       </ViewerFrame>
     </DocumentFindContext.Provider>

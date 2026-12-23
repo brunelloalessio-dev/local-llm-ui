@@ -723,3 +723,6 @@ export const CARD_REPAIR_TIMEOUT_MS = 90_000
 
 /** How many days the sound of a voice note is kept, when the person asked for it. */
 export const VOICE_KEEP_DAYS = 30
+
+/** The largest file a card can be dragged out as. */
+export const DRAG_OUT_BYTES_MAX = 25_000_000

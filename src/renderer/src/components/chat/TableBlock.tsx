@@ -4,6 +4,7 @@ import { TABLE_FILTER_ROWS_MIN } from '../../../../shared/limits'
 import { tableClipboard, tableCsv } from '../../../../shared/tableCopy'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
+import { DragHint } from '../common/DragHint'
 import { saveFile } from '../common/saveFile'
 import { KeepTable } from '../kept/KeepTable'
 import { OpenChatContext } from './conversation'
@@ -38,10 +39,12 @@ export function TableBlock({ children, streaming }: { children?: ReactNode; stre
   const cells = () =>
     [...(table.current?.rows ?? [])].map((row) => [...row.cells].map((cell) => cell.textContent || ''))
 
+  const fileName = `${labels.table.toLowerCase()}.csv`
+  const csv = () => tableCsv(cells(), lingua === 'it' ? ';' : ',')
+
   /** Saves the table as a file a spreadsheet opens. */
   function download() {
-    const csv = tableCsv(cells(), lingua === 'it' ? ';' : ',')
-    saveFile(csv, 'text/csv;charset=utf-8', `${labels.table.toLowerCase()}.csv`)
+    saveFile(csv(), 'text/csv;charset=utf-8', fileName)
   }
 
   /** Copies what the table shows and says so on the button for a moment. */
@@ -78,13 +81,15 @@ export function TableBlock({ children, streaming }: { children?: ReactNode; stre
               {labels.sheet.open}
             </button>
           )}
-          <button
-            type="button"
-            onClick={download}
-            className="text-white min-h-9 py-1 text-sm rounded-md px-2 hover:bg-white/10 hover:text-white"
-          >
-            {labels.csv}
-          </button>
+          <DragHint name={fileName} content={csv}>
+            <button
+              type="button"
+              onClick={download}
+              className="text-white min-h-9 py-1 text-sm rounded-md px-2 hover:bg-white/10 hover:text-white"
+            >
+              {labels.csv}
+            </button>
+          </DragHint>
           <button
             type="button"
             onClick={copy}

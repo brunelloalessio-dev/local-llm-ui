@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import { gridWorkbook } from '../../../../shared/office/gridWorkbook'
 import { useLanguage } from '../../language'
+import { DragHint } from '../common/DragHint'
 import { saveFile } from '../common/saveFile'
 import { useKeep } from '../kept/useKeep'
 import { openSheet } from '../sheet/sheetStore'
@@ -25,13 +26,15 @@ export function GridActions({ name, cells }: { name: string; cells: () => string
         <button type="button" className="btn btn-solid" onClick={() => openSheet(name, cells(), { chatId })}>
           {words.sheet}
         </button>
-        <button
-          type="button"
-          className="btn btn-outline"
-          onClick={() => saveFile(gridWorkbook(name, cells()), XLSX, `${name}.xlsx`)}
-        >
-          {words.excel}
-        </button>
+        <DragHint name={`${name}.xlsx`} content={() => gridWorkbook(name, cells())}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => saveFile(gridWorkbook(name, cells()), XLSX, `${name}.xlsx`)}
+          >
+            {words.excel}
+          </button>
+        </DragHint>
         {can && (
           <button
             type="button"

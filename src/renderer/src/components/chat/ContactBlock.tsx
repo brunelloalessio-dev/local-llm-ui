@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Contact as ContactIcon } from 'lucide-react'
 import { contactFile, contactFileName, parseContact, type Contact } from '../../../../shared/contact'
 import { useLanguage } from '../../language'
+import { DragHint } from '../common/DragHint'
 import { saveFile } from '../common/saveFile'
 import { CodeBlock } from './CodeBlock'
 import { ContactField, type ContactLine } from './ContactField'
@@ -73,14 +74,16 @@ export function ContactBlock({ code }: { code: string }) {
       </div>
       <p className="mt-3 text-xs text-white/70">{words.hint}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button
-          type="button"
-          className="btn btn-solid"
-          disabled={empty}
-          onClick={() => saveFile(contactFile(contact), 'text/vcard;charset=utf-8', contactFileName(contact))}
-        >
-          {words.save}
-        </button>
+        <DragHint name={contactFileName(contact)} content={() => (empty ? null : contactFile(contact))}>
+          <button
+            type="button"
+            className="btn btn-solid"
+            disabled={empty}
+            onClick={() => saveFile(contactFile(contact), 'text/vcard;charset=utf-8', contactFileName(contact))}
+          >
+            {words.save}
+          </button>
+        </DragHint>
         <button type="button" className="btn btn-outline" disabled={empty} onClick={copy}>
           {copied ? words.copied : words.copy}
         </button>

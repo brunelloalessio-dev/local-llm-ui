@@ -444,6 +444,8 @@ export type LumeApi = CardApi &
     /** Tells the computer that this window asked for less movement, so the menu bar flame stays still. Only the window of the computer. */
     lessMotion?: (on: boolean) => void
     exportMarkdown: (defaultName: string, content: string) => Promise<ExportResult>
+    /** Starts dragging a file made by a card toward a folder or a mail. Only the window of the computer. */
+    dragOut?: (name: string, content: string | Uint8Array) => void
     /** Saves the whole chat as a Word file. Only the window. */
     exportDocx: (defaultName: string, content: string) => Promise<ExportResult>
     /** Saves the whole chat as a PDF. Only the window: the phone has no menu line for it. */

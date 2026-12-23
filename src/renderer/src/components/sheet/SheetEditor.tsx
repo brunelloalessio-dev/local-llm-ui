@@ -7,6 +7,7 @@ import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
 import { Modal } from '../common/Modal'
 import { PrintButton } from '../common/PrintButton'
+import { DragHint } from '../common/DragHint'
 import { saveFile } from '../common/saveFile'
 import { commandKeys } from '../common/shortcutKeys'
 import { copyText } from '../chat/share'
@@ -46,10 +47,11 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
     )
   }
 
+  const fileName = `${sheet.name.toLowerCase()}.xlsx`
   /** Saves the sheet as an Excel file, formulas included. */
   const download = () => {
     const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    saveFile(gridWorkbook(sheet.name, grid), type, `${sheet.name.toLowerCase()}.xlsx`)
+    saveFile(gridWorkbook(sheet.name, grid), type, fileName)
   }
 
   /** What the cells show, with the results of the formulas. */
@@ -93,9 +95,11 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
               {testi.kept.keep}
             </button>
           )}
-          <button type="button" onClick={download} className="btn btn-outline">
-            {words.download}
-          </button>
+          <DragHint name={fileName} content={() => gridWorkbook(sheet.name, grid)}>
+            <button type="button" onClick={download} className="btn btn-outline">
+              {words.download}
+            </button>
+          </DragHint>
           <button type="button" onClick={copy} className="btn btn-ghost">
             {copied ? words.copied : words.copy}
           </button>

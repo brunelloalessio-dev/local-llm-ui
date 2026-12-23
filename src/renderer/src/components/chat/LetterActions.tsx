@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Signature } from 'lucide-react'
 import type { Letter } from '../../../../shared/letter'
 import { letterDocx } from '../../../../shared/office/letterDocx'
 import { useLanguage } from '../../language'
+import { DragHint } from '../common/DragHint'
 import { saveFile } from '../common/saveFile'
 import { pictureOf, type SignaturePicture } from '../pdfSign/signatureImage'
 import { SignaturePad } from '../pdfSign/SignaturePad'
@@ -33,19 +34,41 @@ export function LetterActions({ letter }: { letter: Letter }) {
     else setDrawing(true)
   }
 
-  /** Asks the computer for the PDF and saves it on this device. */
+  // The PDF is made by the computer and takes a moment: a drag cannot wait, so it is made as the pointer arrives.
+  const ready = useRef<{ key: string; made: Promise<Uint8Array | null>; bytes?: Uint8Array } | null>(null)
+  const pdfKey = () => JSON.stringify([letter, picture?.src])
+
+  /** Asks the computer for the PDF, once. @returns its bytes, or null when it could not be made */
+  function makePdf(): Promise<Uint8Array | null> {
+    const key = pdfKey()
+    // ! The computer makes one PDF at a time: a click while the pointer's request is running waits for that one.
+    if (ready.current?.key === key) return ready.current.made
+    const request: NonNullable<typeof ready.current> = { key, made: Promise.resolve(null) }
+    ready.current = request
+    request.made = window.lume
+      .pdfLettera(letter, picture?.src)
+      .then(({ pdf: file }) => (file ? Uint8Array.from(atob(file), (char) => char.charCodeAt(0)) : null))
+      .catch(() => null)
+      .then((bytes) => {
+        if (bytes) request.bytes = bytes
+        // A failure is not kept: the next try asks again.
+        else if (ready.current === request) ready.current = null
+        return bytes
+      })
+    return request.made
+  }
+
+  /** Saves the PDF on this device. */
   async function savePdf() {
     setBusy(true)
     setProblem('')
-    const { pdf: file } = await window.lume.pdfLettera(letter, picture?.src).catch(() => ({ pdf: undefined }))
+    const bytes = await makePdf()
     setBusy(false)
-    if (!file) return setProblem(words.failed)
-    saveFile(
-      Uint8Array.from(atob(file), (char) => char.charCodeAt(0)),
-      'application/pdf',
-      `${name}.pdf`
-    )
+    if (!bytes) return setProblem(words.failed)
+    saveFile(bytes, 'application/pdf', `${name}.pdf`)
   }
+
+  const wordFile = () => letterDocx(letter, words.subject, picture ?? undefined)
 
   return (
     <>
@@ -59,16 +82,25 @@ export function LetterActions({ letter }: { letter: Letter }) {
         </div>
       )}
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" className="btn btn-solid" disabled={busy} onClick={() => void savePdf()}>
-          {words.savePdf}
-        </button>
-        <button
-          type="button"
-          className="btn btn-outline"
-          onClick={() => saveFile(letterDocx(letter, words.subject, picture ?? undefined), DOCX, `${name}.docx`)}
+        <DragHint
+          name={`${name}.pdf`}
+          content={() => (ready.current?.key === pdfKey() ? (ready.current.bytes ?? null) : null)}
         >
-          {words.saveWord}
-        </button>
+          <button
+            type="button"
+            className="btn btn-solid"
+            disabled={busy}
+            onClick={() => void savePdf()}
+            onPointerEnter={() => void (window.lume.dragOut && makePdf())}
+          >
+            {words.savePdf}
+          </button>
+        </DragHint>
+        <DragHint name={`${name}.docx`} content={wordFile}>
+          <button type="button" className="btn btn-outline" onClick={() => saveFile(wordFile(), DOCX, `${name}.docx`)}>
+            {words.saveWord}
+          </button>
+        </DragHint>
       </div>
       {problem && (
         <p className="mt-2 text-xs text-red-300" role="alert">

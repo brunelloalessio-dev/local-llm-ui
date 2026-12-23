@@ -3,6 +3,7 @@ import { Presentation } from 'lucide-react'
 import { slidesFile } from '../../../../shared/office/pptxWrite'
 import { parseSlides, type Deck, type Slide } from '../../../../shared/slides'
 import { useLanguage } from '../../language'
+import { DragHint } from '../common/DragHint'
 import { saveFile } from '../common/saveFile'
 import { CodeBlock } from './CodeBlock'
 import { SlideEditor } from './SlideEditor'
@@ -34,11 +35,9 @@ export function SlidesBlock({ code }: { code: string }) {
     setPicked(null)
   }
 
-  /** Saves the file, named after the presentation. */
-  const save = () => {
-    const name = (title || slides[0].title).replace(/[\\/:*?"<>|]+/g, ' ').trim()
-    saveFile(slidesFile(deck), PPTX, `${name || words.fileName}.pptx`)
-  }
+  /** The name of the file, after the presentation. */
+  const fileName = () => `${(title || slides[0].title).replace(/[\\/:*?"<>|]+/g, ' ').trim() || words.fileName}.pptx`
+  const save = () => saveFile(slidesFile(deck), PPTX, fileName())
 
   return (
     <section className="answer-card not-prose" aria-label={title || words.title}>
@@ -54,9 +53,11 @@ export function SlidesBlock({ code }: { code: string }) {
       ) : (
         <p className="mt-2 text-xs text-white/70">{words.hint}</p>
       )}
-      <button type="button" className="btn btn-solid mt-3" onClick={save}>
-        {words.save}
-      </button>
+      <DragHint name={fileName()} content={() => slidesFile(deck)}>
+        <button type="button" className="btn btn-solid mt-3" onClick={save}>
+          {words.save}
+        </button>
+      </DragHint>
     </section>
   )
 }

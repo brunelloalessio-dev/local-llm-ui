@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Da pubblicare
+
+- **Trascina i file fuori:** molti tasti che scaricano un file ora si trascinano anche in una cartella o in una mail. Solo nella finestra del computer (Mac e Windows), non dal telefono.
+
 ## 3.3.0 — 2026-12-23
 
 - **Grafici dal foglio:** chiedi un grafico di un Excel o CSV allegato: il modello sceglie colonne e tipo, i valori li mette Fioca. Un tocco su una voce mostra le sue righe.

@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { BookMarked, Clock, Keyboard, Languages, Library, ListChecks, Plus, Settings, Sparkles } from 'lucide-react'
-import { showFace } from '../face/faceStore'
-import { showKept } from '../kept/keptStore'
-import { showLists } from '../lists/listsSheetStore'
+import { BookMarked } from 'lucide-react'
 import { useThings } from './useThings'
 import { useDocumentMatches, type FoundPlace } from './useDocumentMatches'
 import { ProjectDocumentViewer } from '../viewer/ProjectDocumentViewer'
@@ -12,7 +9,7 @@ import { isScreenLocked } from '../common/screenLock'
 import { usePrompts } from '../prompts/promptsState'
 import { useChatList, useFooter, useRowCommands, useSidebarCommands } from '../sidebar/sidebarState'
 import { PaletteDialog } from './PaletteDialog'
-import { OPEN_SHORTCUTS_EVENT } from './ShortcutsDialog'
+import { paletteCommands } from './paletteCommands'
 import { paletteItems, type PaletteItem } from './paletteItems'
 
 /** Sent on `window` to open the quick jump without the keyboard shortcut. */
@@ -70,26 +67,7 @@ export function CommandPalette() {
 
   if (shown) return <ProjectDocumentViewer place={shown} onClose={() => setShown(null)} />
   if (!open) return null
-  const labels = testi.barra
-  const commands: PaletteItem[] = [
-    { id: 'new', kind: 'command', label: labels.nuovaChat, icon: Plus, run: onNew },
-    ...(onAutomations
-      ? [{ id: 'automations', kind: 'command' as const, label: labels.automazioni, icon: Clock, run: onAutomations }]
-      : []),
-    { id: 'lists', kind: 'command', label: testi.lists.menu, icon: ListChecks, run: () => showLists(true) },
-    { id: 'kept', kind: 'command', label: testi.kept.menu, icon: Library, run: () => showKept(true) },
-    { id: 'face', kind: 'command', label: testi.face.title, icon: Languages, run: () => showFace(true) },
-    { id: 'prompts', kind: 'command', label: testi.prompts.title, icon: BookMarked, run: onManage },
-    { id: 'settings', kind: 'command', label: labels.impostazioni, icon: Settings, run: onOpenSettings },
-    { id: 'tries', kind: 'command', label: labels.primeProve, icon: Sparkles, run: onFirstTries },
-    {
-      id: 'shortcuts',
-      kind: 'command',
-      label: testi.palette.scorciatoie.titolo,
-      icon: Keyboard,
-      run: () => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT))
-    }
-  ]
+  const commands = paletteCommands(testi, { onNew, onAutomations, onManage, onOpenSettings, onFirstTries })
   // Each prompt is a line too, but only once something is typed: a long library would bury the commands.
   const promptCommands = prompts.map<PaletteItem>((prompt) => ({
     id: `prompt-${prompt.id}`,

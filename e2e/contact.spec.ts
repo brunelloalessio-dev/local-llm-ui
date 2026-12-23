@@ -40,4 +40,16 @@ test('a contact is corrected on its card and downloaded', async ({ fioca }) => {
   const file = readFileSync(target, 'utf8')
   expect(file).toContain('N:Verdi;Anna;;;')
   expect(file).toContain('TEL;TYPE=CELL:333 1234567')
+
+  // Dragging the same button hands a real file to the computer, instead of the words of the button.
+  await app.evaluate(({ BrowserWindow }) => {
+    // A real drag would wait for a mouse: the test keeps the path it was asked to start with.
+    BrowserWindow.getAllWindows().forEach((win) => {
+      win.webContents.startDrag = (item) => void Object.assign(globalThis, { dragged: item.file })
+    })
+  })
+  await card.getByRole('button', { name: 'Scarica contatto' }).dispatchEvent('dragstart')
+  const dragged = () => app.evaluate(() => (globalThis as { dragged?: string }).dragged ?? '')
+  await expect.poll(dragged).toMatch(/Anna Verdi\.vcf$/)
+  expect(readFileSync(await dragged(), 'utf8')).toContain('END:VCARD')
 })
