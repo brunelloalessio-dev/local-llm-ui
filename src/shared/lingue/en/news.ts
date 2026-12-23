@@ -6,6 +6,23 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '3.10.0',
+      lines: [
+        {
+          icon: 'keyboard',
+          text: 'New shortcuts in the window: ⌘Shift+R redoes the last answer, ⌘Shift+C copies it, ⌘Shift+W turns Web on or off. On Windows, Ctrl instead of ⌘.'
+        },
+        {
+          icon: 'steps',
+          text: '⌘B hides the left bar and leaves all the room to the chat. A button at the top brings it back.'
+        },
+        {
+          icon: 'search',
+          text: 'In Coding, “Explain how this repo is made” says what the project does, which files to start from, and makes a drawing.'
+        }
+      ]
+    },
+    {
       v: '3.9.0',
       lines: [
         {
@@ -400,24 +417,6 @@ export const news: Testi['news'] = {
         },
         { icon: 'steps', text: 'Each project can have its own model, in the project sheet.' },
         { icon: 'quick', text: 'The model starts loading while you write: the first answer comes sooner.' }
-      ]
-    },
-    {
-      v: '2.11.0',
-      lines: [
-        { icon: 'steps', text: 'Attach a document and ask to review it: study cards come, one at a time.' },
-        {
-          icon: 'bell',
-          text: 'An event proposed for the Calendar can alert you before: 15 minutes, an hour or the day before.'
-        },
-        {
-          icon: 'quick',
-          text: '“Read aloud” under the answer, and a more natural voice to download in Settings › General.'
-        },
-        {
-          icon: 'search',
-          text: 'Bookmarks at the top of the chat, “Try” beside the models and this week’s times in “How the models are doing”.'
-        }
       ]
     },
     ...newsOlder

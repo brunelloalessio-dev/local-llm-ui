@@ -3,6 +3,27 @@ import type { NewsEdition } from '../../whatsNew'
 
 export const newsOlder: NewsEdition[] = [
   {
+    v: '2.11.0',
+    lines: [
+      {
+        icon: 'steps',
+        text: 'Allega un documento e chiedi di ripassarlo: arrivano le schede di studio, una alla volta.'
+      },
+      {
+        icon: 'bell',
+        text: 'Un evento proposto per il Calendario può avvisarti prima: 15 minuti, un’ora o il giorno prima.'
+      },
+      {
+        icon: 'quick',
+        text: '«Leggi» sotto la risposta, e una voce più naturale da scaricare in Impostazioni › Generali.'
+      },
+      {
+        icon: 'search',
+        text: 'Segnalibri in cima alla chat, «Prova» accanto ai modelli e i tempi della settimana in «Come vanno i modelli».'
+      }
+    ]
+  },
+  {
     v: '2.8.0',
     lines: [
       {

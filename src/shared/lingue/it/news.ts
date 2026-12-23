@@ -7,6 +7,23 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '3.10.0',
+      lines: [
+        {
+          icon: 'keyboard',
+          text: 'Scorciatoie nuove nella finestra: ⌘Maiusc+R rifà l’ultima risposta, ⌘Maiusc+C la copia, ⌘Maiusc+W accende o spegne Web. Su Windows, Ctrl al posto di ⌘.'
+        },
+        {
+          icon: 'steps',
+          text: '⌘B nasconde la barra a sinistra e lascia tutto lo spazio alla chat. Un tasto in alto la riporta.'
+        },
+        {
+          icon: 'search',
+          text: 'Nel Coding, «Spiegami com’è fatta questa repo» dice cosa fa il progetto, da quali file cominciare, e fa un disegno.'
+        }
+      ]
+    },
+    {
       v: '3.9.0',
       lines: [
         {
@@ -401,27 +418,6 @@ export const news = {
         },
         { icon: 'steps', text: 'Ogni progetto può avere il suo modello, nel foglio del progetto.' },
         { icon: 'quick', text: 'Il modello comincia a caricarsi mentre scrivi: la prima risposta arriva prima.' }
-      ]
-    },
-    {
-      v: '2.11.0',
-      lines: [
-        {
-          icon: 'steps',
-          text: 'Allega un documento e chiedi di ripassarlo: arrivano le schede di studio, una alla volta.'
-        },
-        {
-          icon: 'bell',
-          text: 'Un evento proposto per il Calendario può avvisarti prima: 15 minuti, un’ora o il giorno prima.'
-        },
-        {
-          icon: 'quick',
-          text: '«Leggi» sotto la risposta, e una voce più naturale da scaricare in Impostazioni › Generali.'
-        },
-        {
-          icon: 'search',
-          text: 'Segnalibri in cima alla chat, «Prova» accanto ai modelli e i tempi della settimana in «Come vanno i modelli».'
-        }
       ]
     },
     ...newsOlder
