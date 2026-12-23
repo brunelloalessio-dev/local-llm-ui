@@ -10,11 +10,7 @@ export const news: Testi['news'] = {
       lines: [
         {
           icon: 'scan',
-          text: 'Highlight a PDF: select a sentence, pick a colour or write a note, and save a copy. The original does not change.'
-        },
-        {
-          icon: 'bell',
-          text: 'Listen: a document read aloud, with the sentence lit up. Open it again and it starts from where you were, on the phone too.'
+          text: 'In an open PDF you highlight and write notes, and save a copy. With Listen a document reads itself, and starts again from where you were.'
         },
         {
           icon: 'steps',
@@ -23,6 +19,10 @@ export const news: Testi['news'] = {
         {
           icon: 'share',
           text: 'Fill in a Word template, from the +: a Word file with fields in brackets and an Excel, a letter for each row.'
+        },
+        {
+          icon: 'bell',
+          text: 'Tidy the Downloads, in More: Fioca proposes a name and a folder for each file, you choose, and you can always undo.'
         }
       ]
     },

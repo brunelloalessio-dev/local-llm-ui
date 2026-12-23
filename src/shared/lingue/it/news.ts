@@ -11,11 +11,7 @@ export const news = {
       lines: [
         {
           icon: 'scan',
-          text: 'Evidenzia nel PDF: selezioni una frase, scegli un colore o scrivi una nota, e salvi una copia. L’originale non cambia.'
-        },
-        {
-          icon: 'bell',
-          text: 'Ascolta: un documento letto ad alta voce, con la frase accesa. Riaprendolo riparte da dove eri, anche dal telefono.'
+          text: 'Nel PDF aperto evidenzi e scrivi note, e salvi una copia. Con Ascolta un documento si legge da solo, e riparte da dove eri.'
         },
         {
           icon: 'steps',
@@ -24,6 +20,10 @@ export const news = {
         {
           icon: 'share',
           text: 'Riempi un modello Word, dal +: un Word con i campi tra parentesi e un Excel, una lettera per riga.'
+        },
+        {
+          icon: 'bell',
+          text: 'Smista i Download, in Altro: Fioca propone nome e cartella per ogni file, tu scegli, e puoi sempre annullare.'
         }
       ]
     },

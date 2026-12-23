@@ -31,11 +31,13 @@ The button with the waves next to the microphone, **Voice and meetings** (on the
 
 ## Voice notes and recordings
 
+**On Windows**, in the computer's window, open **Settings › General › Voice notes and meetings to text** and press **Download**: whisper.cpp and its model arrive (200 MB, once). Then voice notes (WhatsApp's `.opus` too), voice memos and recorded meetings become text on that computer, without the internet, also for [Send to Fioca](phone.md#send-to-fioca-from-the-share-sheet) and the Telegram bot. **Remove** deletes them. It is slower than on a Mac: a long meeting takes a while. It is not yet tried by hand on a Windows PC, only on GitHub's computers. If you had already put `whisper-cli.exe` and a `ggml-….bin` model in the `whisper` folder of Fioca's data by hand, you keep them.
+
 ### WhatsApp voice notes
 
-(`.opus`, `.ogg`): drop them on the chat or attach them, one or more together, from the phone too (from the phone up to 16 MB each, which for WhatsApp means hours; about eight minutes if the computer runs Windows). The computer that acts as the server writes down the words, with no internet, and the sound is not kept unless you ask (see below).
+(`.opus`, `.ogg`): drop them on the chat or attach them, one or more together, from the phone too (from the phone up to 16 MB each, which for WhatsApp means hours). The computer that acts as the server writes down the words, with no internet, and the sound is not kept unless you ask (see below).
 
-Several notes become one attachment, in order of date, each with its day, time and name; when the name only tells the day (Android), there is no time. Tap the attachment to read and copy the text, or press **Sum up**. On the Mac it needs the speech recognition of macOS 26, on Windows whisper.cpp (see above).
+Several notes become one attachment, in order of date, each with its day, time and name; when the name only tells the day (Android), there is no time. Tap the attachment to read and copy the text, or press **Sum up**. On the Mac it needs the speech recognition of macOS 26, on Windows the download above.
 
 **Hearing a sentence again.** With **Settings › Data › Hear voice notes again** on (it is off to start with), the sound of the voice notes you attach from the computer's window, or send from the phone (not with [Send to Fioca](phone.md#send-to-fioca-from-the-share-sheet) or to the Telegram bot), is kept on the computer for 30 days, encrypted with the chats and left out of copies: open the text of the attachment and click a sentence. Deleting the chat for good takes it along. It is another person's voice: turn it on if you really need it. It applies to voice notes attached from then on, and on the Mac: on Windows the text has no times. You can hear them only from the computer's window, not from the phone. The sound of a note from the phone is not kept if the computer restarts between reading and sending, if the phone's browser cannot open the file, or if the note is too long (more than about eight minutes). In a temporary chat the copy of the sound goes with the clean-up of the day after.
 
@@ -45,7 +47,7 @@ Under the attached voice note press **Reply** (or write “reply that Thursday i
 
 ### Voice memos
 
-A **voice memo** (`.m4a`, `.mp3`, `.wav`…) is attached like a document: on the Mac, with macOS 26 and the Italian speech recognition installed (System Settings › Keyboard › Dictation), Fioca writes down its words on the computer, with no internet, and offers “Summarize this recording…” in the message. On Windows it needs whisper.cpp: put `whisper-cli.exe` and a `ggml-….bin` model in the `whisper` folder of Fioca’s data. Fioca hands it the sound as `.wav`, the only format it reads (up to 30 MB per file). An automation watching a folder also transcribes new memos (on the Mac).
+A **voice memo** (`.m4a`, `.mp3`, `.wav`…) is attached like a document: on the Mac, with macOS 26 and the Italian speech recognition installed (System Settings › Keyboard › Dictation), Fioca writes down its words on the computer, with no internet, and offers “Summarize this recording…” in the message. On Windows it needs the download above. An automation watching a folder also transcribes new memos.
 
 ## Meetings
 

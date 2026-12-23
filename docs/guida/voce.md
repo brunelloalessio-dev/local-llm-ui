@@ -31,9 +31,11 @@ Il tasto con le onde accanto al microfono, **Voce e riunioni** (solo dal compute
 
 ## Vocali e registrazioni
 
+**Su Windows**, nella finestra del computer, apri **Impostazioni › Generali › Vocali e riunioni in testo** e premi **Scarica**: arrivano whisper.cpp e il suo modello (200 MB, una volta sola). Poi vocali (anche `.opus` di WhatsApp), memo e riunioni registrate diventano testo su quel computer, senza internet, anche per [Manda a Fioca](telefono.md#manda-a-fioca-dal-foglio-di-condivisione) e il bot Telegram. **Togli** li cancella. È più lento che sul Mac: per una riunione lunga ci vuole un po'. Non è ancora provato a mano su un PC Windows, solo sui computer di GitHub. Chi aveva già messo a mano `whisper-cli.exe` e un modello `ggml-….bin` nella cartella `whisper` dei dati di Fioca li tiene.
+
 ### Vocali di WhatsApp
 
-(`.opus`, `.ogg`): si trascinano sulla chat o si allegano, uno o più insieme, anche dal telefono (dal telefono fino a 16 MB l'uno, che per WhatsApp sono ore; se il computer è Windows, circa otto minuti). Le parole le scrive il computer che fa da server, senza internet e il suono non si tiene, se non lo chiedi (vedi sotto). Più vocali diventano un allegato solo, in ordine di data, ognuno col giorno, l'ora e il nome; quando il nome dice solo il giorno (Android), l'ora non c'è. Tocca l'allegato per leggere e copiare il testo, o premi **Riassumi**. Sul Mac serve il riconoscimento vocale di macOS 26, su Windows whisper.cpp (vedi sopra).
+(`.opus`, `.ogg`): si trascinano sulla chat o si allegano, uno o più insieme, anche dal telefono (dal telefono fino a 16 MB l'uno, che per WhatsApp sono ore). Le parole le scrive il computer che fa da server, senza internet e il suono non si tiene, se non lo chiedi (vedi sotto). Più vocali diventano un allegato solo, in ordine di data, ognuno col giorno, l'ora e il nome; quando il nome dice solo il giorno (Android), l'ora non c'è. Tocca l'allegato per leggere e copiare il testo, o premi **Riassumi**. Sul Mac serve il riconoscimento vocale di macOS 26, su Windows il download qui sopra.
 
 **Riascoltare una frase.** Con **Impostazioni › Dati › Riascolta i vocali** acceso (è spento di partenza), il suono dei vocali che alleghi dalla finestra del computer, o mandi dal telefono (non con [Manda a Fioca](telefono.md#manda-a-fioca-dal-foglio-di-condivisione) né al bot Telegram), resta sul computer 30 giorni, cifrato insieme alle chat e fuori dalle copie: apri il testo dell'allegato e clicca una frase. Se cancelli la chat per sempre se ne va con lei. È la voce di un'altra persona: accendilo se ti serve davvero. Vale per i vocali allegati da quel momento, e sul Mac: su Windows il testo non ha i tempi. Si riascolta solo dalla finestra del computer, non dal telefono. Il suono di un vocale dal telefono non resta se il computer si riavvia tra la lettura e l'invio, se il browser del telefono non sa aprire il file o se il vocale è troppo lungo (più di circa otto minuti). In una chat temporanea la copia del suono va via con la pulizia del giorno dopo.
 
@@ -43,7 +45,7 @@ Sotto il vocale allegato premi **Rispondi** (o scrivi «rispondi che va bene gio
 
 ### Memo vocali
 
-Un **memo vocale** (`.m4a`, `.mp3`, `.wav`…) si allega come un documento: sul Mac, con macOS 26 e il riconoscimento vocale italiano installato (Impostazioni di Sistema › Tastiera › Dettatura), Fioca ne scrive le parole sul computer, senza internet, e propone «Riassumi questa registrazione…» nel messaggio. Su Windows serve whisper.cpp: metti `whisper-cli.exe` e un modello `ggml-….bin` nella cartella `whisper` dei dati di Fioca. Fioca gli passa il suono in `.wav`, il solo formato che legge (fino a 30 MB per file). Un'automazione che tiene d'occhio una cartella trascrive anche i memo nuovi (sul Mac).
+Un **memo vocale** (`.m4a`, `.mp3`, `.wav`…) si allega come un documento: sul Mac, con macOS 26 e il riconoscimento vocale italiano installato (Impostazioni di Sistema › Tastiera › Dettatura), Fioca ne scrive le parole sul computer, senza internet, e propone «Riassumi questa registrazione…» nel messaggio. Su Windows serve il download qui sopra. Un'automazione che tiene d'occhio una cartella trascrive anche i memo nuovi.
 
 ## Riunioni
 

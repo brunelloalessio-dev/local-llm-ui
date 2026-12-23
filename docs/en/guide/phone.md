@@ -85,7 +85,7 @@ The limits:
 
 - One file at a time, up to 20 MB (voice notes up to 16 MB). No videos.
 - Photos and documents only with a model that stays on the computer.
-- Voice notes are read on the Mac. Windows needs whisper.cpp, which reads only `.wav`: a WhatsApp voice note is not read there.
+- Voice notes are read by the computer. On Windows, WhatsApp ones too, after pressing **Download** in [Voice notes and meetings to text](voice.md#voice-notes-and-recordings).
 - On Windows the photos of an iPhone (HEIC) must be converted first: in the shortcut, before sending, add **Convert Image** to JPEG.
 
 ### Four ready-made shortcuts

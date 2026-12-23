@@ -85,7 +85,7 @@ I limiti:
 
 - Un file alla volta, fino a 20 MB (i vocali fino a 16 MB). I video no.
 - Foto e documenti solo con un modello che resta sul computer.
-- I vocali li legge il Mac. Su Windows serve whisper.cpp, che legge solo i `.wav`: un vocale di WhatsApp lì non si legge.
+- I vocali li legge il computer. Su Windows, anche quelli di WhatsApp, dopo aver premuto **Scarica** in [Vocali e riunioni in testo](voce.md#vocali-e-registrazioni).
 - Su Windows le foto dell’iPhone (HEIC) vanno prima convertite: nel comando, prima di mandarle, aggiungi **Converti immagine** in JPEG.
 
 ### Quattro comandi pronti
