@@ -353,7 +353,8 @@ function readWithPiper(asked: SpokenPieces, voice: NonNullable<typeof window.lum
  */
 function readWithBrowser(asked: SpokenPieces): void {
   const synth = window.speechSynthesis
-  if (!synth || (asked.localOnly && onlyOnline(asked.language))) {
+  // Some browsers have the voice by name only, and nothing to make it speak.
+  if (!synth || !window.SpeechSynthesisUtterance || (asked.localOnly && onlyOnline(asked.language))) {
     // Piper was tried first, and whoever listens thinks it is speaking.
     notify()
     asked.onSilent?.()

@@ -45,14 +45,24 @@ function shortened(sentence: string): string[] {
   return [...out, rest]
 }
 
+/**
+ * What cuts a line at its full stops. ! Some browsers have no `Intl.Segmenter`: there a plain rule does it, a full stop
+ * before a space and a capital.
+ */
+function cutter(language: Lingua): (line: string) => string[] {
+  if (!('Segmenter' in Intl)) return (line) => line.split(/(?<=[.!?…]["»”’)]*\s+)(?=[\p{Lu}\p{N}"«“‘(])/u)
+  const segmenter = new Intl.Segmenter(language, { granularity: 'sentence' })
+  return (line) => Array.from(segmenter.segment(line), ({ segment }) => segment)
+}
+
 /** The sentences of a piece of text, in order. */
 function split(text: string, language: Lingua): string[] {
-  const segmenter = new Intl.Segmenter(language, { granularity: 'sentence' })
+  const cut = cutter(language)
   return unwrapped(text)
     .split(/\n+/)
     .flatMap((line) => {
       const found: string[] = []
-      for (const { segment } of segmenter.segment(line)) {
+      for (const segment of cut(line)) {
         const last = found.length - 1
         // «Art. 5» and «dott. Rossi» are one sentence with what follows.
         if (last >= 0 && SHORTENED.test(found[last])) found[last] += segment

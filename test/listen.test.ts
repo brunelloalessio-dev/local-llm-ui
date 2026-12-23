@@ -23,6 +23,18 @@ test('a page is cut at its sentences, not at a shortened word or a number', () =
   ])
 })
 
+test('a browser that cannot cut sentences by itself gets the same ones', () => {
+  const text = 'Vedi l’art. 5 del contratto. Il dott. Rossi paga 1.200,50 euro! Va bene? «Certo.» Poi basta.'
+  const wanted = texts(text)
+  const { Segmenter } = Intl
+  try {
+    Reflect.deleteProperty(Intl, 'Segmenter')
+    assert.deepEqual(texts(text), wanted)
+  } finally {
+    Object.assign(Intl, { Segmenter })
+  }
+})
+
 test('lines broken at the margin are joined, titles and lists are not', () => {
   const text =
     'Il faro\nUna lente raccoglie la luce della lampada in un fascio\nche si vede da lontano. Poi gira.\n- pane\n- latte'

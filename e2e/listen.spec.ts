@@ -42,6 +42,17 @@ const silentVoice = () => {
     resume: () => {}
   }
   Object.defineProperty(window, 'speechSynthesis', { value: voice, configurable: true })
+  // The WebKit of the tests has no voices on Windows, not even the words to ask for one; an iPhone does.
+  if (!('SpeechSynthesisUtterance' in window))
+    Object.assign(window, {
+      SpeechSynthesisUtterance: class {
+        rate = 1
+        text: string
+        constructor(text: string) {
+          this.text = text
+        }
+      }
+    })
   Object.assign(window, {
     said,
     endPiece: () => {
@@ -164,6 +175,30 @@ test('on the phone it is listened to from the words selected', async ({ fioca })
     await expect(viewer.getByRole('group', { name: 'Ascolto del documento' })).toBeVisible()
     await expect.poll(() => lit(phone)).toEqual(['Una lenteraccoglie la luce della lampada.'])
     if (process.env.SHOT) await phone.screenshot({ path: `${process.env.SHOT}/listen-phone.png` })
+  } finally {
+    await browser.close()
+    rmSync(folder, { recursive: true, force: true })
+  }
+})
+
+test('a browser without a voice says so, instead of seeming to read', async ({ fioca }) => {
+  const folder = mkdtempSync(join(tmpdir(), 'fioca-e2e-listen-'))
+  const browser = await webkit.launch()
+  try {
+    const file = join(folder, 'storia.pdf')
+    writeFileSync(file, await book())
+    const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })
+    await skipNews(phone)
+    await phone.addInitScript(silentVoice)
+    await phone.addInitScript(() => {
+      Object.assign(window, { SpeechSynthesisUtterance: undefined })
+      Reflect.deleteProperty(Intl, 'Segmenter')
+    })
+    await phone.goto(fioca.address)
+    const viewer = await openBook(phone, file)
+    await viewer.getByRole('button', { name: 'Ascolta', exact: true }).tap()
+    await expect(viewer.getByText('Qui non trovo una voce che possa leggere.')).toBeVisible()
+    await expect(viewer.getByRole('button', { name: 'Pausa' })).toHaveCount(0)
   } finally {
     await browser.close()
     rmSync(folder, { recursive: true, force: true })
