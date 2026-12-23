@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Da pubblicare
+## 3.2.0 — 2026-12-23
 
 - **Riascolta i vocali:** con l’interruttore in **Impostazioni › Dati** (spento di partenza), il suono dei vocali allegati dal computer resta 30 giorni, cifrato con le chat: un clic su una frase la fa risentire. Solo Mac.
 - **Le schede vengono più spesso:** se il modello scrive una ricetta, un preventivo, un grafico o un'altra scheda in una forma che non si legge, Fioca gliela richiede da sola una volta. Si aspetta qualche secondo in più, e solo in quel caso.

@@ -6,6 +6,19 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '3.2.0',
+      lines: [
+        {
+          icon: 'bell',
+          text: 'Hear voice notes again: switch it on in Settings › Data, then a click on a sentence plays it. Mac only.'
+        },
+        {
+          icon: 'steps',
+          text: 'Recipes, quotes, charts and other cards come out more often: if one cannot be read, Fioca asks again.'
+        }
+      ]
+    },
+    {
       v: '3.1.0',
       lines: [
         {

@@ -7,6 +7,19 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '3.2.0',
+      lines: [
+        {
+          icon: 'bell',
+          text: 'Riascolta i vocali: si accende in Impostazioni › Dati, poi un clic su una frase la fa risentire. Solo Mac.'
+        },
+        {
+          icon: 'steps',
+          text: 'Ricette, preventivi, grafici e altre schede vengono più spesso: se una non si legge, Fioca la richiede.'
+        }
+      ]
+    },
+    {
       v: '3.1.0',
       lines: [
         {
