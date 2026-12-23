@@ -49,7 +49,7 @@ Valgono in ogni chat, anche se il prompt non le ripete.
 
 - Si risponde in italiano.
 - **Grafica e animazioni:** prima 2 o 3 proposte in chat, poi si aspetta il sì. I difetti grafici si correggono e basta.
-- **Risparmiare:** 2 o 3 pezzi a chat, nessun subagente tranne il `critic`. Se lo strumento lo permette, si misura il limite all'inizio e alla fine e lo si dice.
+- **Risparmiare:** 2 o 3 pezzi a chat, nessun subagente tranne quelli di `.claude/agents/`, che hanno già modello ed effort giusti (deciso il 23/12/2026): `critic` per la rilettura, `checks` per le prove lunghe, `docs` per CHANGELOG e guide, `release` per le versioni. Non per lavori di due comandi: un agente parte da zero e costa di più. Se lo strumento lo permette, si misura il limite all'inizio e alla fine e lo si dice.
 - **Niente attività a parte:** non si propongono nuove chat o schede. Il seguito va nel piano e nel prompt per la chat dopo.
 - **Prove pesanti solo alla consegna:** `e2e`, `controlla` completo e il `critic` si fanno una volta prima di consegnare, non a ogni passo: bloccano il computer di chi lavora. Durante il lavoro bastano `npm run guardrails` e le prove singole che servono.
 - **Prove senza finestra:** qui `npm run e2e` non mostra la finestra di prova (su GitHub sì, su Linux e Windows: nascosta, lì disegna un fotogramma al secondo e ogni clic aspetta), così non copre il lavoro di chi usa il computer (`E2E_FOCUS=1` per vederla; allora va sul secondo schermo, se c'è, e `E2E_SCREEN=main` la tiene sul principale). Per le prove a mano con `computer-use` vale lo stesso: si guarda lo schermo non usato.
@@ -170,6 +170,8 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 - Chi aggiunge file alla pagina che il telefono deve tenere cambia il nome della cache in `src/renderer/public/sw.js`.
 
 ## Release
+
+La fa l'agente `release` (`.claude/agents/release.md`, Sonnet a effort basso, deciso il 23/12/2026): gli si danno il numero e cosa si nota, e poi si controlla il resoconto. Dove non ci sono subagenti si segue la skill a mano.
 
 A fine chat si guarda se dall'ultima versione c'è qualcosa che chi usa Fioca nota. Se sì, la release si fa **senza chiedere** (skill `rilascio`: versione, tag, release, pagina web, app sul Mac con `npm run installa`). Se no, bastano commit e push. In tutti e due i casi si dice cosa si è deciso e perché. Mandare un tag `v…` pubblica la release; `git push` da solo non pubblica la pagina.
 

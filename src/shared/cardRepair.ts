@@ -125,14 +125,26 @@ const figures = (written: string): string[] => written.match(/\d(?:[\d.,]*\d)?/g
  * @returns true when something is new
  */
 function madeUp(data: string, code: string): boolean {
+  // Value by value: in the JSON as written, «[100,200]» would read as one number.
+  const values: string[] = []
+  const collect = (value: unknown): void => {
+    if (value && typeof value === 'object') Object.values(value).forEach(collect)
+    else if (value !== null) values.push(String(value))
+  }
+  try {
+    collect(JSON.parse(data))
+  } catch {
+    return true
+  }
   const known = new Set(figures(code).map(readAmount))
   // A phone may be joined up: its digits are all there, in the same order.
   const digits = code.replace(/\D/g, '')
-  const addresses = data.match(/[^\s"<>,;:]+@[^\s"<>,;]+/g) ?? []
+  const addresses = values.flatMap((value) => value.match(/[^\s<>,;:]+@[^\s<>,;]+/g) ?? [])
   return (
-    figures(data).some(
-      (figure) => !known.has(readAmount(figure)) && !(figure.length >= 6 && digits.includes(figure))
-    ) || addresses.some((address) => !code.includes(address))
+    values
+      .flatMap(figures)
+      .some((figure) => !known.has(readAmount(figure)) && !(figure.length >= 6 && digits.includes(figure))) ||
+    addresses.some((address) => !code.includes(address))
   )
 }
 

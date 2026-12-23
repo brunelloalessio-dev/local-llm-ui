@@ -48,15 +48,20 @@ export async function keptSound(notes: ReadNote[], text: string): Promise<KeptSo
   const heard: { text: string; times?: SpokenTimes; seconds: number }[] = []
   const sounds: Uint8Array[] = []
   for (const note of orderVoiceNotes(notes)) {
-    if (note.text === null || note.file.size > VOICE_DECODE_MAX) continue
-    const sound = await toWav(new Uint8Array(await note.file.arrayBuffer()))
-    if (!sound) continue
+    if (note.text === null) continue
+    const sound =
+      note.times && note.file.size <= VOICE_DECODE_MAX
+        ? await toWav(new Uint8Array(await note.file.arrayBuffer()))
+        : null
+    // ! All of them or none: a sentence of a note left out would play the sound of the one before.
+    if (!sound) return
     sounds.push(sound)
     // Two bytes a sample, after the header.
     heard.push({ text: note.text, times: note.times, seconds: (sound.length - 44) / 2 / SPEECH_RATE })
   }
   const times = placedTimes(text, heard)
   if (!times) return
-  const originalPath = await store.keepVoice(joinWavs(sounds, SPEECH_RATE))
+  // A full disk must not lose the words too.
+  const originalPath = await store.keepVoice(joinWavs(sounds, SPEECH_RATE)).catch(() => null)
   return originalPath ? { originalPath, times } : undefined
 }

@@ -67,3 +67,10 @@ test('data with a number or an address that was not there is refused', () => {
 test('an example of a card inside a longer fence is not a card', () => {
   assert.equal(brokenCard('````markdown\n```ricetta\nuova\n```\n````'), null)
 })
+
+test('numbers side by side in a list, and an address after a new line, are not taken for new ones', () => {
+  const broken = brokenCard(fence('mail', 'righe 100 200\nmario@x.it'))!
+  assert.ok(
+    mendedCard(broken, JSON.stringify({ a: 'mario@x.it', oggetto: '', testo: 'ciao\nmario@x.it', n: [100, 200] }))
+  )
+})

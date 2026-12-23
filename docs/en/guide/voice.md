@@ -29,7 +29,7 @@ The button with the waves next to the microphone, **Voice and meetings** (on the
 
 Several notes become one attachment, in order of date, each with its day, time and name; when the name only tells the day (Android), there is no time. Tap the attachment to read and copy the text, or press **Sum up**. On the Mac it needs the speech recognition of macOS 26, on Windows whisper.cpp (see above).
 
-**Hearing a sentence again.** With **Settings › Data › Hear voice notes again** on (it is off to start with), the sound of the voice notes you attach from the computer's window is kept for 30 days, encrypted with the chats and left out of copies: open the text of the attachment and click a sentence. Deleting the chat for good takes it along. It is another person's voice: turn it on if you really need it. It applies to voice notes attached from then on, not to those from the phone, and on the Mac: on Windows the text has no times.
+**Hearing a sentence again.** With **Settings › Data › Hear voice notes again** on (it is off to start with), the sound of the voice notes you attach from the computer's window is kept for 30 days, encrypted with the chats and left out of copies: open the text of the attachment and click a sentence. Deleting the chat for good takes it along. It is another person's voice: turn it on if you really need it. It applies to voice notes attached from then on, not to those from the phone, and on the Mac: on Windows the text has no times. In a temporary chat the copy of the sound goes with the clean-up of the day after.
 
 ### Answering a voice note
 

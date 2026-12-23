@@ -1,10 +1,20 @@
 // The meeting recordings on disk: where they are, encrypted or not, and when they go.
 import { app } from 'electron'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  utimesSync,
+  writeFileSync
+} from 'fs'
 import { basename, join } from 'path'
 import { attachmentsOf } from '../../shared/attachments'
 import { MEETING_ORPHAN_AGE_MS, VOICE_KEEP_DAYS } from '../../shared/limits'
-import { keepsSound, sweepPlan, type RecordingOwners } from '../../shared/meetings'
+import { keepsSound, sweepPlan, VOICE_FILE, type RecordingOwners } from '../../shared/meetings'
 import type { Attachment } from '../../shared/types'
 import { isObject } from '../../shared/validate'
 import { isLocked } from './dataKey'
@@ -36,7 +46,10 @@ export function recordingPaths(): string[] {
  * @param bytes - its new content
  */
 function replace(path: string, bytes: Buffer): void {
+  // ! The date stays: the days of a voice note are counted from it, and encrypting must not start them again.
+  const before = existsSync(path) ? statSync(path) : null
   writeFileSync(`${path}.tmp`, bytes)
+  if (before) utimesSync(`${path}.tmp`, before.atime, before.mtime)
   renameSync(`${path}.tmp`, path)
 }
 
@@ -110,7 +123,11 @@ export function sweepRecordings(now = Date.now()): void {
     // What was there before a damaged file was set aside may belong to the chats inside it.
     const files = recordingPaths()
       .map((path) => ({ name: basename(path), written: statSync(path).mtimeMs }))
-      .filter((file) => file.written > damaged)
+      .filter(
+        (file) =>
+          file.written > damaged ||
+          (file.name.startsWith(VOICE_FILE) && file.written < now - VOICE_KEEP_DAYS * 86_400_000)
+      )
     const owners = readOwners()
     const plan = sweepPlan(files, {
       named,

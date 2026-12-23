@@ -65,6 +65,9 @@ export const VOICE_FILE = 'voice-'
  */
 export const keepsSound = (name: string): boolean => isMeetingName(name) || isVoiceNoteName(name)
 
+/** Whether a path is that of a voice note Fioca kept, which is not a file of the person. @param path - of an attachment */
+export const isKeptVoice = (path: string): boolean => (path.split(/[\\/]/).pop() ?? '').startsWith(VOICE_FILE)
+
 /** Whose a recording is: a chat id, or `''` for one that is never deleted. */
 export type RecordingOwners = Record<string, string>
 
