@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Da pubblicare
+## 3.4.0 — 2026-12-23
 
 - **Trascina i file fuori:** molti tasti che scaricano un file ora si trascinano anche in una cartella o in una mail. Solo nella finestra del computer (Mac e Windows), non dal telefono.
 
