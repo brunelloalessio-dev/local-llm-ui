@@ -1,5 +1,14 @@
 // Voice notes such as those of WhatsApp: read on the computer, put in order, from the window and from the phone.
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { devices, webkit, type ElectronApplication, type Page } from '@playwright/test'
@@ -106,8 +115,10 @@ test('from the phone a voice note is read by the computer', async ({ fioca }) =>
     await phone.getByRole('button', { name: 'Invia' }).tap()
     // The sound stays on the computer, and the phone is told nothing about where.
     const data = await fioca.app.evaluate(({ app }) => app.getPath('userData'))
+    const meetings = join(data, 'meetings')
+    // The folder is made with the first sound: until then there is nothing to list.
     await expect
-      .poll(() => readdirSync(join(data, 'meetings')).filter((name) => name.startsWith('voice-')).length)
+      .poll(() => existsSync(meetings) && readdirSync(meetings).filter((name) => name.startsWith('voice-')).length)
       .toBe(1)
     await expect(phone.getByRole('button', { name: /^Riascolta/ })).toHaveCount(0)
     await fioca.window.getByRole('button', { name: /^WhatsApp Audio/ }).click()
