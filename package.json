@@ -34,6 +34,7 @@
     "prova-lettura": "node --import ./test/resolve.mjs test/readTrial/run.ts",
     "prova-tabelle": "node --import ./test/resolve.mjs test/paperTrial/tables.ts",
     "prova-verbali": "node --import ./test/resolve.mjs test/paperTrial/minutes.ts",
+    "prova-ripasso": "node --import ./test/resolve.mjs test/paperTrial/book.ts",
     "prova-tutto": "node --import ./test/resolve.mjs test/paperTrial/bundle.ts",
     "prova-foto": "node --import ./test/resolve.mjs test/paperTrial/things.ts",
     "prova-carte": "node --import ./test/resolve.mjs test/paperTrial/run.ts"

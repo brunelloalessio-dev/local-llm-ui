@@ -9,11 +9,18 @@ import { Hint } from '../common/Hint'
  *
  * @param props.document the document, without its text
  * @param props.onRemove removes it; missing on other devices, which only see the list
+ * @param props.onReview opens the review of a book; missing for a document without chapters
  * @returns the list item
  */
-export function ProjectDocumentRow({ document, onRemove }: { document: ProjectDocumentInfo; onRemove?: () => void }) {
+export function ProjectDocumentRow(props: {
+  document: ProjectDocumentInfo
+  onRemove?: () => void
+  onReview?: () => void
+}) {
+  const { document, onRemove, onReview } = props
   const { lingua, testi } = useLanguage()
   const texts = testi.projectDocuments
+  const { open, openOf } = testi.bookReview
   const day = new Date(document.addedAt).toLocaleDateString(lingua, { day: 'numeric', month: 'short' })
   return (
     <li className="flex items-center gap-2 py-1.5">
@@ -22,6 +29,16 @@ export function ProjectDocumentRow({ document, onRemove }: { document: ProjectDo
         <span className="block truncate text-sm">{document.name}</span>
         <span className="block text-xs text-white/70">{texts.size(document.chars, day)}</span>
       </span>
+      {onReview && (
+        <button
+          type="button"
+          aria-label={openOf(document.name)}
+          onClick={onReview}
+          className="btn btn-outline shrink-0"
+        >
+          {open}
+        </button>
+      )}
       {onRemove && (
         <Hint text={texts.remove(document.name)}>
           <button

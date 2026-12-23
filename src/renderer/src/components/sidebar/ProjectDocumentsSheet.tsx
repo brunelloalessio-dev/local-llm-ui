@@ -8,7 +8,8 @@ import { useAddProjectDocuments } from './useAddProjectDocuments'
 import { ProjectDocumentRow } from './ProjectDocumentRow'
 import { ProjectDocumentSearch } from './ProjectDocumentSearch'
 import { ProjectPhotoButton } from './ProjectPhotoButton'
-import { refreshProjectDocuments, useProjectDocuments } from './projectDocsStore'
+import { showReview } from '../review/reviewStore'
+import { refreshProjectDocuments, showProjectDocuments, useProjectDocuments } from './projectDocsStore'
 
 /**
  * The sheet with the fixed documents of a project: the list, and in the window the button that adds
@@ -49,6 +50,14 @@ export function ProjectDocumentsSheet({ project }: { project: Notebook }) {
                 key={document.id}
                 document={document}
                 onRemove={picker ? () => remove(document.id) : undefined}
+                onReview={
+                  window.lume.bookReview && document.chapters
+                    ? () => {
+                        showProjectDocuments(null)
+                        showReview({ projectId: project.id, name: document.name })
+                      }
+                    : undefined
+                }
               />
             ))}
           </ul>

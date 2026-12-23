@@ -4,8 +4,15 @@
 // ! of a photo it took (`projectPhotos.ts`).
 import { randomUUID } from 'crypto'
 import { app, BrowserWindow, dialog, ipcMain, type WebContents } from 'electron'
+import { readFile } from 'fs/promises'
 import { basename, join } from 'path'
-import { DOCUMENT_NAME_MAX, PROJECT_DOCUMENT_CHARS, PROJECT_DOCUMENTS_MAX, SEMANTIC_QUERY_MAX } from '../shared/limits'
+import {
+  DOCUMENT_NAME_MAX,
+  PROJECT_DOCUMENT_CHARS,
+  PROJECT_DOCUMENTS_MAX,
+  PROJECT_PDF_PAGES_MAX,
+  SEMANTIC_QUERY_MAX
+} from '../shared/limits'
 import { findInDocuments } from '../shared/documentFind'
 import { pickFolderFiles } from '../shared/folderPick'
 import { searchDocuments, type DocumentHit, type ProjectDocument } from '../shared/projectDocuments'
@@ -16,6 +23,7 @@ import { readOneFile } from './folderRead'
 import { walkFolder } from './projectDocumentFolder'
 import { computerTexts } from './language'
 import { askPdfPassword } from './pdfPassword'
+import { pdfChapters } from './pdfText'
 import { textOfAddedFile } from './projectDocumentText'
 import { documentIndex, projectDocuments, saveProjectDocuments } from './projectDocuments'
 import { knownProject } from './projectPhotos'
@@ -57,17 +65,28 @@ async function addFiles(
     // A PDF that already has text keeps it. One with none is read from the pictures, on the Mac;
     // on Windows `readScannedPdf` does nothing and the file is refused, as before.
     let left = false
-    const extracted = await readOneFile(path, async (wrong) => {
-      const password = await askPdfPassword(window, name, wrong)
-      left = password === null
-      return password
-    })
+    const extracted = await readOneFile(
+      path,
+      async (wrong) => {
+        const password = await askPdfPassword(window, name, wrong)
+        left = password === null
+        return password
+      },
+      PROJECT_PDF_PAGES_MAX
+    )
     const text = await textOfAddedFile(name, extracted, readScannedPdf, path)
     if (text === 'error') notes.push(left ? pdfPassword.leftOut(name) : texts.unreadable(name))
     else if (!text.trim()) notes.push(texts.noText(name))
     else {
       if (text.length > PROJECT_DOCUMENT_CHARS) notes.push(texts.tooLong(name))
-      read.push({ id: randomUUID(), name, text: text.slice(0, PROJECT_DOCUMENT_CHARS), addedAt: Date.now() })
+      const outline = /\.pdf$/i.test(name) ? await pdfChapters(await readFile(path)).catch(() => []) : []
+      read.push({
+        id: randomUUID(),
+        name,
+        text: text.slice(0, PROJECT_DOCUMENT_CHARS),
+        addedAt: Date.now(),
+        ...(outline.length && { outline })
+      })
     }
   }
   onProgress?.(picked.length)

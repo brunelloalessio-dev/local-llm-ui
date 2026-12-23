@@ -11,6 +11,8 @@ import {
   PROJECT_DOCUMENT_CHARS,
   PROJECT_DOCUMENTS_MAX
 } from './limits'
+import { hasChapters, outlineFrom, type OutlineLine } from './bookChapters'
+import { reviewsFrom, type ChapterReview } from './bookReview'
 import { factsFrom, type DocumentFacts } from './documentFacts'
 import type { DocumentMatch } from './documentFind'
 import { fold, searchWords } from './memorySearch'
@@ -31,10 +33,23 @@ export type ProjectDocument = {
   addedAt: number
   /** What is known of it for the dossier; missing until it was read. A new version of the file starts without. */
   facts?: DocumentFacts
+  /** The table of contents of a PDF, to review it a chapter at a time. */
+  outline?: OutlineLine[]
+  /** The chapters reviewed so far. A new version of the file starts without. */
+  reviews?: ChapterReview[]
+  /** The chat with the cards of its chapters. */
+  reviewChat?: string
 }
 
 /** What a list shows of a document, without its text. */
-export type ProjectDocumentInfo = { id: string; name: string; chars: number; addedAt: number }
+export type ProjectDocumentInfo = {
+  id: string
+  name: string
+  chars: number
+  addedAt: number
+  /** It has chapters, so it can be reviewed one a day. */
+  chapters?: true
+}
 
 /** A piece of a document found by the search. */
 export type DocumentHit = {
@@ -93,12 +108,18 @@ export function readProjectDocuments(raw: unknown): ProjectDocument[] {
     const text = boundedText(item.text, PROJECT_DOCUMENT_CHARS)
     if (!id || !name || !text.trim()) continue
     const facts = factsFrom(item.facts)
+    const outline = outlineFrom(item.outline)
+    const reviews = reviewsFrom(item.reviews)
+    const reviewChat = oneLine(item.reviewChat, 80)
     out.push({
       id,
       name,
       text,
       addedAt: Number.isFinite(item.addedAt) ? (item.addedAt as number) : 0,
-      ...(facts && { facts })
+      ...(facts && { facts }),
+      ...(outline && { outline }),
+      ...(reviews && { reviews }),
+      ...(reviewChat && { reviewChat })
     })
     if (out.length === PROJECT_DOCUMENTS_MAX) break
   }
@@ -109,10 +130,16 @@ export function readProjectDocuments(raw: unknown): ProjectDocument[] {
  * The list without the texts.
  *
  * @param documents - the documents of a project
- * @returns name, length and day of each
+ * @returns name, length and day of each, and whether it has chapters
  */
 export const documentInfos = (documents: ProjectDocument[]): ProjectDocumentInfo[] =>
-  documents.map((doc) => ({ id: doc.id, name: doc.name, chars: doc.text.length, addedAt: doc.addedAt }))
+  documents.map((doc) => ({
+    id: doc.id,
+    name: doc.name,
+    chars: doc.text.length,
+    addedAt: doc.addedAt,
+    ...(hasChapters(doc) && { chapters: true as const })
+  }))
 
 /**
  * A word cut to its root, so that singular and plural meet.

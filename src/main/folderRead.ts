@@ -76,9 +76,10 @@ function sizeLabel(file: string): string {
  *
  * @param file The file.
  * @param ask Asks for the password of a locked PDF.
+ * @param pdfPages How many pages of a PDF are read, when not the usual ones.
  * @returns The text, an empty string when there is none, or `'error'` when it could not be opened.
  */
-async function knownText(file: Entry, ask?: AskPassword): Promise<string | 'error'> {
+async function knownText(file: Entry, ask?: AskPassword, pdfPages?: number): Promise<string | 'error'> {
   const ext = extname(file.name).toLowerCase()
   // A voice memo is read by the speech recognition of the Mac, on this computer. Without it the file is only named.
   if (AUDIO.has(ext)) {
@@ -94,7 +95,7 @@ async function knownText(file: Entry, ask?: AskPassword): Promise<string | 'erro
   if (file.size > FILE_MAX || PHOTO.has(ext)) return ''
   try {
     const data = readFileSync(file.path)
-    if (ext === '.pdf') return (await pdfPlainText(data, ask)).trim()
+    if (ext === '.pdf') return (await pdfPlainText(data, ask, pdfPages)).trim()
     if (ext === '.doc' || ext === '.xls') return (await oldOfficeText(data, ext.slice(1))).trim()
     if (OFFICE.has(ext)) return (await officeText(data, ext.slice(1))).trim()
     // An e-invoice, plain or signed, is written out as its lines; any other XML stays as it is.
@@ -116,14 +117,15 @@ async function knownText(file: Entry, ask?: AskPassword): Promise<string | 'erro
  *
  * @param path - the file
  * @param ask - asks for the password of a locked PDF; without it, that file is an error
+ * @param pdfPages - how many pages of a PDF are read, when not the usual ones
  * @returns the text, an empty string when there is none (a scanned PDF, a photo), or `'error'`
  */
-export async function readOneFile(path: string, ask?: AskPassword): Promise<string | 'error'> {
+export async function readOneFile(path: string, ask?: AskPassword, pdfPages?: number): Promise<string | 'error'> {
   try {
     const stat = statSync(path)
     if (!stat.isFile()) return 'error'
     const entry = { name: basename(path), path, directory: false, size: stat.size, modified: stat.mtimeMs }
-    return await knownText(entry, ask)
+    return await knownText(entry, ask, pdfPages)
   } catch {
     return 'error'
   }

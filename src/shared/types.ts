@@ -7,6 +7,7 @@ import type { CodingAction, CodingLevel } from './coding'
 import type { CardApi } from './cardApi'
 import type { DevicePermissions, PairingApi } from './devices'
 import type { DeadlinesApi } from './deadlines'
+import type { BookReviewApi } from './bookReview'
 import type { DossierApi } from './dossier'
 import type { LedgerApi } from './ledger'
 import type { MorningApi } from './morning'
@@ -340,6 +341,7 @@ export type LumeApi = CardApi &
   KeptApi &
   VoiceNotesApi &
   DeadlinesApi &
+  BookReviewApi &
   DossierApi &
   LedgerApi &
   MorningApi &

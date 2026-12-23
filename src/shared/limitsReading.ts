@@ -10,3 +10,17 @@ export const LISTEN_SENTENCE_MAX = 380
 export const LISTEN_PLACES_MAX = 50
 /** Letters a voice says in a second at normal speed: only to say how long is left. */
 export const LISTEN_LETTERS_A_SECOND = 15
+/** The review of a book: lines, cards and links of the map in a chapter, the longest of each, and the parts read. */
+export const REVIEW_LINES = 10
+export const REVIEW_CARDS = 5
+export const REVIEW_LINKS_MAX = 12
+export const REVIEW_TEXT_MAX = 260
+export const REVIEW_NODE_MAX = 48
+export const REVIEW_PARTS_MAX = 6
+export const REVIEW_TIMEOUT_MS = 240_000
+/** Chapters of a book, the longest title, and the shortest chapter worth a day, in characters. */
+export const CHAPTERS_MAX = 200
+export const CHAPTER_TITLE_MAX = 160
+export const CHAPTER_CHARS_MIN = 400
+/** Pages read of a PDF kept in a project: a book, not only a contract. */
+export const PROJECT_PDF_PAGES_MAX = 600

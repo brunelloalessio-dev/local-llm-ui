@@ -222,6 +222,17 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     },
     answer: (id, password) => ipcRenderer.invoke('pdf:password-answer', id, password)
   },
+  bookReview: {
+    read: (projectId, name) => ipcRenderer.invoke('review:read', projectId, name),
+    prepare: (projectId, name, chapter) => ipcRenderer.invoke('review:prepare', projectId, name, chapter),
+    stop: () => ipcRenderer.send('review:stop'),
+    onPart: (listener) => {
+      const heard = (_event: unknown, part: number, total: number) => listener(part, total)
+      ipcRenderer.on('review:part', heard)
+      return () => ipcRenderer.removeListener('review:part', heard)
+    },
+    close: (projectId, name, chapter, how) => ipcRenderer.invoke('review:close', projectId, name, chapter, how)
+  },
   dossier: {
     read: (projectId: string) => ipcRenderer.invoke('dossier:read', projectId),
     learn: (projectId: string, name: string) => ipcRenderer.invoke('dossier:learn', projectId, name)
