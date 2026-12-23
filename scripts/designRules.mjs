@@ -1,6 +1,12 @@
 // The graphic rules that stop the check (see .claude/skills/grafica/SKILL.md). They are here because
 // a rule written only in a document is forgotten: whoever breaks one is told while writing.
 
+// Names that are the same in every language: these may stay in a component.
+const SAME_NAMES =
+  '(?:Fioca|Bit|Ollama(?: Cloud)?|Python|JavaScript|Telegram|WhatsApp|LM Studio|Word|Excel|PowerPoint|Markdown|Coding|Enter|Esc|Tab|Shift|Ctrl)'
+// One capital word, and maybe more after it.
+const WORDS = '[A-ZÀ-Ú][a-zà-ú’]+(?: [\\wà-ú’]+)*[.…?!]?'
+
 // Each rule reads one line at a time, comments excluded.
 const LINE_RULES = [
   [
@@ -15,8 +21,8 @@ const LINE_RULES = [
     'un tasto btn senza colore: aggiungi btn-solid, btn-outline, btn-ghost o btn-icon'
   ],
   [
-    // Words between tags, or a line that is a sentence. The name of the app is the same in every language.
-    />\s*(?!Fioca\s*<)[A-ZÀ-Ú][a-zà-ú’]+(?: [\wà-ú’]+)*[.…?!]?\s*<\/|^\s+(?!Fioca$)[A-ZÀ-Ú][a-zà-ú’]+(?: [\wà-ú’]+)+[.…?!]?$/,
+    // Words between tags, or a line that is a sentence.
+    new RegExp(`>\\s*(?!${SAME_NAMES}\\s*<)${WORDS}\\s*</|^\\s+(?!${SAME_NAMES}$)${WORDS.replace(')*', ')+')}$`),
     'parole scritte nel componente: in inglese resterebbero in italiano, vanno in src/shared/lingue/'
   ],
   [/\baria-modal\b/, 'una finestra scritta a mano: usa common/Modal (fuoco, Esc e lettori di schermo)'],

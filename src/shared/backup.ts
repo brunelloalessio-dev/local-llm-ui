@@ -1,7 +1,7 @@
 import { attachmentsOf } from './attachments'
 import { readUnchecked } from './answerCheck'
 import { cleanSpeed } from './speed'
-import { readChatTag } from './chatTag'
+import { readChatTag, tagNamesFrom } from './chatTag'
 import { cleanPlan } from './plan'
 import { normalizeNotebooks } from './notebooks'
 import { FEEDBACK_REASONS } from './feedback'
@@ -249,6 +249,7 @@ export function readBackup(
     quaderni?: unknown
     quadernoId?: unknown
     conversations?: unknown
+    tagNames?: unknown
     lists?: unknown
     kept?: unknown
   }
@@ -267,6 +268,7 @@ export function readBackup(
       quaderni: notebooks.quaderni,
       quadernoId: notebooks.quadernoId,
       conversations,
+      ...(body.tagNames === undefined ? {} : { tagNames: tagNamesFrom(body.tagNames) }),
       ...(body.lists === undefined ? {} : { lists: readTickLists(body.lists) }),
       ...(body.kept === undefined ? {} : { kept: readKept(body.kept) })
     }
@@ -281,7 +283,7 @@ export function readBackup(
  */
 export function asBackup(stored: unknown): unknown {
   if (!isObject(stored) || stored.lume !== undefined || !isObject(stored.settings)) return stored
-  const { quaderni, quadernoId } = stored.settings
+  const { quaderni, quadernoId, tagNames } = stored.settings
   return {
     lume: 1,
     esportato: Date.now(),
@@ -289,6 +291,7 @@ export function asBackup(stored: unknown): unknown {
     quadernoId,
     conversations: stored.conversations,
     // Missing in the oldest ones: then those of now stay.
+    ...(tagNames === undefined ? {} : { tagNames }),
     ...(stored.lists === undefined ? {} : { lists: stored.lists }),
     ...(stored.kept === undefined ? {} : { kept: stored.kept })
   }

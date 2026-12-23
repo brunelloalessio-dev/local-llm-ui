@@ -15,14 +15,17 @@ import { useChatList, useRowCommands } from './sidebarState'
 /** The lists that take the place of the chat's menu. */
 export type ChatList = 'move' | 'merge' | 'erase'
 
+/** What else a line can open: the sheet with the names of the colours. */
+type Opens = ChatList | 'names'
+
 /**
  * The lines of a chat's menu: open beside the open one (in a wide window), pin, rename, colour, move, add a chat, delete, erase everything.
  *
  * @param props.conversation the chat it acts on
- * @param props.open shows one of the lists in place of the menu
+ * @param props.open shows one of the lists in place of the menu, or the names of the colours once it is closed
  * @returns the lines
  */
-export function ChatMenuItems({ conversation, open }: { conversation: Conversation; open: (list: ChatList) => void }) {
+export function ChatMenuItems({ conversation, open }: { conversation: Conversation; open: (list: Opens) => void }) {
   const labels = useLanguage().testi.barra
   const { conversations, notebooks, activeId } = useChatList()
   const wide = useWideScreen()
@@ -54,7 +57,7 @@ export function ChatMenuItems({ conversation, open }: { conversation: Conversati
         {labels.rinomina}
       </DropdownMenu.Item>
       <StudyMenu conversation={conversation} />
-      <TagRow conversation={conversation} />
+      <TagRow conversation={conversation} onNames={() => open('names')} />
       {projects.length > 0 && (
         <DropdownMenu.Item
           className={MENU_ITEM}

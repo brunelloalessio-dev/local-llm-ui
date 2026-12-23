@@ -71,6 +71,7 @@ export function exportArchive(): BackupFile {
     esportato: Date.now(),
     quaderni: data.settings.quaderni,
     quadernoId: data.settings.quadernoId,
+    tagNames: data.settings.tagNames,
     conversations: data.conversations.filter((chat) => !chat.temporary),
     // Always, even empty: restoring a copy made with no lists then empties them, as the copy was.
     lists: data.lists ?? [],
@@ -174,6 +175,8 @@ export function importArchive(
     ...data.settings,
     quaderni: backup.file.quaderni,
     quadernoId: backup.file.quadernoId,
+    // An older copy has none: the names of now stay.
+    ...(backup.file.tagNames && { tagNames: backup.file.tagNames }),
     nota: notebookNote(
       { quaderni: backup.file.quaderni, quadernoId: backup.file.quadernoId, nota: '' },
       backup.file.quadernoId

@@ -262,9 +262,10 @@ export const isLegal = ({ name, says }: Pick<PaperCard, 'name' | 'says'>): boole
 /** A day as it is written on paper. @example paperDay('2027-01-15') // '15/01/2027' */
 export const paperDay = (day: string): string => day.split('-').reverse().join('/')
 
-/** The two codes that pay a notice, in words. */
-const noticeWords = ({ code, creditor }: PagoPaNotice): string =>
-  `Codice avviso pagoPA: ${inFours(code)}. Codice fiscale dell’ente: ${creditor}.`
+/** The two codes that pay a notice, in words; with its sum when the paper was given another one. */
+const noticeWords = ({ code, creditor, cents }: PagoPaNotice, said: number | null): string =>
+  `Codice avviso pagoPA${cents === said ? '' : ` (per ${centsText(cents)} euro)`}: ${inFours(code)}. ` +
+  `Codice fiscale dell’ente: ${creditor}.`
 
 /**
  * The document a paper becomes in a project. ! The first lines hold the date the person confirmed, in the words the
@@ -284,7 +285,7 @@ export function paperText(card: PaperFacts & Pick<PaperCard, 'kind' | 'text' | '
     head.filter(Boolean).join(' '),
     says,
     todo,
-    notice && noticeWords(notice),
+    notice && noticeWords(notice, cents),
     text.trim() && `${PAPER_WORDS}\n${text.trim()}`
   ]
     .filter(Boolean)
@@ -303,7 +304,7 @@ export const paperForModel = (card: PaperCard): string =>
     card.todo && `Da fare: ${card.todo}`,
     card.day ? `Entro il ${paperDay(card.day)}${card.doubts?.day ? ' (data da controllare)' : ''}.` : card.words,
     card.cents !== null && `Importo: ${centsText(card.cents)} euro${card.doubts?.cents ? ' (da controllare)' : ''}.`,
-    card.notice && noticeWords(card.notice)
+    card.notice && noticeWords(card.notice, card.cents)
   ]
     .filter(Boolean)
     .join('\n')

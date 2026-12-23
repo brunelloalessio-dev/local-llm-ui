@@ -24,6 +24,8 @@ test('a colour gets a name, and its dot shows only its chats, here and on the ph
   if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/tag-names.png` })
   await sheet.getByRole('button', { name: 'Salva' }).click()
   await expect(sheet).toBeHidden()
+  // The focus is back on the dots of the chat.
+  await expect(list.getByRole('button', { name: 'Azioni conversazione' }).nth(1)).toBeFocused()
 
   await dots.getByRole('button', { name: 'Casa' }).click()
   await expect(list.getByText('Il bagno')).toBeVisible()
@@ -36,6 +38,12 @@ test('a colour gets a name, and its dot shows only its chats, here and on the ph
   await list.getByRole('button', { name: 'Azioni conversazione' }).first().click()
   await window.getByRole('menuitem', { name: 'Casa' }).click()
   await expect(dots.getByRole('button')).toHaveCount(1)
+  await expect(list.getByText('L’orto')).toBeVisible()
+  await expect(list.getByText(SEEDED_TITLE)).toBeVisible()
+  // Another chat gets that colour: the filter of before does not come back by itself.
+  await list.getByRole('button', { name: 'Azioni conversazione' }).nth(1).click()
+  await window.getByRole('menuitem', { name: 'Casa' }).click()
+  await expect(dots.getByRole('button')).toHaveCount(2)
   await expect(list.getByText('L’orto')).toBeVisible()
   await expect(list.getByText(SEEDED_TITLE)).toBeVisible()
 

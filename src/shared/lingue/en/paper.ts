@@ -46,6 +46,7 @@ export const paper: Testi['paper'] = {
   amount: 'Amount in euros',
   notice: {
     exact: 'Amount taken from the pagoPA QR code.',
+    other: (sum: string) => `This notice code is for ${sum} euros.`,
     code: 'pagoPA notice code',
     creditor: 'Tax code of the office',
     copy: 'Copy the notice code',

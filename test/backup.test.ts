@@ -16,6 +16,7 @@ import {
   updateSettings
 } from '../src/main/store'
 import type { BackupFile, Conversation } from '../src/shared/types'
+import { readBackup } from '../src/shared/backup'
 
 loadStore()
 
@@ -111,4 +112,12 @@ test('the lists to tick travel in a copy, and a copy without them leaves the lis
   const { lists: _gone, ...older } = copy
   assert.ok(importArchive(older).ok)
   assert.equal(getLists()[0].items.length, 1)
+})
+
+test('the names of the colours travel with a copy, and an older copy leaves those of now', () => {
+  const copy = { lume: 1, quaderni: [], quadernoId: '', conversations: [] }
+  const read = readBackup({ ...copy, tagNames: { red: 'Lavoro', pink: 'x' } })
+  assert.deepEqual(read.ok && read.file.tagNames, { red: 'Lavoro' })
+  const older = readBackup(copy)
+  assert.ok(older.ok && !('tagNames' in older.file))
 })

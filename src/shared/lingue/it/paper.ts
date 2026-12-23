@@ -58,6 +58,8 @@ export const paper = {
   /** The notice read from its QR code: Fioca shows it, and never pays. */
   notice: {
     exact: 'Importo preso dal codice QR pagoPA.',
+    /** The sum on the card is not the one of the code. @param sum The one of the code. */
+    other: (sum: string) => `Questo codice avviso è per ${sum} euro.`,
     code: 'Codice avviso pagoPA',
     creditor: 'Codice fiscale dell’ente',
     copy: 'Copia il codice avviso',

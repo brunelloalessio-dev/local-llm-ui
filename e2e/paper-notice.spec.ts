@@ -59,4 +59,14 @@ test('the sum of a payment notice is the one of its code, whatever the model rea
   if (process.env.SHOT) await card.screenshot({ path: `${process.env.SHOT}/paper-notice.png` })
   await card.getByRole('button', { name: 'Copia il codice avviso' }).click()
   await expect(card.getByRole('button', { name: 'Copiato' })).toBeVisible()
+
+  // Another sum written by hand is not the one of the code: the card says so, also once kept.
+  await card.getByLabel('Importo in euro').fill('50,00')
+  await expect(card.getByText('Questo codice avviso è per 87,42 euro.')).toBeVisible()
+  await expect(card.getByText('Importo preso dal codice QR pagoPA.')).toHaveCount(0)
+  await card.getByRole('button', { name: 'Metti nel progetto' }).click()
+  await card.getByRole('button', { name: 'Metti', exact: true }).click()
+  await expect(card.getByText(/è nel progetto/)).toBeVisible()
+  await window.reload()
+  await expect(card.getByText('Questo codice avviso è per 87,42 euro.')).toBeVisible()
 })

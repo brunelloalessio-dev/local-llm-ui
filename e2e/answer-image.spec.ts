@@ -38,6 +38,10 @@ test('an answer becomes a PNG on light paper, as tall as its text', async ({ fio
   const long = await picture(`# Pesto\n\n${steps.join('\n')}`, 'long.png', 'Passo 40: mescola piano.')
   expect(long.width).toBe(1280)
   expect(long.height).toBeGreaterThan(short.height + 1500)
+  // Very many short lines: the text is cut, and stays wide enough to be read.
+  const many = Array.from({ length: 1500 }, (_, index) => `- v${index}`)
+  const tall = await picture(`# Voci\n\n${many.join('\n')}`, 'tall.png', 'v1499')
+  expect(tall.width).toBeGreaterThan(1000)
   if (process.env.SHOT) console.log(folder)
 })
 

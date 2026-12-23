@@ -16,6 +16,7 @@ import type { LedgerApi } from './ledger'
 import type { MorningApi } from './morning'
 import type { FaceApi } from './faceToFace'
 import type { KeptThing } from './kept'
+import type { TagNames } from './chatTag'
 import type { KeptApi } from './keptApi'
 import type { CodingApi } from './codingApi'
 import type { ProjectDocumentsApi } from './projectDocuments'
@@ -272,6 +273,8 @@ export type BackupFile = {
   esportato: number
   quaderni: Notebook[]
   quadernoId: string
+  /** The names of the colours of the chats, with the same rule as the lists. */
+  tagNames?: TagNames
   conversations: Conversation[]
   /** The lists to tick. Missing in copies made before they existed: then the lists of now stay. */
   lists?: TickList[]

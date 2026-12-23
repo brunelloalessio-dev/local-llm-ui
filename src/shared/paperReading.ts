@@ -4,7 +4,7 @@
  */
 import { billTotal } from './bills'
 import { amountsIn, settle, type Doubts } from './doubleReading'
-import { noticeOf, type PagoPaNotice } from './pagoPa'
+import { noticesIn, type PagoPaNotice } from './pagoPa'
 import type { PaperFacts } from './paper'
 import { linesText, whereDay, type PaperLine, type PhotoBox } from './paperLines'
 import { readReceipt } from './warranty'
@@ -57,21 +57,34 @@ export function checkedFacts(
 }
 
 /**
- * Puts on a paper the notice of its pagoPA code: the sum is then the one of the code, and there is no doubt about it.
+ * Puts on a paper the notice of its pagoPA code. The sum of the code is exact, but only for its own notice: it takes the
+ * doubt away when someone read that sum on the paper too, when nobody read any, or when it is written on the paper and
+ * the one that was read is not: a digit read wrong.
+ * ! A sheet with instalments has many codes, and the photo may show just one of them: a code that says another sum than
+ * the paper is a doubt, never the answer.
  *
  * @param read - what was read on the paper
  * @param payloads - what its QR codes hold
+ * @param text - the words the Mac read on the paper
  * @returns the same, with the notice when it is clear which one it is
  */
 export function withNotice<T extends { cents: number | null; doubts?: Doubts }>(
   read: T,
-  payloads: string[]
-): T & { notice?: PagoPaNotice } {
-  const found = noticeOf(payloads, read.cents)
-  if (!found) return read
+  payloads: string[],
+  text = ''
+): T & { doubts?: Doubts; notice?: PagoPaNotice } {
+  const notices = noticesIn(payloads)
+  const said = [...(read.doubts?.cents ?? []), ...(read.cents === null ? [] : [read.cents])]
+  // Many codes and two readings of the sum: either may be the one of a code, so the person chooses.
+  if (notices.length > 1 && read.doubts?.cents) return read
+  const notice = notices.length === 1 ? notices[0] : notices.filter((one) => one.cents === read.cents)[0]
+  // Two notices with the same sum: which one is not known.
+  if (!notice || notices.filter((one) => one.cents === notice.cents).length > 1) return read
   const { doubts, ...rest } = read
-  const { cents, ...notice } = found
-  return { ...rest, cents, notice, ...kept(undefined, doubts?.day) } as T & { notice: PagoPaNotice }
+  const written = amountsIn(text)
+  const misread = written.has(notice.cents) && !said.some((cents) => written.has(cents))
+  const unlike = said.length > 0 && !said.includes(notice.cents) && !misread ? [notice.cents, said[0]] : undefined
+  return { ...rest, cents: notice.cents, notice, ...kept(unlike, doubts?.day) } as T & { notice: PagoPaNotice }
 }
 
 /**

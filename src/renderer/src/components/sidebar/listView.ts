@@ -35,9 +35,9 @@ export const useListView = () => useProvided(ListViewContext)
 export function useListViewState(): ListView {
   const { conversations, activeId } = useChatList()
   const [query, setQuery] = useState('')
-  const [picked, setTag] = useState<ChatTag | ''>('')
-  // When its last chat loses the colour the dot is gone: the filter must not stay behind, with nothing to take it off.
-  const tag = picked && tagsInUse(conversations.filter((chat) => !chat.repoId)).includes(picked) ? picked : ''
+  const [tag, setTag] = useState<ChatTag | ''>('')
+  // When its last chat loses the colour the dot is gone: the filter goes with it, and does not come back by itself.
+  if (tag && !tagsInUse(conversations.filter((chat) => !chat.repoId)).includes(tag)) setTag('')
   const [renaming, setRenaming] = useState<ListView['renaming']>(null)
   const [openFolders, setOpenFolders] = useState(rememberedFolders)
   const activeFolder = conversations.find((conversation) => conversation.id === activeId)?.quadernoId

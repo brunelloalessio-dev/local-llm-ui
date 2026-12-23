@@ -37,5 +37,7 @@ test('words written in a component stop the check, those of the languages pass',
   assert.equal(designBreaks(FILE, ['        <span>Chat eliminata</span>']).length, 1)
   assert.equal(designBreaks(FILE, ['        Aggiorna la pagina']).length, 1)
   assert.deepEqual(designBreaks(FILE, ['<span>{words.deleted}</span>', '<span>Fioca</span>', '  Settings']), [])
+  assert.deepEqual(designBreaks(FILE, ['<kbd>Enter</kbd>', '<span>Ollama</span>', '        Ollama Cloud']), [])
+  assert.equal(designBreaks(FILE, ['<p>Ollama non risponde</p>']).length, 1)
   assert.deepEqual(designBreaks(FILE, ['  run: () => Promise<McpServerView[]>', 'type A = Promise<Result | null>']), [])
 })

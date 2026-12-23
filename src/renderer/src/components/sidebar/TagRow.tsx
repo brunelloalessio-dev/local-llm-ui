@@ -6,16 +6,16 @@ import { useLanguage } from '../../language'
 import { TAG_DOT } from './tagStyles'
 import { MENU_ITEM } from './menuStyles'
 import { useRowCommands, useTagName } from './sidebarState'
-import { showTagNames } from './tagNamesStore'
 
 /**
  * The colours of a chat, as a row of dots inside its menu. Each dot is a menu entry so the keyboard reaches it;
  * picking the colour a chat already has takes it away. Under them, the way to give the colours a name.
  *
  * @param props.conversation the chat it acts on
+ * @param props.onNames opens the names of the colours
  * @returns the label, the row of dots and the line that opens the names
  */
-export function TagRow({ conversation }: { conversation: Conversation }) {
+export function TagRow({ conversation, onNames }: { conversation: Conversation; onNames: () => void }) {
   const labels = useLanguage().testi.barra
   const { onTag } = useRowCommands()
   const tagName = useTagName()
@@ -39,7 +39,7 @@ export function TagRow({ conversation }: { conversation: Conversation }) {
           </DropdownMenu.Item>
         ))}
       </div>
-      <DropdownMenu.Item className={MENU_ITEM} onSelect={() => showTagNames(true)}>
+      <DropdownMenu.Item className={MENU_ITEM} onSelect={onNames}>
         <Tag size={14} />
         {labels.nomiColori}
       </DropdownMenu.Item>

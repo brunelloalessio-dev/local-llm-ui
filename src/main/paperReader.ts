@@ -163,5 +163,5 @@ export async function readPaper(
   const facts = letterFacts(raw)
   if (!facts) return null
   const checked = checkedFacts(facts, pages, await lookAgain(ask, pages))
-  return { kind, card: { kind, ...withNotice(checked, await readPhotoCodes(photos)), text } }
+  return { kind, card: { kind, ...withNotice(checked, await readPhotoCodes(photos), text), text } }
 }
