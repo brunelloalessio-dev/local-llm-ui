@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Da pubblicare
+## 3.3.0 — 2026-12-23
 
 - **Grafici dal foglio:** chiedi un grafico di un Excel o CSV allegato: il modello sceglie colonne e tipo, i valori li mette Fioca. Un tocco su una voce mostra le sue righe.
 - **Chiedi su una frase:** in un PDF o un libro allegato selezioni una frase e la domanda parte dal campo in basso, con la pagina. Non nei documenti dei progetti.

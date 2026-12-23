@@ -7,6 +7,27 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '3.3.0',
+      lines: [
+        {
+          icon: 'steps',
+          text: 'Chiedi un grafico di un Excel o CSV allegato: i numeri vengono dal foglio, e un tocco mostra le righe.'
+        },
+        {
+          icon: 'search',
+          text: 'In un PDF o un libro selezioni una frase e chiedi; ⌘K cerca anche nei documenti dei progetti.'
+        },
+        {
+          icon: 'share',
+          text: 'Lettere al fornitore o alla ditta da bollette e preventivi; copie di un documento con i dati coperti.'
+        },
+        {
+          icon: 'bell',
+          text: 'Con «Riascolta i vocali» acceso, anche i vocali del telefono si risentono dal computer.'
+        }
+      ]
+    },
+    {
       v: '3.2.0',
       lines: [
         {

@@ -6,6 +6,27 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '3.3.0',
+      lines: [
+        {
+          icon: 'steps',
+          text: 'Ask for a chart of an attached Excel or CSV: the numbers come from the sheet, and a tap shows the rows.'
+        },
+        {
+          icon: 'search',
+          text: 'Select a sentence in a PDF or a book and ask about it; ⌘K also searches project documents.'
+        },
+        {
+          icon: 'share',
+          text: 'Letters to a supplier or firm from bills and quotes; copies of a document with personal data covered.'
+        },
+        {
+          icon: 'bell',
+          text: 'With “Hear voice notes again” on, voice notes from the phone can be heard from the computer too.'
+        }
+      ]
+    },
+    {
       v: '3.2.0',
       lines: [
         {
