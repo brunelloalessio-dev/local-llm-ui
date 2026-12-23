@@ -120,7 +120,7 @@ test('forty files: those with a tick move, nothing is lost or written over, and 
     await sheet.getByRole('button', { name: 'Annulla l’ultima volta' }).click()
     await expect(sheet.getByText('Rimessi a posto 31 file.')).toBeVisible()
     expect(everything(from)).toEqual(before)
-    expect(everything(to)).toEqual(['Casa/Bolletta luce 1 2026.txt'])
+    expect(everything(to)).toEqual([join('Casa', 'Bolletta luce 1 2026.txt')])
     expect(readdirSync(from)).not.toContain('Da buttare')
     await expect(sheet.getByRole('button', { name: 'Annulla l’ultima volta' })).toHaveCount(0)
   } finally {
