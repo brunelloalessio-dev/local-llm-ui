@@ -719,6 +719,11 @@ export const PAPER_NAME_MAX = 80
 export const PAPER_SAYS_MAX = 400
 export const PAPER_TEXT_MAX = 6000
 export const PAPER_TIMEOUT_MS = 90_000
+/** A table copied from a photo: longest name, and time to write all its cells. */
+export const TABLE_NAME_MAX = 80
+export const TABLE_TIMEOUT_MS = 240_000
+/** Rows of it shown on its card. */
+export const TABLE_VIEW_ROWS = 8
 /** Lines read on one photo of a paper: a page full of small print has fewer. */
 export const PAPER_LINES_MAX = 600
 /** A contract that is checked: rows of each kind, longest line and quote of one, and time to read a part of it. */

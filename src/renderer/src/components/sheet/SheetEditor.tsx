@@ -2,6 +2,7 @@ import { Suspense, useState } from 'react'
 import { Check, Undo2 } from 'lucide-react'
 import { gridWorkbook } from '../../../../shared/office/gridWorkbook'
 import { cellResult, shownCell } from '../../../../shared/sheetFormula'
+import { marksLeft } from '../../../../shared/sheetMarks'
 import { tableClipboard } from '../../../../shared/tableCopy'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
@@ -29,11 +30,13 @@ import { useSheetCells } from './useSheetCells'
 export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () => void }) {
   const { testi, lingua } = useLanguage()
   const words = testi.chat.sheet
-  const cells = useSheetCells(sheet.grid)
+  const cells = useSheetCells(sheet.grid, sheet.doubts)
   const { grid } = cells
   const [chosen, setChosen] = useState<{ row: number; column: number } | null>(null)
   const [copied, setCopied] = useState(false)
   const keeping = useKeptSheet(sheet, grid)
+  const doubtful = Boolean(chosen && cells.marks?.[chosen.row]?.[chosen.column])
+  const left = marksLeft(cells.marks)
   const raw = chosen ? (grid[chosen.row]?.[chosen.column] ?? '') : ''
 
   /** Writes one cell, from the formula bar. */
@@ -117,8 +120,13 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
             value={raw}
             disabled={!chosen}
             onChange={(event) => write(event.target.value)}
-            className="field min-w-0 flex-1 font-mono"
+            className={`field min-w-0 flex-1 font-mono ${doubtful ? 'border-accent text-accent' : ''}`}
           />
+          {chosen && doubtful && (
+            <button type="button" className="btn btn-outline" onClick={() => cells.settle(chosen.row, chosen.column)}>
+              {testi.paper.table.right}
+            </button>
+          )}
         </div>
         <div className="min-h-0 flex-1 px-4">
           <Suspense fallback={null}>
@@ -127,6 +135,7 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
         </div>
         <p className="px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs text-white/70">
           {keeping.problem && <span className="text-red-300">{keeping.problem} </span>}
+          {left > 0 && <span className="text-amber-100/80">{testi.paper.table.doubts(left)}. </span>}
           {sheet.rows !== undefined && <span className="text-amber-100/80">{words.cut(sheet.rows)} </span>}
           {sheet.file && `${words.fromFile} `}
           {keeping.kept ? testi.kept.sheetKept : words.note}

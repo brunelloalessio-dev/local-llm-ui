@@ -14,16 +14,25 @@ const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
  *
  * @param props.name the name of the sheet and of the file
  * @param props.cells gives the cells, heading first
+ * @param props.doubts the row and column of the cells to check, which stay in amber in the sheet
  * @returns the buttons
  */
-export function GridActions({ name, cells }: { name: string; cells: () => string[][] }) {
+export function GridActions({
+  name,
+  cells,
+  doubts
+}: {
+  name: string
+  cells: () => string[][]
+  doubts?: [number, number][]
+}) {
   const { recurring: words, kept: keepWords } = useLanguage().testi
   const chatId = useContext(OpenChatContext)?.conversation?.id
   const { can, kept, closed, problem, keep } = useKeep()
   return (
     <>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" className="btn btn-solid" onClick={() => openSheet(name, cells(), { chatId })}>
+        <button type="button" className="btn btn-solid" onClick={() => openSheet(name, cells(), { chatId, doubts })}>
           {words.sheet}
         </button>
         <DragHint name={`${name}.xlsx`} content={() => gridWorkbook(name, cells())}>

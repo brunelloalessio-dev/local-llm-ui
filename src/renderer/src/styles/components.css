@@ -162,6 +162,11 @@
   border-radius: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
+/* A cell read badly on a photo, until it is written again or said to be right. */
+.sheet-grid .sheet-doubt {
+  background-color: rgb(var(--accent) / 0.18);
+  color: rgb(var(--accent));
+}
 .sheet-grid [role='columnheader'] {
   color: rgb(var(--ink) / 0.7);
   text-align: center;

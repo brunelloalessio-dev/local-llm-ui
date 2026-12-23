@@ -6,6 +6,9 @@ import { useLanguage } from '../../language'
 import { MENU_ITEM, MENU_OVER_SHEET } from '../sidebar/menuStyles'
 import type { SheetCells } from './useSheetCells'
 
+/** A line of the menu: its words, its icon, what it does to the sheet and which lines it moves. Sorting moves rows. */
+type Item = [string, typeof Plus, (grid: string[][]) => string[][], Line]
+
 /**
  * The letter of a column or the number of a row: a tap opens what can be done to it. A column sorts the table too.
  *
@@ -16,19 +19,19 @@ import type { SheetCells } from './useSheetCells'
  */
 export function LineMenu({ line, at, cells }: { line: Line; at: number; cells: SheetCells }) {
   const words = useLanguage().testi.chat.sheet
-  const { grid, set } = cells
+  const { reshape } = cells
   const column = line === 'column'
   const name = column ? letter(at) : String(at + 1)
-  const items: [string, typeof Plus, () => string[][]][] = [
+  const items: Item[] = [
     ...(column
       ? ([
-          [words.sortUp, ArrowDownAZ, () => sortByColumn(grid, at, 'up')],
-          [words.sortDown, ArrowUpZA, () => sortByColumn(grid, at, 'down')]
-        ] as [string, typeof Plus, () => string[][]][])
+          [words.sortUp, ArrowDownAZ, (grid) => sortByColumn(grid, at, 'up'), 'row'],
+          [words.sortDown, ArrowUpZA, (grid) => sortByColumn(grid, at, 'down'), 'row']
+        ] satisfies Item[])
       : []),
-    [column ? words.addLeft : words.addAbove, Plus, () => addLine(grid, line, at)],
-    [column ? words.addRight : words.addBelow, Plus, () => addLine(grid, line, at + 1)],
-    [column ? words.removeColumn : words.removeRow, Trash2, () => removeLine(grid, line, at)]
+    [column ? words.addLeft : words.addAbove, Plus, (grid) => addLine(grid, line, at), line],
+    [column ? words.addRight : words.addBelow, Plus, (grid) => addLine(grid, line, at + 1), line],
+    [column ? words.removeColumn : words.removeRow, Trash2, (grid) => removeLine(grid, line, at), line]
   ]
   return (
     <DropdownMenu.Root>
@@ -43,8 +46,8 @@ export function LineMenu({ line, at, cells }: { line: Line; at: number; cells: S
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content align="start" sideOffset={4} collisionPadding={8} className={MENU_OVER_SHEET}>
-          {items.map(([text, Icon, change]) => (
-            <DropdownMenu.Item key={text} className={MENU_ITEM} onSelect={() => set(change())}>
+          {items.map(([text, Icon, change, moved]) => (
+            <DropdownMenu.Item key={text} className={MENU_ITEM} onSelect={() => reshape(change, moved)}>
               <Icon size={14} aria-hidden="true" />
               {text}
             </DropdownMenu.Item>

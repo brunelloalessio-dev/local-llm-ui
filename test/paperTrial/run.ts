@@ -57,13 +57,13 @@ const settings = { ...getSettings(), ollamaUrl: process.env.OLLAMA_URL ?? getSet
 // `EVERY=4` reads one paper in four: enough while trying something, under a minute.
 const every = Number(process.env.EVERY) || 1
 // `NO_VISION=1` tries what happens on Windows, where the model reads alone, twice.
-const reader = process.env.NO_VISION ? async () => null : undefined
+const options = process.env.NO_VISION ? { readLines: async () => null } : {}
 const sheets = folder ? fromFolder(folder) : (await drawn()).filter((_, index) => index % every === 0)
 const right = { kind: 0, day: 0, cents: 0 }
 let amber = 0
 for (const sheet of sheets) {
   const started = Date.now()
-  const read = await readPaper(settings, model, [sheet.photo], new AbortController().signal, reader)
+  const read = await readPaper(settings, model, [sheet.photo], new AbortController().signal, options)
   const { day, cents, doubts } = numbersOf(read)
   const good = {
     kind: read?.kind === sheet.kind,

@@ -9,7 +9,23 @@ export const paper = {
     /** @param name What the paper is, such as «Convocazione». */
     card: (name: string) => (name ? `${name}: ecco cosa dice.` : 'Ecco cosa dice.'),
     receipt: 'È uno scontrino: controlla la scheda qui sotto.',
+    /** @param title The title on the photo, if any. */
+    table: (title: string) => `${title ? `${title}: ecco` : 'Ecco'} la tabella della foto.`,
     contact: 'È un biglietto da visita: controlla i dati prima di salvarlo.'
+  },
+  /** The card of a table photographed. */
+  table: {
+    title: 'Tabella dalla foto',
+    size: (rows: number, columns: number) => `${rows} righe, ${columns} colonne`,
+    /** @param count How many cells are in amber. */
+    doubts: (count: number) => (count === 1 ? '1 cella da controllare' : `${count} celle da controllare`),
+    sure: 'Riletta: i numeri tornano.',
+    missing: 'Nella foto c’è almeno una riga che qui manca.',
+    /** @param count How many rows are not in the small view. */
+    more: (count: number) => (count === 1 ? 'e un’altra riga' : `e altre ${count} righe`),
+    /** For a screen reader. @param cell What is written in it. */
+    check: (cell: string) => `${cell || 'vuota'}, da controllare`,
+    right: 'È giusta'
   },
   amount: 'Importo in euro',
   byWhen: 'Entro quando',

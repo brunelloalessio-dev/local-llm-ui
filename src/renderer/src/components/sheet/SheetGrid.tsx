@@ -25,7 +25,7 @@ export function SheetGrid({
 }) {
   const { testi, lingua } = useLanguage()
   const words = testi.chat.sheet
-  const { grid } = cells
+  const { grid, marks } = cells
   const width = grid[0]?.length ?? 0
   const rows: GridRow[] = grid.map((row, index) => ({
     index,
@@ -48,6 +48,7 @@ export function SheetGrid({
       width: 136,
       minWidth: 72,
       renderEditCell: renderTextEditor,
+      cellClass: ({ index }: GridRow) => (marks?.[index]?.[column] ? 'sheet-doubt' : undefined),
       renderCell: ({ row }: { row: GridRow }) => {
         const result = cellResult(grid, row.index, column)
         const shown = shownCell(result, lingua, words)

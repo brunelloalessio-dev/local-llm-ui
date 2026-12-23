@@ -7,7 +7,18 @@ export const paper: Testi['paper'] = {
   answer: {
     card: (name) => (name ? `${name}: here is what it says.` : 'Here is what it says.'),
     receipt: 'It is a receipt: check the card below.',
+    table: (title) => `${title ? `${title}: here is` : 'Here is'} the table of the photo.`,
     contact: 'It is a business card: check the details before saving it.'
+  },
+  table: {
+    title: 'Table from the photo',
+    size: (rows, columns) => `${rows} rows, ${columns} columns`,
+    doubts: (count) => (count === 1 ? '1 cell to check' : `${count} cells to check`),
+    sure: 'Read twice: the numbers match.',
+    missing: 'The photo has at least one row that is missing here.',
+    more: (count) => (count === 1 ? 'and one more row' : `and ${count} more rows`),
+    check: (cell) => `${cell || 'empty'}, to check`,
+    right: 'It is right'
   },
   amount: 'Amount in euros',
   byWhen: 'By when',

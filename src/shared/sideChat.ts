@@ -88,6 +88,7 @@ const CARDS = [
   'paper',
   'patch',
   'pdf',
+  'photoTable',
   'recurring',
   'revision',
   'sheetCharts',

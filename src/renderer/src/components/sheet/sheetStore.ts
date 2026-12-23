@@ -4,9 +4,16 @@ import { cutText } from '../../../../shared/validate'
 
 /**
  * Where the cells come from. From a file: whether its text was cut, and whether it could hold formulas (a CSV
- * cannot). From an answer: its chat, and `generic` when the name says nothing of what is inside.
+ * cannot). From an answer: its chat, and `generic` when the name says nothing of what is inside. From a photo: `doubts`,
+ * the row and column of the cells to check.
  */
-export type SheetOrigin = { cut?: boolean; formulas?: boolean; chatId?: string; generic?: boolean }
+export type SheetOrigin = {
+  cut?: boolean
+  formulas?: boolean
+  chatId?: string
+  generic?: boolean
+  doubts?: [number, number][]
+}
 
 /**
  * An open sheet: its name, its cells as written, an id that changes at every opening, and what the note under it must
@@ -20,7 +27,7 @@ export type OpenSheet = {
   rows?: number
   file: boolean
   keptId?: string
-} & Pick<SheetOrigin, 'chatId' | 'generic'>
+} & Pick<SheetOrigin, 'chatId' | 'generic' | 'doubts'>
 
 let current: OpenSheet | null = null
 let opened = 0
@@ -49,7 +56,7 @@ export function openSheet(name: string, rows: string[][], origin: SheetOrigin = 
   )
   opened += 1
   const cut = rows.length > kept.length || origin.cut
-  const { chatId, generic } = origin
+  const { chatId, generic, doubts } = origin
   current = {
     id: opened,
     name,
@@ -57,6 +64,7 @@ export function openSheet(name: string, rows: string[][], origin: SheetOrigin = 
     file: origin.formulas === true,
     chatId,
     generic,
+    doubts,
     ...(cut ? { rows: kept.length } : {})
   }
   changed()

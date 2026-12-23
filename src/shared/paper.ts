@@ -1,6 +1,6 @@
 /**
  * «Cosa mi è arrivato?»: a paper photographed, and what it is (23/12/2026). A letter or a bill becomes a card with what
- * it says, by when and what to do; a receipt and a business card open the card they already had. The model reads the
+ * it says, by when and what to do; a receipt and a business card open the card they already had, a table opens as a sheet. The model reads the
  * photo in two short requests with a schema; the program looks for the date and the sum on the paper. Logic only.
  */
 import { CARD_SHAPES } from './cardRepair'
@@ -17,6 +17,7 @@ export const PAPER_KINDS = {
   scontrino: 'receipt',
   bolletta: 'bill',
   biglietto: 'contact',
+  tabella: 'table',
   altro: 'other'
 } as const
 export type PaperKind = (typeof PAPER_KINDS)[keyof typeof PAPER_KINDS]
@@ -85,7 +86,8 @@ export const WHICH_PAPER = question(
   'Che carta è? «lettera»: lettera o avviso, anche raccomandata, convocazione, multa, disdetta, comunicazione di banca, ' +
     'scuola, Comune o condominio. «bolletta»: chiede di pagare una fornitura o un servizio (luce, gas, acqua, telefono, ' +
     'rifiuti). «scontrino»: prova di una spesa già pagata, anche ricevuta o fattura di un negozio. «biglietto»: ' +
-    'biglietto da visita. «altro»: tutto il resto (menù, appunti, libro, volantino, biglietto del treno).',
+    'biglietto da visita. «tabella»: una griglia di righe e colonne, stampata o scritta a mano (turni, orari, conti, ' +
+    'elenco con quantità). «altro»: tutto il resto (menù, appunti, libro, volantino, biglietto del treno).',
   shape({ tipo: { type: 'string', enum: Object.keys(PAPER_KINDS) } })
 )
 
@@ -107,8 +109,24 @@ const RECEIPT = question(
 
 const CONTACT = question('Copia i dati del biglietto da visita.', CARD_SHAPES.contatto.schema)
 
+const cells = { type: 'array', items: { type: 'array', items: text } }
+const TABLE = question(
+  'Copia la tabella. «titolo»: il titolo scritto sopra, vuoto se non c’è. «righe»: tutte le righe dall’alto in basso, ' +
+    'ognuna con le sue celle da sinistra a destra; la prima riga è l’intestazione delle colonne. Tutte le righe hanno lo ' +
+    'stesso numero di celle: una cella vuota o che non si legge è un testo vuoto. Copia i numeri cifra per cifra, con la ' +
+    'virgola dov’è. Non fare conti e non aggiungere niente.',
+  shape({ titolo: text, righe: cells })
+)
+
+/** The second look at a table where nothing else reads it (Windows): by columns, so it is a reading of its own. */
+export const TABLE_AGAIN = question(
+  'Copia la tabella una colonna alla volta. «colonne»: da sinistra a destra, ognuna con le sue celle dall’alto in ' +
+    'basso, l’intestazione per prima; una cella vuota o che non si legge è un testo vuoto. Numeri cifra per cifra.',
+  shape({ colonne: cells })
+)
+
 /** The second request, for each kind of paper that has one. */
-export const PAPER_QUESTIONS = { letter: LETTER, bill: LETTER, receipt: RECEIPT, contact: CONTACT }
+export const PAPER_QUESTIONS = { letter: LETTER, bill: LETTER, receipt: RECEIPT, contact: CONTACT, table: TABLE }
 
 /** Another look at the numbers only, where nothing else can read them (Windows): the other words make it a reading of its own. */
 export const NUMBERS_AGAIN = question(
@@ -118,7 +136,7 @@ export const NUMBERS_AGAIN = question(
 )
 
 /** The object in an answer, or null. */
-function objectIn(raw: string): Record<string, unknown> | null {
+export function objectIn(raw: string): Record<string, unknown> | null {
   try {
     const data: unknown = JSON.parse(raw.replace(/^\s*```[a-z]*|```\s*$/g, ''))
     return isObject(data) ? data : null

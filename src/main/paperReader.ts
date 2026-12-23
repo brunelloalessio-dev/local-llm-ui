@@ -1,14 +1,16 @@
 // Reads a photographed paper: first which one it is, then what it says. Two short requests with a schema to a model
 // that stays on this computer, beside the reading of the Mac (Vision), which says where the date is and checks the sums.
 import type { Doubts } from '../shared/doubleReading'
-import { PAPER_TEXT_MAX, PAPER_TIMEOUT_MS } from '../shared/limits'
+import { PAPER_TEXT_MAX, PAPER_TIMEOUT_MS, TABLE_TIMEOUT_MS } from '../shared/limits'
 import { externalService } from '../shared/modelLocation'
 import {
   letterFacts,
   NUMBERS_AGAIN,
   numbersRead,
+  objectIn,
   PAPER_QUESTIONS,
   PAPER_SYSTEM,
+  TABLE_AGAIN,
   WHICH_PAPER,
   whichPaper,
   type PaperCard,
@@ -16,6 +18,7 @@ import {
 } from '../shared/paper'
 import { linesText, type PaperLine } from '../shared/paperLines'
 import { checkedFacts, checkedReceipt } from '../shared/paperReading'
+import { checkedTable, tableRead, twiceTable, type PhotoTable } from '../shared/photoTable'
 import { parseContact } from '../shared/contact'
 import type { Settings } from '../shared/types'
 import { modelSees } from './modelVision'
@@ -27,10 +30,11 @@ export type PaperRead =
   | { kind: 'letter' | 'bill'; card: PaperCard }
   | { kind: 'receipt'; what: string; day: string; cents: number | null; doubts?: Doubts; text: string }
   | { kind: 'contact'; code: string; text: string }
+  | { kind: 'table'; table: PhotoTable; text: string }
   | { kind: 'other'; text: string }
 
 /** Asks one question about the photos. */
-type Ask = (question: { user: string; schema: Record<string, unknown> }) => Promise<string>
+type Ask = (question: { user: string; schema: Record<string, unknown> }, wait?: number) => Promise<string>
 
 /**
  * What asks the model about some photos, always with the same instructions and the photos first.
@@ -53,7 +57,7 @@ export async function photoAsker(
   if (settings.provider === 'openai' || externalService(settings, model) !== null) return null
   const sees = (await modelSees(settings, model)) !== false
   if (!sees && !text) return null
-  return ({ user, schema }) =>
+  return ({ user, schema }, wait = PAPER_TIMEOUT_MS) =>
     askPhotos(
       settings,
       model,
@@ -63,13 +67,24 @@ export async function photoAsker(
         schema,
         ...(sees && { images: photos })
       },
-      AbortSignal.any([signal, AbortSignal.timeout(PAPER_TIMEOUT_MS)])
+      AbortSignal.any([signal, AbortSignal.timeout(wait)])
     ).catch(() => '')
 }
 
 /** The numbers of a paper looked at again by the model, only where the Mac does not read. */
 const lookAgain = async (ask: Ask, pages: PaperLine[][] | null) =>
   pages ? null : numbersRead(await ask(NUMBERS_AGAIN))
+
+/** Copies a table and checks its cells. @returns it, or null when there is no table to copy */
+async function readTable(ask: Ask, pages: PaperLine[][] | null): Promise<PhotoTable | null> {
+  const copied = tableRead(objectIn(await ask(PAPER_QUESTIONS.table, TABLE_TIMEOUT_MS)))
+  if (!copied) return null
+  if (pages) return checkedTable(copied, pages)
+  return twiceTable(copied, tableRead(objectIn(await ask(TABLE_AGAIN, TABLE_TIMEOUT_MS))))
+}
+
+/** What reads the lines of some photos; null from it where this computer has none (Windows). */
+type ReadLines = (photos: string[]) => Promise<PaperLine[][] | null>
 
 /**
  * Reads a photographed paper.
@@ -78,7 +93,7 @@ const lookAgain = async (ask: Ask, pages: PaperLine[][] | null) =>
  * @param model - the model of the chat
  * @param photos - the photos in base64
  * @param signal - Stop
- * @param readLines - the reader of this computer; null from it when there is none (Windows)
+ * @param options - `known`, the kind when the person already said it; `readLines`, the reader of this computer
  * @returns what it is and what it says, or null when nothing could read it
  */
 export async function readPaper(
@@ -86,16 +101,21 @@ export async function readPaper(
   model: string,
   photos: string[],
   signal: AbortSignal,
-  readLines: (photos: string[]) => Promise<PaperLine[][] | null> = readPhotoLines
+  { known, readLines = readPhotoLines }: { known?: PaperKind; readLines?: ReadLines } = {}
 ): Promise<PaperRead | null> {
   const lines = await readLines(photos)
   // Nothing read on the photo is like no reader: the numbers are looked at twice by the model.
   const pages = lines?.some((page) => page.length) ? lines : null
   const text = pages ? linesText(pages).slice(0, PAPER_TEXT_MAX) : ''
   const ask = signal.aborted ? null : await photoAsker(settings, model, photos, text || null, signal)
-  const kind: PaperKind | null = ask && whichPaper(await ask(WHICH_PAPER))
+  const kind: PaperKind | null = ask && (known ?? whichPaper(await ask(WHICH_PAPER)))
   if (!ask || !kind || signal.aborted) return null
   if (kind === 'other') return { kind, text }
+  if (kind === 'table') {
+    const table = await readTable(ask, pages)
+    // A list in one column, or notes: the model answers as for any other photo.
+    return table ? { kind, table, text } : { kind: 'other', text }
+  }
   const raw = await ask(PAPER_QUESTIONS[kind])
   if (kind === 'contact') return parseContact(raw) ? { kind, code: raw.trim(), text } : null
   if (kind === 'receipt') {
