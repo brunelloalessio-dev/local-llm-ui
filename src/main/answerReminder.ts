@@ -1,7 +1,7 @@
 // The click on «Add» under «Ricordamelo»: a reminder of something an answer said.
 // ! Nothing is written without that click, and what is written is what was on screen: the person may have corrected it.
 import { receivedReminder } from '../shared/answerReminder'
-import { reminderDay } from '../shared/deadlines'
+import { reminderDay, type RemindOutcome } from '../shared/deadlines'
 import { dayReminder } from './deadlinesWindow'
 import { writeEvent } from './eventDecision'
 import { computerTexts } from './language'
@@ -25,7 +25,7 @@ export async function remindAnswer(
   messageId: string,
   value: unknown,
   locked: string
-): Promise<{ ok: boolean; errore?: string }> {
+): Promise<RemindOutcome> {
   const words = computerTexts().week.deadlines
   const chat = getConversation(conversationId)
   if (!chat?.messages.some((item) => item.id === messageId)) return { ok: false, errore: words.gone }
@@ -37,8 +37,9 @@ export async function remindAnswer(
   if (writing.has(messageId)) return { ok: false, errore: computerTexts().reminders.answer.writing }
   writing.add(messageId)
   try {
-    const problem = await writeEvent(dayReminder(asked.title, day, chat.title))
-    return problem ? { ok: false, errore: problem } : { ok: true }
+    const proposal = dayReminder(asked.title, day, chat.title)
+    const problem = await writeEvent(proposal)
+    return problem ? { ok: false, errore: problem } : { ok: true, ...(proposal.opensFile && { file: true }) }
   } finally {
     writing.delete(messageId)
   }

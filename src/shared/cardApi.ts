@@ -1,4 +1,5 @@
 // What the interface asks of the computer for the cards under an answer. Part of `LumeApi`.
+import type { RemindOutcome } from './deadlines'
 import type { BundlePick } from './bundle'
 import type { Purchase } from './warranty'
 import type { ReminderAsked } from './answerReminder'
@@ -74,11 +75,7 @@ export type CardApi = {
   /** The card of «Do it all»: does the ticked things, with their corrections; none drops the card. */
   decidiTutto: (conversationId: string, messageId: string, decision: BundlePick[]) => Promise<AutomationResult>
   /** Adds the reminder shown under an answer. Called only by the click on «Add». */
-  ricordaRisposta: (
-    conversationId: string,
-    messageId: string,
-    reminder: ReminderAsked
-  ) => Promise<{ ok: boolean; errore?: string }>
+  ricordaRisposta: (conversationId: string, messageId: string, reminder: ReminderAsked) => Promise<RemindOutcome>
   /** Ticks or unticks one thing of a list, from any device. */
   spuntaLista: (listId: string, itemId: string, fatto: boolean) => Promise<AutomationResult>
   /** Adds a thing written by hand to a list, making it if needed. */

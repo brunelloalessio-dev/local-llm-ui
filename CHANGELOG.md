@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## 3.11.1 — 2026-12-23
+
+- **Promemoria dal telefono con un server Windows:** dopo «Aggiungi», sulle scadenze e sotto una risposta ora dice che il file è stato aperto sul computer, non «Aggiunto ai Promemoria».
+
 ## 3.11.0 — 2026-12-23
 
 - **Avviso pagoPA dal codice QR:** fotografando un avviso, l’importo viene dal codice, esatto, e copi il codice avviso con un tasto. Fioca non paga niente. Solo se il computer che fa da server è un Mac; su Windows l’avviso si legge come prima.

@@ -233,8 +233,8 @@ export function daysTo(day: string, now: Date): number {
 /** A deadline as the week sheet shows it: with its project, and the mark that takes it away. */
 export type ListedDeadline = Deadline & { projectId: string; project: string; mark: string }
 
-/** What came of a reminder. */
-export type RemindOutcome = { ok: boolean; errore?: string }
+/** What came of a reminder. `file`: the computer has no Reminders and opened a file for its calendar. */
+export type RemindOutcome = { ok: boolean; errore?: string; file?: boolean }
 
 /** The deadlines of the documents, only for the window: like the texts of the documents, they do not travel. */
 export type DeadlinesApi = {

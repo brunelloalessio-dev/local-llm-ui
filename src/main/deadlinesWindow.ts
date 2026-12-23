@@ -130,7 +130,7 @@ export async function remindDeadline(mark: unknown, before: unknown): Promise<Re
   if (!proposal) return { ok: false, errore: words.week.deadlines.gone }
   if (!calendarWriteOn(getSettings())) return { ok: false, errore: words.week.deadlines.writeOff }
   const problem = await writeEvent(proposal)
-  return problem ? { ok: false, errore: problem } : { ok: true }
+  return problem ? { ok: false, errore: problem } : { ok: true, ...(proposal.opensFile && { file: true }) }
 }
 
 ipcMain.handle('deadlines:list', () => ({ items: listedDeadlines(), reminders: process.platform === 'darwin' }))

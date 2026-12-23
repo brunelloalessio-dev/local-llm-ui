@@ -37,7 +37,8 @@ test('the menu redoes and copies the last answer, and switches Web', async ({ fi
   await expect(window.getByText('La prima risposta.')).toBeVisible()
 
   // The same under the list of the shortcuts, which is where one would try them.
-  await window.getByText('La prima risposta.').click()
+  // ! Out of the box without clicking the answer: on a slow computer the chat is still being redrawn.
+  await window.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
   await window.keyboard.press('?')
   const list = window.getByRole('dialog', { name: 'Scorciatoie da tastiera' })
   await expect(list).toBeVisible()

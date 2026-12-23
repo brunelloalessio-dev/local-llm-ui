@@ -29,21 +29,21 @@ export function ReminderChoice({
   const [now] = useState(() => new Date())
   const possible = BEFORE.filter((days) => reminderDay(due.day, days, now))
   const [before, setBefore] = useState(possible[0] ?? 0)
-  const [outcome, setOutcome] = useState<'asking' | 'writing' | 'added' | string>('asking')
-  // From the phone it is the computer that writes it: there it is a Mac, or it says that it cannot.
+  const [outcome, setOutcome] = useState<'asking' | 'writing' | 'added' | 'opened' | string>('asking')
+  // Only for what is said before the click: from the phone the computer is not known until it answers.
   const reminders = window.lume.kind === 'remote' || navigator.platform.startsWith('Mac')
 
   /** Adds it, and says what went wrong. */
   async function add() {
     setOutcome('writing')
     const done = await onAdd(before)
-    setOutcome(done?.ok ? 'added' : (done?.errore ?? words.gone))
+    setOutcome(done?.ok ? (done.file ? 'opened' : 'added') : (done?.errore ?? words.gone))
   }
 
-  if (outcome === 'added')
+  if (outcome === 'added' || outcome === 'opened')
     return (
       <p className="mt-1 text-xs text-emerald-400" role="status">
-        {reminders ? calendar.event.reminder.added : calendar.event.opened}
+        {outcome === 'added' ? calendar.event.reminder.added : calendar.event.opened}
       </p>
     )
   const day = reminderDay(due.day, before, now)
