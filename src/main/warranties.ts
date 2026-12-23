@@ -44,7 +44,12 @@ export function decideWarranty(
     documents.map((doc) => doc.name)
   )
   const text = warrantyText(kept, card.text)
-  saveProjectDocuments(kept.projectId, [...documents, { id: randomUUID(), name, text, addedAt: Date.now() }])
+  // For the dossier: the card says it all, and no model has to read it again.
+  const sums = kept.cents ? [{ what: kept.what, cents: kept.cents, day: kept.day, page: null }] : []
+  saveProjectDocuments(kept.projectId, [
+    ...documents,
+    { id: randomUUID(), name, text, addedAt: Date.now(), facts: { kind: 'receipt', days: [], sums, people: [] } }
+  ])
   const { doubts: _settled, ...read } = card
   message.warranty = { ...read, ...kept, state: 'kept', document: name }
   saveConversation(conversation)

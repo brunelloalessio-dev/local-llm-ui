@@ -23,6 +23,8 @@ type SeededChat = {
   /** Fields of the chat itself, such as the automation that wrote it. */
   fields?: Record<string, unknown>
 }
+/** A document of a project, and what is known of it for the dossier. */
+type SeededDocument = { name: string; text: string; project?: string; facts?: Record<string, unknown> }
 /** What a test can add to the starting data, with `test.use({ extra: … })`. */
 export type Extra = {
   chats?: SeededChat[]
@@ -42,8 +44,8 @@ export type Extra = {
   freeMemory?: number
   /** Start from a data file of an old version, from test/fixtures/old-data, instead of the made-up chats. */
   oldData?: string
-  /** Documents of the project «personale», with their text, as «Documenti del progetto» keeps them. */
-  projectDocuments?: { name: string; text: string }[]
+  /** Documents of a project («personale» unless named), with their text, as «Documenti del progetto» keeps them. */
+  projectDocuments?: SeededDocument[]
   /** Automations already saved, as the data file keeps them. */
   automations?: Record<string, unknown>[]
 }
@@ -165,18 +167,22 @@ function seed(folder: string, ollamaUrl: string, extra: Extra): void {
 }
 
 /**
- * Writes the documents of the project «personale» where the app keeps them: one file per project,
+ * Writes the documents of the projects where the app keeps them: one file per project,
  * named by a hash of its id, in clear because the test copy has no encryption.
  *
  * @param folder The data folder of the copy.
  * @param documents Name and text of each document.
  */
-function seedDocuments(folder: string, documents: { name: string; text: string }[]): void {
+function seedDocuments(folder: string, documents: SeededDocument[]): void {
   const place = join(folder, 'project-documents')
   mkdirSync(place, { recursive: true })
-  const file = `${createHash('sha256').update('personale').digest('hex').slice(0, 32)}.json`
-  const stored = documents.map((doc, index) => ({ id: `doc-${index}`, addedAt: Date.now(), ...doc }))
-  writeFileSync(join(place, file), JSON.stringify({ documents: stored }))
+  for (const id of new Set(documents.map(({ project = 'personale' }) => project))) {
+    const file = `${createHash('sha256').update(id).digest('hex').slice(0, 32)}.json`
+    const stored = documents
+      .filter(({ project = 'personale' }) => project === id)
+      .map(({ project: _of, ...doc }, index) => ({ id: `doc-${index}`, addedAt: Date.now(), ...doc }))
+    writeFileSync(join(place, file), JSON.stringify({ documents: stored }))
+  }
 }
 
 /**

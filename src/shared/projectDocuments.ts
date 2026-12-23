@@ -11,6 +11,7 @@ import {
   PROJECT_DOCUMENT_CHARS,
   PROJECT_DOCUMENTS_MAX
 } from './limits'
+import { factsFrom, type DocumentFacts } from './documentFacts'
 import type { DocumentMatch } from './documentFind'
 import { fold, searchWords } from './memorySearch'
 import { splitIntoParts } from './documentParts'
@@ -28,6 +29,8 @@ export type ProjectDocument = {
   text: string
   /** When it was added, in milliseconds. */
   addedAt: number
+  /** What is known of it for the dossier; missing until it was read. A new version of the file starts without. */
+  facts?: DocumentFacts
 }
 
 /** What a list shows of a document, without its text. */
@@ -89,7 +92,14 @@ export function readProjectDocuments(raw: unknown): ProjectDocument[] {
     const name = oneLine(item.name, DOCUMENT_NAME_MAX)
     const text = boundedText(item.text, PROJECT_DOCUMENT_CHARS)
     if (!id || !name || !text.trim()) continue
-    out.push({ id, name, text, addedAt: Number.isFinite(item.addedAt) ? (item.addedAt as number) : 0 })
+    const facts = factsFrom(item.facts)
+    out.push({
+      id,
+      name,
+      text,
+      addedAt: Number.isFinite(item.addedAt) ? (item.addedAt as number) : 0,
+      ...(facts && { facts })
+    })
     if (out.length === PROJECT_DOCUMENTS_MAX) break
   }
   return out

@@ -46,3 +46,17 @@ export function oneLine(value: unknown, max: number): string {
  * @returns true for a string
  */
 export const isText = (value: unknown): value is string => typeof value === 'string'
+
+/**
+ * A day written `yyyy-MM-dd` that is in the calendar.
+ *
+ * @param value - not trusted
+ * @returns it, or an empty text
+ */
+export function realDay(value: unknown): string {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(boundedText(value, 10))
+  if (!parts) return ''
+  const [year, month, day] = parts.slice(1).map(Number)
+  const date = new Date(year, month - 1, day)
+  return year >= 1990 && date.getMonth() === month - 1 && date.getDate() === day ? parts[0] : ''
+}

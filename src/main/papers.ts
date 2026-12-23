@@ -3,6 +3,7 @@
 // ! from the page. The day and the sum are those the person has on the card: that click is the confirmation.
 import { randomUUID } from 'crypto'
 import { PROJECT_DOCUMENTS_MAX } from '../shared/limits'
+import type { DocumentFacts } from '../shared/documentFacts'
 import { paperText, receivedNumbers, type PaperCard } from '../shared/paper'
 import { newDocumentName } from '../shared/projectDocuments'
 import { isObject } from '../shared/validate'
@@ -32,6 +33,14 @@ function change(conversationId: string, messageId: string, part: Partial<PaperCa
   saveConversation(conversation)
 }
 
+/** What the dossier says of it: the numbers the person has just confirmed, with no model. */
+const factsOf = ({ kind, name, day, cents }: PaperCard): DocumentFacts => ({
+  kind,
+  days: day ? [{ what: name || computerTexts().paper.title, day, page: null }] : [],
+  sums: cents ? [{ what: name, cents, day, page: null }] : [],
+  people: []
+})
+
 /** Puts the paper in a project. @returns the name of the document, or why not */
 function keep(card: PaperCard, projectIdValue: unknown): Outcome & { projectId?: string; document?: string } {
   const { paper: words, projectDocuments: texts } = computerTexts()
@@ -46,7 +55,7 @@ function keep(card: PaperCard, projectIdValue: unknown): Outcome & { projectId?:
   )
   saveProjectDocuments(projectId, [
     ...documents,
-    { id: randomUUID(), name: document, text: paperText(card), addedAt: Date.now() }
+    { id: randomUUID(), name: document, text: paperText(card), addedAt: Date.now(), facts: factsOf(card) }
   ])
   return { ok: true, projectId, document }
 }

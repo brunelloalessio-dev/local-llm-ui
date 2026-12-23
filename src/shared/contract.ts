@@ -5,9 +5,8 @@
  */
 import { cancelDeadline } from './cancelBy'
 import { CONTRACT_QUOTE_MAX, CONTRACT_ROWS_EACH, CONTRACT_SAYS_MAX, DOCUMENT_NAME_MAX } from './limits'
-import { realDay } from './paper'
 import { quoteFinder } from './quoteCheck'
-import { boundedText, isObject, oneLine } from './validate'
+import { boundedText, isObject, oneLine, realDay } from './validate'
 
 /** What is looked for, in the order of the card, with the word the model writes. */
 export const CONTRACT_KINDS = {

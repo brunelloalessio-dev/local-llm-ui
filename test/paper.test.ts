@@ -10,7 +10,6 @@ import {
   numbersRead,
   paperFrom,
   paperText,
-  realDay,
   receivedNumbers,
   whichPaper,
   type PaperCard,
@@ -18,6 +17,7 @@ import {
 } from '../src/shared/paper'
 import { namesDay, parseVisionLines, whereDay, type PaperLine } from '../src/shared/paperLines'
 import { checkedFacts, checkedReceipt } from '../src/shared/paperReading'
+import { realDay } from '../src/shared/validate'
 import { TESTI } from '../src/shared/lingue/index'
 
 const NOW = new Date(2026, 11, 23)

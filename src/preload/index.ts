@@ -220,6 +220,10 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     },
     answer: (id, password) => ipcRenderer.invoke('pdf:password-answer', id, password)
   },
+  dossier: {
+    read: (projectId: string) => ipcRenderer.invoke('dossier:read', projectId),
+    learn: (projectId: string, name: string) => ipcRenderer.invoke('dossier:learn', projectId, name)
+  },
   projectDocs: {
     add: (projectId: string) => ipcRenderer.invoke('project-docs:add', projectId),
     addFolder: (projectId: string) => ipcRenderer.invoke('project-docs:add-folder', projectId),

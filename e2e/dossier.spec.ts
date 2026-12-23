@@ -1,0 +1,106 @@
+// «Fascicolo» of a project: the answers on top, each with its document, the reading of a new one, and the phone.
+import { devices, webkit } from '@playwright/test'
+import { expect, skipNews, test } from './app'
+
+const now = new Date()
+const year = now.getFullYear()
+const pad = (value: number) => String(value).padStart(2, '0')
+/** A day some days from today, as the facts keep it. */
+const day = (shift: number) => {
+  const date = new Date(year, now.getMonth(), now.getDate() + shift)
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+const today = day(0)
+
+test.use({
+  extra: {
+    settings: {
+      quaderni: [
+        { id: 'personale', nome: 'Personale', nota: '' },
+        { id: 'auto', nome: 'Auto', nota: '' }
+      ]
+    },
+    projectDocuments: [
+      {
+        project: 'auto',
+        name: 'polizza auto.pdf',
+        text: `[pagina 1]\nPolizza auto. La copertura vale per dodici mesi.\n\n[pagina 2]\nPremio pagato.`,
+        facts: {
+          kind: 'policy',
+          days: [{ what: 'Assicurazione', day: day(70), page: 1 }],
+          sums: [{ what: 'Premio', cents: 61000, day: today, page: 2 }],
+          people: [{ name: 'Agenzia Lodi', phone: '02 5550101', email: '', page: 1 }]
+        }
+      },
+      {
+        project: 'auto',
+        name: 'officina.txt',
+        text: `Officina Rossi. Tagliando del ${today}. Totale pagato 320,00 euro.`
+      }
+    ]
+  }
+})
+
+test('the page answers without the model, and reads a new document only with the button', async ({ fioca }) => {
+  const { window, ollama, address } = fioca
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  await window.getByRole('button', { name: 'Azioni del progetto Auto' }).click()
+  await window.getByRole('menuitem', { name: 'Fascicolo' }).click()
+  const sheet = window.getByRole('dialog', { name: 'Fascicolo: Auto' })
+  await expect(sheet.getByText('Assicurazione fino al')).toBeVisible()
+  await expect(sheet.getByText(`Speso nel ${year}`)).toBeVisible()
+  await expect(sheet.getByText(/610,00\s€|€\s?610,00/).first()).toBeVisible()
+  await expect(sheet.getByText('Agenzia Lodi')).toBeVisible()
+  expect(ollama.questions).toHaveLength(0)
+
+  ollama.chores.push(
+    JSON.stringify({
+      tipo: 'ricevuta',
+      date: [],
+      spese: [
+        { cosa: 'Tagliando', importo: '320,00', giorno: today, parole: 'Totale pagato 320,00 euro' },
+        // ! Not written in the document: it must not reach the page.
+        { cosa: 'Gomme', importo: '450,00', giorno: today, parole: 'gomme' }
+      ],
+      contatti: []
+    })
+  )
+  await sheet.getByRole('button', { name: 'Leggi 1 documento nuovo' }).click()
+  await expect(sheet.getByText(/930,00\s€|€\s?930,00/)).toBeVisible()
+  await expect(sheet.getByText('2 documenti')).toBeVisible()
+  await expect(sheet.getByText('Gomme')).toHaveCount(0)
+  await expect(sheet.getByRole('button', { name: /^Leggi/ })).toHaveCount(0)
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/dossier.png` })
+
+  // A figure opens its document at its page.
+  await sheet.getByRole('button', { name: 'Apri «polizza auto.pdf, pag. 1»' }).first().click()
+  const viewer = window.getByRole('dialog', { name: 'polizza auto.pdf' })
+  await expect(viewer.getByText('La copertura vale per dodici mesi.')).toBeVisible()
+  await window.keyboard.press('Escape')
+  await expect(viewer).toHaveCount(0)
+
+  await expect(sheet.getByRole('button', { name: 'Stampa' })).toBeVisible()
+
+  const browser = await webkit.launch()
+  try {
+    const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })
+    await skipNews(phone)
+    await phone.goto(address)
+    await expect(phone.locator('#messaggio')).toBeEnabled()
+    await phone.getByRole('button', { name: 'Conversazioni', exact: true }).tap()
+    await phone.getByRole('button', { name: 'Azioni del progetto Auto' }).tap()
+    await phone.getByRole('menuitem', { name: 'Fascicolo' }).tap()
+    const there = phone.getByRole('dialog', { name: 'Fascicolo: Auto' })
+    await expect(there.getByText('polizza auto.pdf')).toBeVisible()
+    await expect(there.getByText('Scadenze e spese si vedono nella finestra di Fioca sul computer.')).toBeVisible()
+    // ! Nothing read in the documents reaches another device.
+    await expect(there.getByText('Assicurazione')).toHaveCount(0)
+    await expect(there.getByText('Agenzia Lodi')).toHaveCount(0)
+    await expect(there.getByRole('button', { name: /^Leggi/ })).toHaveCount(0)
+    // Its own rise from the bottom must be over.
+    if (process.env.SHOT) await phone.waitForTimeout(600)
+    if (process.env.SHOT) await phone.screenshot({ path: `${process.env.SHOT}/dossier-phone.png` })
+  } finally {
+    await browser.close()
+  }
+})

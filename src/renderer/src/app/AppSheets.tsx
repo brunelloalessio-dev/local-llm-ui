@@ -14,6 +14,7 @@ import { ExpiringChats } from '../components/sidebar/ExpiringChats'
 import { AutomationsOverlay } from './AutomationsOverlay'
 import { PromptsSheet } from '../components/prompts/PromptsSheet'
 import { ProjectOverlay } from './ProjectOverlay'
+import { DossierOverlay } from './DossierOverlay'
 import { ProjectDocumentsOverlay } from './ProjectDocumentsOverlay'
 import { SettingsOverlay } from './SettingsOverlay'
 import { useChanges, useOpenOverlays, useSheetActions, useSheetData } from './sheetState'
@@ -40,6 +41,7 @@ export function AppSheets() {
       <YearAuto />
       <ProjectOverlay />
       <ProjectDocumentsOverlay />
+      <DossierOverlay />
       <WeekOverlay />
       <ListsOverlay />
       <CollectionOverlay />

@@ -130,3 +130,6 @@ export function expensesAsCsv(table: Expenses): string {
  */
 export const moneyText = (cents: number, language: string): string =>
   language === 'en' ? centsText(cents).replace(/[.,]/g, (sign) => (sign === '.' ? ',' : '.')) : centsText(cents)
+
+/** The same with the sign of the euro, which stays on the same line. @example eurosText(61000, 'it') // '610,00 €' */
+export const eurosText = (cents: number, language: string): string => `${moneyText(cents, language)}\u00a0€`

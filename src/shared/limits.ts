@@ -725,3 +725,9 @@ export const CONTRACT_QUOTE_MAX = 400
 export const CONTRACT_TIMEOUT_MS = 180_000
 /** The fewest copied words that prove something is in a document: two are anywhere. */
 export const QUOTE_WORDS_MIN = 3
+/** The dossier of a project: facts of each kind kept of a document, longest one, parts read of a long one, time for each. */
+export const FACTS_EACH = 12
+export const FACT_TEXT_MAX = 100
+export const DOSSIER_PARTS_MAX = 4
+export const DOSSIER_TIMEOUT_MS = 180_000
+export const DOSSIER_CHATS_MAX = 8

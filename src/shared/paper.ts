@@ -8,7 +8,7 @@ import { doubtsFrom, type Doubts } from './doubleReading'
 import { centsText, readAmount } from './expenses'
 import { PAPER_NAME_MAX, PAPER_SAYS_MAX, PAPER_TEXT_MAX } from './limits'
 import { photoBoxFrom, type PhotoBox } from './paperLines'
-import { boundedText, cutText, isObject, oneLine } from './validate'
+import { boundedText, cutText, isObject, oneLine, realDay } from './validate'
 
 /** What a paper can be, with the word the model answers. */
 export const PAPER_KINDS = {
@@ -130,15 +130,6 @@ function objectIn(raw: string): Record<string, unknown> | null {
 export function whichPaper(raw: string): PaperKind | null {
   const word = boundedText(objectIn(raw)?.tipo, 20)
   return Object.hasOwn(PAPER_KINDS, word) ? PAPER_KINDS[word as keyof typeof PAPER_KINDS] : null
-}
-
-/** A day that is in the calendar, or an empty text. */
-export function realDay(value: unknown): string {
-  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(boundedText(value, 10))
-  if (!parts) return ''
-  const [year, month, day] = parts.slice(1).map(Number)
-  const date = new Date(year, month - 1, day)
-  return year >= 1990 && date.getMonth() === month - 1 && date.getDate() === day ? parts[0] : ''
 }
 
 /** A sum of money as the model copied it, in cents; null when there is none. */

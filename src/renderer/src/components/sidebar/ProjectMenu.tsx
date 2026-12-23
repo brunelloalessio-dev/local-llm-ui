@@ -1,11 +1,12 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { MoreHorizontal, Paperclip, Pencil, TextCursorInput, Trash2 } from 'lucide-react'
+import { FolderKanban, MoreHorizontal, Paperclip, Pencil, TextCursorInput, Trash2 } from 'lucide-react'
 import type { Notebook } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useListView } from './listView'
 import { DOTS_BUTTON, MENU, MENU_ITEM } from './menuStyles'
 import { useChatList, useSidebarCommands } from './sidebarState'
 import { Hint } from '../common/Hint'
+import { showDossier } from '../dossier/dossierStore'
 import { showProjectDocuments, useDocumentLists } from './projectDocsStore'
 
 /**
@@ -45,6 +46,16 @@ export function ProjectMenu({ project }: { project: Notebook }) {
           <DropdownMenu.Item className={MENU_ITEM} onSelect={() => onProject(project.id)}>
             <Pencil size={14} />
             {labels.istruzioni}
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
+            className={MENU_ITEM}
+            onSelect={() => {
+              onClose()
+              showDossier(project.id)
+            }}
+          >
+            <FolderKanban size={14} />
+            {testi.dossier.menu}
           </DropdownMenu.Item>
           <DropdownMenu.Item
             className={MENU_ITEM}
