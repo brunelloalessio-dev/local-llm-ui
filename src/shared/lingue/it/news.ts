@@ -7,6 +7,27 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '3.9.0',
+      lines: [
+        {
+          icon: 'scan',
+          text: 'Evidenzia nel PDF: selezioni una frase, scegli un colore o scrivi una nota, e salvi una copia. L’originale non cambia.'
+        },
+        {
+          icon: 'bell',
+          text: 'Ascolta: un documento letto ad alta voce, con la frase accesa. Riaprendolo riparte da dove eri, anche dal telefono.'
+        },
+        {
+          icon: 'steps',
+          text: 'Ripassa: un libro tra i documenti di un progetto, un capitolo al giorno, con dieci righe, la mappa e cinque schede.'
+        },
+        {
+          icon: 'share',
+          text: 'Riempi un modello Word, dal +: un Word con i campi tra parentesi e un Excel, una lettera per riga.'
+        }
+      ]
+    },
+    {
       v: '3.8.0',
       lines: [
         {

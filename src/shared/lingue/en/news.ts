@@ -6,6 +6,27 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '3.9.0',
+      lines: [
+        {
+          icon: 'scan',
+          text: 'Highlight a PDF: select a sentence, pick a colour or write a note, and save a copy. The original does not change.'
+        },
+        {
+          icon: 'bell',
+          text: 'Listen: a document read aloud, with the sentence lit up. Open it again and it starts from where you were, on the phone too.'
+        },
+        {
+          icon: 'steps',
+          text: 'Review: a book among the documents of a project, a chapter a day, with ten lines, the map and five cards.'
+        },
+        {
+          icon: 'share',
+          text: 'Fill in a Word template, from the +: a Word file with fields in brackets and an Excel, a letter for each row.'
+        }
+      ]
+    },
+    {
       v: '3.8.0',
       lines: [
         {
