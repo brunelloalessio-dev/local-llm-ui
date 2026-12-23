@@ -44,8 +44,10 @@ export async function reviewChanges(
   if (reading || replyInProgress()) return { doubts: [], error: words.busy }
   reading = true
   try {
-    if (await externalDestination(chat.model)) return { doubts: [], error: words.online }
     const settings = getSettings()
+    // A chat may have no model of its own.
+    const model = chat.model || settings.defaultModel
+    if (await externalDestination(model)) return { doubts: [], error: words.online }
     const language = computerLanguage() === 'it' ? 'italiano' : 'inglese'
     const doubts: DiffDoubt[] = []
     const unread: string[] = []
@@ -57,7 +59,7 @@ export async function reviewChanges(
       }
       const raw = await askOnce(
         settings,
-        chat.model,
+        model,
         DOUBTS_SYSTEM,
         doubtsQuestion(change, wholeFile(repoPath, change.path), language),
         AbortSignal.timeout(DOUBT_TIMEOUT_MS),

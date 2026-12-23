@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import {
   endingOf,
   folderChoices,
+  isCopyName,
   isOldInstaller,
   isPassing,
   nameStands,
@@ -84,7 +85,9 @@ test('a name can never be a path, nor one a computer refuses', () => {
 
 test('the folders already there come first, once, and hidden ones are not offered', () => {
   assert.deepEqual(folderChoices(['casa', 'Foto', '.git'], 'it').slice(0, 3), ['casa', 'Foto', 'Auto'])
-  assert.equal(folderChoices([], 'it').includes(TIDY_ASIDE.it), false)
+  // After the first time it is there: a good paper must not be offered it, in any language.
+  for (const aside of [...Object.values(TIDY_ASIDE), 'da buttare'])
+    assert.equal(folderChoices([aside, 'Foto'], 'it').includes(aside), false)
 })
 
 test('files still arriving are left out, and only an old installer is put aside', () => {
@@ -105,4 +108,18 @@ test('files still arriving are left out, and only an old installer is put aside'
 test('the question names each file by its number', () => {
   const asked = tidyQuestion([BILL], ['Casa', 'Auto'])
   assert.match(asked, /^Cartelle: Casa; Auto\n\nFile 3\nNome di adesso: doc_8841\(2\)\.pdf\nTesto:\nLuce Chiara/)
+})
+
+test('only a name a computer gives to a second copy is one', () => {
+  for (const name of [
+    'conto (1).pdf',
+    'conto copia.pdf',
+    'conto copia 2.pdf',
+    'conto - Copy.pdf',
+    'conto - Copy (2).pdf',
+    'a (12).tar.gz'
+  ])
+    assert.equal(isCopyName(name), true, name)
+  for (const name of ['copia firmata.pdf', 'contratto.pdf', 'copia.pdf', 'conto 2.pdf', 'conto (2026).pdf'])
+    assert.equal(isCopyName(name), false, name)
 })

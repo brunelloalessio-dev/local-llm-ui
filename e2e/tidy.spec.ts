@@ -102,7 +102,9 @@ test('forty files: those with a tick move, nothing is lost or written over, and 
     await sheet.getByRole('button', { name: 'Sposta 32 file' }).click()
     // The folder that leads out of the one picked is refused: the ticket stays.
     await expect(
-      sheet.getByText('Spostati 31 file. 1 è rimasto dov’era: nel frattempo qualcosa è cambiato.')
+      sheet.getByText(
+        'Spostati 31 file. 1 è rimasto dov’era: qualcosa è cambiato nel frattempo, o un programma lo tiene aperto.'
+      )
     ).toBeVisible()
     expect(readdirSync(outside)).toEqual([])
     expect(existsSync(join(from, 'doc_999.txt'))).toBe(true)

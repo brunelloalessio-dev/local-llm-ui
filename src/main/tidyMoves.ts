@@ -16,6 +16,7 @@ import {
   lstatSync,
   openSync,
   readFileSync,
+  realpathSync,
   rmdirSync,
   writeFileSync,
   type BigIntStats
@@ -41,9 +42,12 @@ export type PlannedMove = {
 /** The last tidying: what moved, and the folders made for it, outer ones first. */
 export type TidyJournal = { at: number; folders: string[]; moves: PlannedMove[] }
 
-/** The two steps a disk may not have; a test replaces them. */
-export type MoveSteps = { link: typeof link }
-const STEPS: MoveSteps = { link }
+/** The steps a disk may refuse; a test replaces them. */
+export type MoveSteps = { link: typeof link; unlink: typeof unlink }
+const STEPS: MoveSteps = { link, unlink }
+
+/** A file that could not lose its old name, nor the new one just made: it is in both places. */
+export class TwiceError extends Error {}
 
 const journalPath = () => join(app.getPath('userData'), 'tidy-last.json')
 
@@ -130,31 +134,31 @@ async function putInPlace(part: string, to: string, steps: MoveSteps): Promise<v
 export async function moveOne({ from, to, part }: PlannedMove, steps: MoveSteps = STEPS): Promise<void> {
   try {
     await steps.link(from, to)
-    await unlink(from)
-    return
   } catch (error) {
-    // The new name is there, so the link was made: only the old name could not be taken away. One name is enough.
     if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw error
-    const [old, made] = [statOf(from), statOf(to)]
-    if (old && made && old.ino === made.ino && old.dev === made.dev) {
-      await unlink(to)
-      throw error
+    // Another disk, or one without links.
+    if (statOf(to)) throw new Error('taken')
+    try {
+      const stat = statOf(from)
+      await copyFile(from, part, constants.COPYFILE_EXCL)
+      if (stat) await utimes(part, Number(stat.atimeMs) / 1000, Number(stat.mtimeMs) / 1000)
+      await settle(part)
+      if (!(await sameBytes(from, part))) throw new Error('copy')
+      await putInPlace(part, to, steps)
+    } catch (failed) {
+      await rm(part, { force: true })
+      throw failed
     }
   }
-  // Another disk, or one without links.
-  if (existsSync(to)) throw new Error('taken')
   try {
-    const stat = statOf(from)
-    await copyFile(from, part, constants.COPYFILE_EXCL)
-    if (stat) await utimes(part, Number(stat.atimeMs) / 1000, Number(stat.mtimeMs) / 1000)
-    await settle(part)
-    if (!(await sameBytes(from, part))) throw new Error('copy')
-    await putInPlace(part, to, steps)
+    await steps.unlink(from)
   } catch (error) {
-    await rm(part, { force: true })
-    throw error
+    // The old name cannot be taken away: a program holds the file open, or it is locked. One name is enough, the old
+    // one. ! Only while the old one is really there.
+    if (statOf(from)?.isFile()) await steps.unlink(to).catch(() => undefined)
+    // Not even the new one goes away: the file is in both places, and whoever asked has to say so.
+    throw statOf(from) && statOf(to) ? new TwiceError() : error
   }
-  await unlink(from)
 }
 
 /** Writes the journal so that it is whole or not there, and really on the disk. */
@@ -186,6 +190,15 @@ export function readJournal(): TidyJournal | null {
   }
 }
 
+/**
+ * What of the last tidying is still halfway: a file with both names or with a copy, or one whose copy was not finished.
+ * ! Another tidying must not make them forgotten.
+ */
+export const pendingMoves = (journal: TidyJournal | null): PlannedMove[] =>
+  (journal?.moves ?? []).filter(
+    (move) => existsSync(move.part) || (isFileOf(statOf(move.from), move) && isFileOf(statOf(move.to), move))
+  )
+
 /** Forgets the last tidying. */
 export const forgetJournal = (): Promise<void> => rm(journalPath(), { force: true })
 
@@ -199,6 +212,17 @@ export function freeFile(path: string, taken: (path: string) => boolean = () => 
   }
 }
 
+/** Whether two paths are one entry of the disk, once the links of their folders are followed. */
+function samePlace(one: string, other: string): boolean {
+  try {
+    const real = (path: string) => join(realpathSync.native(dirname(path)), basename(path)).toLowerCase()
+    return real(one) === real(other)
+  } catch {
+    // ! When in doubt nothing is taken away.
+    return true
+  }
+}
+
 /** How a file went back: `back`; `there`, it had never moved; `changed` or `missing`, it stays as it is. */
 type Returned = 'back' | 'there' | 'changed' | 'missing'
 
@@ -207,10 +231,14 @@ async function returnOne(move: PlannedMove, steps: MoveSteps): Promise<Returned>
   const [old, now] = [statOf(move.from), statOf(move.to)]
   if (isFileOf(old, move)) {
     // Stopped halfway: the file has both names, or a finished copy. The old one is the one that stays.
-    const twice = now && old && now.ino === old.ino && now.dev === old.dev
-    if (twice || (isFileOf(now, move) && (await sameBytes(move.from, move.to)))) await unlink(move.to)
+    // ! Two names only when the disk counts two: a folder turned into a link would show the one file at both paths, and
+    // ! taking a name away would take the file.
+    const same = now && old && now.ino === old.ino && now.dev === old.dev
+    if (same) {
+      if (now.nlink > 1n && !samePlace(move.from, move.to)) await steps.unlink(move.to)
+    } else if (isFileOf(now, move) && (await sameBytes(move.from, move.to))) await steps.unlink(move.to)
     // The empty file that kept the name for a copy.
-    else if (now?.size === 0n && move.size !== '0' && existsSync(move.part)) await unlink(move.to)
+    else if (now?.size === 0n && move.size !== '0' && existsSync(move.part)) await steps.unlink(move.to)
     await rm(move.part, { force: true })
     return 'there'
   }

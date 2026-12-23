@@ -14,8 +14,12 @@ import { DiffView } from './DiffView'
  */
 export function ChangeRow({ change, onUndo }: { change: CodingChange; onUndo: () => void }) {
   const words = useLanguage().testi.coding.changes
-  // With a doubt inside, it is open from the start.
-  const [open, setOpen] = useState(useContext(DoubtsContext) !== null)
+  const doubtful = useContext(DoubtsContext) !== null
+  // Null until somebody touches it: it opens by itself with its first doubt, and stays open when the last one goes.
+  const [chosen, setOpen] = useState<boolean | null>(null)
+  const [opened, setOpened] = useState(doubtful)
+  if (doubtful && !opened) setOpened(true)
+  const open = chosen ?? opened
   return (
     <li className="rounded-xl border border-white/10 p-2">
       <div className="flex items-center gap-2">

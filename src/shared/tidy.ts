@@ -35,7 +35,7 @@ export type TidyState = {
 }
 
 /** How a move, or its undo, ended. */
-export type TidyMoved = { moved: number; kept: number }
+export type TidyMoved = { moved: number; kept: number; twice?: number }
 export type TidyUndone = { back: number; changed: number; missing: number; failed: number }
 
 /** Only the window: the folders are picked with the dialog of the system, and a phone never sees a file name. */
@@ -72,6 +72,12 @@ export const isPassing = (name: string): boolean => name.startsWith('.') || PART
 export const isOldInstaller = (name: string, changed: number, now: number): boolean =>
   INSTALLER.test(name) && now - changed > TIDY_INSTALLER_DAYS * 86_400_000
 
+/** Whether a name is the one a computer gives to a second copy: «conto (1).pdf», «conto copia 2.pdf», «conto - Copy.pdf». */
+export const isCopyName = (name: string): boolean =>
+  /(?:\s?\(\d{1,3}\)|[\s-]+(?:copia|copy|kopie|copie)(?:\s?\d{1,3}|\s?\(\d{1,3}\))?)$/i.test(
+    name.slice(0, name.length - endingOf(name).length)
+  )
+
 /** The ending of a file, with its dot; the two of an archive together. */
 export const endingOf = (name: string): string => /(?:\.tar)?\.[A-Za-z0-9]{1,8}$/.exec(name)?.[0] ?? ''
 
@@ -96,7 +102,8 @@ export function safeName(value: unknown): string {
 
 /** The folders the model may choose from: those already there first, then the usual ones. */
 export function folderChoices(there: string[], language: Lingua): string[] {
-  const seen = new Set<string>()
+  // ! Never the one for what is thrown away: a good paper put there would be lost with the rest.
+  const seen = new Set<string>(Object.values(TIDY_ASIDE).map(fold))
   return [...there.slice(0, TIDY_FOLDERS_MAX), ...TIDY_FOLDERS[language]].filter((name) => {
     const key = fold(name)
     return safeName(name) === name && !seen.has(key) && seen.add(key)

@@ -11,8 +11,10 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync
 } from 'node:fs'
+import { link, unlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, test } from 'node:test'
@@ -21,8 +23,10 @@ import {
   forgetJournal,
   freeFile,
   moveOne,
+  pendingMoves,
   planMove,
   readJournal,
+  TwiceError,
   undoMoves,
   writeJournal,
   type MoveSteps
@@ -52,6 +56,7 @@ const everything = () =>
     .sort()
 /** A disk without links, as an exFAT stick is, or as another disk answers. */
 const noLinks: MoveSteps = {
+  unlink,
   link: () => Promise.reject(Object.assign(new Error('no'), { code: 'EXDEV' }))
 }
 
@@ -145,6 +150,50 @@ test('a file is given a free name, also among those about to be used', () => {
     join(root, 'in', 'a (3).pdf')
   )
   assert.equal(planMove(join(root, 'in'), path), null)
+})
+
+for (const [disk, first] of [
+  ['the same disk', link],
+  ['another disk', noLinks.link]
+] as const) {
+  const busy = () => Promise.reject(Object.assign(new Error('busy'), { code: 'EBUSY' }))
+
+  test(`on ${disk} a file that cannot lose its old name stays there alone`, async () => {
+    const move = planned('a.pdf', 'uno')
+    // Only the old name is held: the new one can be taken away again.
+    const steps: MoveSteps = {
+      link: first,
+      unlink: (path) => (path === move.from ? busy() : unlink(path))
+    }
+    await assert.rejects(moveOne(move, steps), { code: 'EBUSY' })
+    assert.deepEqual(readdirSync(join(root, 'out')), [])
+    assert.deepEqual(everything(), ['uno'])
+  })
+
+  test(`on ${disk} a file held at both names is said to be in two places, and undo puts it right later`, async () => {
+    const move = planned('a.pdf', 'uno')
+    await assert.rejects(moveOne(move, { link: first, unlink: busy }), TwiceError)
+    assert.deepEqual(everything(), ['uno', 'uno'])
+    const journal = { at: 1, folders: [], moves: [move] }
+    // It is what another tidying must not forget.
+    assert.equal(pendingMoves(journal).length, 1)
+    await undoMoves(journal)
+    assert.deepEqual(readdirSync(join(root, 'out')), [])
+    assert.deepEqual(everything(), ['uno'])
+    assert.equal(pendingMoves(journal).length, 0)
+  })
+}
+
+test('a folder turned into a link to the first one does not make undo take the only copy', async () => {
+  const move = planned('a.pdf', 'uno')
+  rmSync(join(root, 'out'), { recursive: true })
+  symlinkSync(join(root, 'in'), join(root, 'out'), 'junction')
+  await undoMoves({ at: 1, folders: [], moves: [move] })
+  assert.equal(readFileSync(move.from, 'utf8'), 'uno')
+  // Also when the file really has a second name somewhere else.
+  linkSync(move.from, join(root, 'altrove.pdf'))
+  await undoMoves({ at: 1, folders: [], moves: [move] })
+  assert.equal(readFileSync(move.from, 'utf8'), 'uno')
 })
 
 /** Moves forty files in a process of its own, and kills it after a while. */

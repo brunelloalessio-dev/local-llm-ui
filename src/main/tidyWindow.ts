@@ -23,6 +23,7 @@ import {
 } from '../shared/limits'
 import {
   folderChoices,
+  isCopyName,
   isOldInstaller,
   isPassing,
   TIDY_ASIDE,
@@ -47,9 +48,11 @@ import { getSettings } from './store'
 import {
   freeFile,
   moveOne,
+  pendingMoves,
   planMove,
   readJournal,
   statOf,
+  TwiceError,
   undoMoves,
   writeJournal,
   type PlannedMove
@@ -96,6 +99,9 @@ function tooWide(path: string): boolean {
     process.env.APPDATA,
     process.env.LOCALAPPDATA
   ]
+  // The clouds of the Mac are inside the Library, and hold the files of a person.
+  const cloud = [join(home, 'Library', 'Mobile Documents'), join(home, 'Library', 'CloudStorage')]
+  if (process.platform === 'darwin' && cloud.some((one) => path.startsWith(one + sep))) return false
   const kept = [...(process.platform === 'win32' ? windows : system), app.getPath('userData')].filter(
     (one): one is string => Boolean(one)
   )
@@ -179,7 +185,10 @@ const printOf = (path: string): Promise<string> =>
       .on('end', () => done(hash.digest('hex')))
   })
 
-/** The second copies of a file: same bytes, and a name like «conto (1).pdf». The one with the shortest name stays. */
+/**
+ * The second copies of a file: same bytes, and a name like «conto (1).pdf» or «conto copia.pdf». ! Two names given by a
+ * person, «contratto» and «copia firmata», may mean something: those are left alone. The shortest name stays.
+ */
 async function twins(): Promise<Set<number>> {
   const found = new Set<number>()
   const sizes = new Map<bigint, Listed[]>()
@@ -190,8 +199,9 @@ async function twins(): Promise<Set<number>> {
     const kept = new Set<string>()
     const order = same.map((file, index) => ({ file, print: prints[index] }))
     for (const { file, print } of order.sort((a, b) => a.file.name.length - b.file.name.length))
-      if (kept.has(print)) found.add(file.id)
-      else kept.add(print)
+      if (kept.has(print)) {
+        if (isCopyName(file.name)) found.add(file.id)
+      } else kept.add(print)
   }
   return found
 }
@@ -281,13 +291,17 @@ async function read(window: WebContents): Promise<TidyState> {
   }
 }
 
+/** Whether a file is still as it was when it was read. ! Otherwise what was said of it may not be true any more. */
+function sameAsListed(id: number): Listed | null {
+  const file = files.find((one) => one.id === id)
+  const stat = file && statOf(file.path)
+  return file && stat?.isFile() && stat.size === file.size && Number(stat.mtimeMs) === file.changed ? file : null
+}
+
 /** The place of one file, checked now. @returns the move and the folder to make for it, or null when it cannot be */
 function placeOf(item: TidyItem, taken: Set<string>): { move: PlannedMove; folder: string } | null {
-  const file = files.find(({ id }) => id === item.id)
-  const stat = file && statOf(file.path)
-  // ! Changed since it was read: what was said of it may not be true any more.
-  if (!file || !stat || !item.name || !item.folder || stat.size !== file.size || Number(stat.mtimeMs) !== file.changed)
-    return null
+  const file = sameAsListed(item.id)
+  if (!file || !item.name || !item.folder) return null
   const root = item.group ? from : to
   // ! Links resolved: a folder that leads out of the one picked is refused.
   const inside = insideRepo(root, join(item.folder, item.name), true)
@@ -313,27 +327,41 @@ async function move(ids: unknown): Promise<TidyState & { result?: TidyMoved }> {
   moving = true
   try {
     const taken = new Set<string>()
-    const places = chosen.map((item) => ({ item, place: placeOf(item, taken) }))
-    const good = places.flatMap(({ item, place }) => (place ? [{ item, ...place }] : []))
+    const good = chosen.flatMap((item) => {
+      const place = placeOf(item, taken)
+      return place ? [{ item, ...place }] : []
+    })
     const folders = [...new Set(good.map(({ folder }) => folder))].filter((folder) => !statOf(folder))
+    const before = readJournal()
+    // What an earlier tidying left halfway stays in the journal: undoing this one puts that right too.
+    const pending = pendingMoves(before)
     // ! Before anything moves: without its journal a tidying could not be taken back.
     try {
-      if (good.length) writeJournal({ at: Date.now(), folders, moves: good.map((one) => one.move) })
+      if (good.length) writeJournal({ at: Date.now(), folders, moves: [...pending, ...good.map((one) => one.move)] })
     } catch {
       return state('journal')
     }
     const done = new Set<number>()
+    let twice = 0
     for (const { item, move: planned, folder } of good)
       try {
         if (!statOf(folder)) mkdirSync(folder)
+        // ! Looked at again now: moving the others may have taken minutes, and a folder can become a link meanwhile.
+        if (realpathSync.native(folder) !== folder || !sameAsListed(item.id)) continue
         await moveOne(planned)
         done.add(item.id)
-      } catch {
-        /* It stayed where it was, and the count says so. */
+      } catch (error) {
+        // It stayed where it was, and the count says so.
+        if (error instanceof TwiceError) twice += 1
       }
+    // Nothing moved: the tidying to take back is still the one before.
+    if (!done.size && !twice && before) writeJournal(before)
     items = items.filter(({ id }) => !done.has(id))
     files = files.filter(({ id }) => !done.has(id))
-    return { ...state(), result: { moved: done.size, kept: chosen.length - done.size } }
+    return {
+      ...state(),
+      result: { moved: done.size, kept: chosen.length - done.size - twice, ...(twice && { twice }) }
+    }
   } finally {
     moving = false
   }

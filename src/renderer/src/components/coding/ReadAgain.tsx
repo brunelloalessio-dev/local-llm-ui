@@ -13,7 +13,11 @@ export function ReadAgain({ state }: { state: ReturnType<typeof useDoubts> }) {
   const said = !review
     ? words.note
     : (review.error ??
-      (doubts.length ? `${words.found(doubts.length)}. ${words.note}` : review.doubts.length ? words.note : words.none))
+      (doubts.length
+        ? `${words.found(doubts.length)}. ${words.note}`
+        : review.dropped || review.doubts.length || review.unread
+          ? words.note
+          : words.none))
   return (
     <div className="mb-3 space-y-1">
       <button type="button" className="btn btn-outline" disabled={reading} onClick={() => void read()}>

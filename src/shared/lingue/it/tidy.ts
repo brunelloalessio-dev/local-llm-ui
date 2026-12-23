@@ -38,8 +38,8 @@ export const tidy = {
   undo: 'Annulla l’ultima volta',
   /** @param count How many files moved. @param day When, already written. */
   undoNote: (count: number, day: string) => `L’ultima volta: ${files(count)}, ${day}.`,
-  moved: ({ moved, kept }: TidyMoved) =>
-    `${moved === 1 ? 'Spostato 1 file' : `Spostati ${moved} file`}.${kept ? ` ${kept === 1 ? '1 è rimasto' : `${kept} sono rimasti`} dov’era: nel frattempo qualcosa è cambiato.` : ''}`,
+  moved: ({ moved, kept, twice }: TidyMoved) =>
+    `${moved === 1 ? 'Spostato 1 file' : `Spostati ${moved} file`}.${kept ? ` ${kept === 1 ? '1 è rimasto' : `${kept} sono rimasti`} dov’era: qualcosa è cambiato nel frattempo, o un programma lo tiene aperto.` : ''}${twice ? ` ${twice === 1 ? '1 è' : `${twice} sono`} in tutti e due i posti perché un programma lo tiene aperto: chiudi il programma e premi «Annulla l’ultima volta».` : ''}`,
   undone: ({ back, changed, missing, failed }: TidyUndone) =>
     [
       back === 1 ? 'Rimesso a posto 1 file.' : `Rimessi a posto ${back} file.`,

@@ -60,12 +60,15 @@ export function ChangesSheet({ conversationId, onClose }: { conversationId: stri
       <DoubtNote
         doubt={doubt}
         onDrop={() => state.drop(doubt)}
-        onFix={() => {
-          if (busy) return
-          state.drop(doubt)
-          onClose()
-          onSend(testi.coding.review.request(doubt.path, number, code, doubt.text))
-        }}
+        onFix={
+          busy
+            ? undefined
+            : () => {
+                state.drop(doubt)
+                onClose()
+                onSend(testi.coding.review.request(doubt.path, number, code, doubt.text))
+              }
+        }
       />
     )
   }
@@ -81,12 +84,7 @@ export function ChangesSheet({ conversationId, onClose }: { conversationId: stri
             const own = state.doubts.filter((doubt) => doubt.path === change.path)
             return (
               <DoubtsContext.Provider key={change.path} value={own.length ? { under: noteUnder(own) } : null}>
-                {/* A file with a doubt opens by itself: the key makes it a new row when the first one arrives. */}
-                <ChangeRow
-                  key={own.length ? 'doubts' : 'plain'}
-                  change={change}
-                  onUndo={() => void undo(change.path)}
-                />
+                <ChangeRow change={change} onUndo={() => void undo(change.path)} />
               </DoubtsContext.Provider>
             )
           })}

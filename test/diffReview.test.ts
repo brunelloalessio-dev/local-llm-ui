@@ -46,6 +46,18 @@ test('a doubt goes away when its row does', () => {
   assert.equal(doubtsStanding(doubts, [{ ...change, path: 'b.js' }]).length, 0)
 })
 
+test('correcting a line above moves the other doubts with their line', () => {
+  const doubts = doubtsRead(answer(good), change)!
+  const longer = { ...change, diff: lineDiff(before, `// one\n// two\n${after}`) }
+  const [moved] = doubtsStanding(doubts, [longer])
+  assert.match(moved.row, /^\+4\t {2}return items\.reduce/)
+})
+
+test('a line only moved to the side takes the doubt on the one that is there now', () => {
+  const shifted = { path: 'a.js', diff: lineDiff('if (a) go()\n', '  if (a) go()\n'), added: 1, removed: 1 }
+  assert.equal(doubtsRead(answer({ ...good, riga: 1, codice: 'if (a) go()' }), shifted)?.[0].row[0], '+')
+})
+
 test('the question shows the numbers, and folded rows as a gap', () => {
   const asked = doubtsQuestion({ ...change, diff: `@12\n${change.diff}` }, '', 'italiano')
   assert.match(asked, /File: src\/total\.js/)

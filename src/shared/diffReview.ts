@@ -99,7 +99,8 @@ function rowOf(diff: string, number: number, code: string): string | null {
   })
   const near = (row: string) => Math.abs(Number(ROW.exec(row)?.[2]) - number)
   // The same line twice in the change: the nearest to the number, and the added one before the removed one.
-  return same.sort((a, b) => near(a) - near(b) || a.localeCompare(b))[0] ?? null
+  const added = (row: string) => Number(row.startsWith('+'))
+  return same.sort((a, b) => near(a) - near(b) || added(b) - added(a))[0] ?? null
 }
 
 /**
@@ -131,14 +132,26 @@ export function doubtsRead(raw: string, { path, diff }: CodingChange): DiffDoubt
 }
 
 /**
- * The doubts still about something: a line changed, or put back, since they were written takes its doubt with it.
+ * The doubts still about something, each on its row as it is now. Correcting one adds or takes lines, and the others move
+ * up or down with their line; a line changed, or put back, takes its doubt with it.
  *
  * @param doubts - those kept
  * @param files - the changes as they are now
- * @returns the ones whose row is still there
+ * @returns the ones whose line is still in the change
  */
 export const doubtsStanding = (doubts: DiffDoubt[], files: CodingChange[]): DiffDoubt[] =>
-  doubts.filter(({ path, row }) => files.some((file) => file.path === path && file.diff.split('\n').includes(row)))
+  doubts.flatMap((doubt): DiffDoubt[] => {
+    const [, mark, number, code] = ROW.exec(doubt.row) ?? []
+    const rows = (files.find((file) => file.path === doubt.path)?.diff ?? '').split('\n').flatMap((row) => {
+      const parts = ROW.exec(row)
+      return parts && parts[1] === mark && parts[3] === code
+        ? [{ row, away: Math.abs(Number(parts[2]) - Number(number)) }]
+        : []
+    })
+    const [nearest] = rows.sort((a, b) => a.away - b.away)
+    if (!nearest) return []
+    return [nearest.row === doubt.row ? doubt : { ...doubt, row: nearest.row }]
+  })
 
 /** The number and the words of a row, for the message that asks to correct it. */
 export function lineOfRow(row: string): { number: number; code: string } {

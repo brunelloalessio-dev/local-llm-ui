@@ -4,8 +4,13 @@ import { createContext, useState, type ReactNode } from 'react'
 import type { CodingChange } from '../../../../shared/codingRewind'
 import { doubtsStanding, type DiffDoubt, type DiffReview } from '../../../../shared/diffReview'
 
+/** A reading, and whether a doubt of it was taken away: «no mistakes» would not be true any more. */
+type Kept = DiffReview & { dropped?: boolean }
 /** The last reading of each chat. */
-const kept = new Map<string, DiffReview>()
+const kept = new Map<string, Kept>()
+
+/** Whether two are the same doubt: its row may have a new number. */
+const sameDoubt = (one: DiffDoubt, other: DiffDoubt) => one.path === other.path && one.text === other.text
 
 /**
  * The doubts about the changes on screen.
@@ -19,7 +24,7 @@ export function useDoubts(conversationId: string, files: CodingChange[]) {
   const [reading, setReading] = useState(false)
 
   /** Keeps a reading, and shows it. */
-  const keep = (next: DiffReview) => {
+  const keep = (next: Kept) => {
     kept.set(conversationId, next)
     setReview(next)
   }
@@ -34,10 +39,14 @@ export function useDoubts(conversationId: string, files: CodingChange[]) {
         .rileggiModifiche(conversationId)
         .catch((error: unknown): DiffReview => ({ doubts: [], error: error instanceof Error ? error.message : '' }))
       setReading(false)
-      keep(next)
+      // One that failed says why, and leaves what was found before.
+      keep(
+        next.error && !next.doubts.length ? { ...next, doubts: review?.doubts ?? [], dropped: review?.dropped } : next
+      )
     },
     /** Takes a doubt away. */
-    drop: (doubt: DiffDoubt) => keep({ ...review, doubts: (review?.doubts ?? []).filter((one) => one !== doubt) })
+    drop: (doubt: DiffDoubt) =>
+      keep({ ...review, doubts: (review?.doubts ?? []).filter((one) => !sameDoubt(one, doubt)), dropped: true })
   }
 }
 

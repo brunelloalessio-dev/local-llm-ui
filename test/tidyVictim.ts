@@ -1,4 +1,5 @@
 // Not a test: the program `tidyMoves.test.ts` kills while it moves forty files.
+import { unlink } from 'node:fs/promises'
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { moveOne, planMove } from '../src/main/tidyMoves'
@@ -9,5 +10,5 @@ const names = readdirSync(join(folder, 'in')).sort((a, b) => parseInt(a) - parse
 const moves = names.map((name) => planMove(join(folder, 'in', name), join(folder, 'out', `nuovo-${name}`))!)
 writeFileSync(join(folder, 'journal.json'), JSON.stringify({ at: 1, folders: [join(folder, 'out')], moves }))
 process.send?.('go')
-const noLinks = { link: () => Promise.reject(Object.assign(new Error('no'), { code: 'EXDEV' })) }
+const noLinks = { unlink, link: () => Promise.reject(Object.assign(new Error('no'), { code: 'EXDEV' })) }
 for (const move of moves) await moveOne(move, disk === 'copy' ? noLinks : undefined)

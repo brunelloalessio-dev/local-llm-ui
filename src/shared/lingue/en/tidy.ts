@@ -29,8 +29,8 @@ export const tidy: Testi['tidy'] = {
   moving: 'Moving…',
   undo: 'Undo the last time',
   undoNote: (count, day) => `The last time: ${files(count)}, ${day}.`,
-  moved: ({ moved, kept }) =>
-    `${files(moved)} moved.${kept ? ` ${kept} stayed: something had changed in the meantime.` : ''}`,
+  moved: ({ moved, kept, twice }) =>
+    `${files(moved)} moved.${kept ? ` ${kept} stayed: something had changed in the meantime, or a program has them open.` : ''}${twice ? ` ${twice} are in both places, because a program has them open: close it and press “Undo the last time”.` : ''}`,
   undone: ({ back, changed, missing, failed }) =>
     [
       `${files(back)} put back.`,
