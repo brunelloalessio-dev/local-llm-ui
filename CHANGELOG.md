@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 3.8.0 — 2026-12-23
 
 - **Scrivi con Fioca:** dal **+** o con ⌘K, un testo accanto alla chat; Fioca propone le modifiche dentro il testo e le accetti o rifiuti tu. Resta nella Raccolta e si salva in Word o PDF (solo dalla finestra del computer). Sul telefono si legge e si decide, non si scrive.
 - **Fai tutto:** «Organizza la festa di Luca sabato 9 gennaio dalle 16 alle 19» dà una scheda sola con evento, promemoria, lista e messaggio da copiare. Togli o correggi una riga, poi un clic. Se una cosa non riesce, si riprova solo quella. Su Windows evento e promemoria si aprono come file del calendario.
