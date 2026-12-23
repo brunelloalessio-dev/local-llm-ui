@@ -3,6 +3,7 @@ import { asksVoiceReply, VOICE_REPLY_NOTE } from '../../shared/voiceReply'
 import { recurringNote } from '../../shared/recurring'
 import { menuNote } from '../../shared/weekMenu'
 import { namedInMessage, offerableProcedures, procedureHint } from '../../shared/procedureChoice'
+import { cardsOfBefore } from '../storage/cardsTakenBack'
 import { withHeldVoice } from '../storage/heldVoice'
 import { withTakenBack } from '../storage/recordings'
 import { documentBudget, tooLong } from '../../shared/documentParts'
@@ -127,6 +128,8 @@ export function prepareTurn(
     ...(procedure ? { procedure: { id: procedure.id, nome: procedure.nome } } : {}),
     ...(beside && { writing: beside.mark })
   }
+  // ! A card with something already done comes back whatever answers next, even when nothing can: a new one would do it twice.
+  const { bundle } = cardsOfBefore(conversation.id, request.text, sentPhotos[0])
   const draft: UiMessage = {
     id: request.assistantId,
     role: 'assistant',
@@ -135,6 +138,7 @@ export function prepareTurn(
     traces: [],
     modello: request.model,
     versioni: requestVersions(request.versioni),
+    ...(bundle?.actions.some((action) => action.state === 'done') && { bundle }),
     ...(voiceReply && { voiceReply: true as const }),
     // The rewrite was checked on arrival: the language is one of the listed ones.
     translatedTo: request.rewrite?.kind === 'translate' ? request.rewrite.language : undefined

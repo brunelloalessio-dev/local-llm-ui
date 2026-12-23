@@ -39,6 +39,7 @@ import {
   setActive,
   updateSettings
 } from '../store'
+import { bundlesSettled } from '../bundleDecision'
 import { cardOps } from './cardOps'
 import { listOps } from './listOps'
 import { projectOps } from './projectOps'
@@ -128,7 +129,8 @@ function chatStoreOps(): Partial<Record<OperationName, Handler>> {
       return snapshot(caller)
     },
 
-    rewindLastTurn: (body, caller) => {
+    rewindLastTurn: async (body, caller) => {
+      await bundlesSettled()
       const result = rewindLastTurn(boundedText(body.id))
       return {
         text: result?.text ?? null,

@@ -9,6 +9,7 @@ import { movedByText } from './eventMoment'
 import { BUNDLE_ACTIONS_MAX, BUNDLE_MESSAGE_MAX, EVENT_TITLE_MAX } from './limits'
 import { fold } from './memorySearch'
 import { dayMeant } from './minutes'
+import { MONTH_INDEX } from './monthClose'
 import { listFromArgs } from './tickList'
 import { isObject, isText, oneLine, trimmedText } from './validate'
 
@@ -101,6 +102,21 @@ const clock = (value: unknown): string => {
   return hours && Number(hours) < 24 && Number(minutes) < 60 ? `${hours.padStart(2, '0')}:${minutes}` : ''
 }
 
+const MONTHS = Object.keys(MONTH_INDEX).join('|')
+/** An hour as people write it: «alle 16», «16-19», «16:30». Not «9 gennaio» nor «9/1», which are days. */
+const HOURS = new RegExp(
+  `(?<!\\p{L})(?:alle|dalle|ore|le|at|from|to|till|until)\\s+(?:ore\\s+)?(\\d{1,2})(?![\\d/]|\\s*(?:${MONTHS})(?!\\p{L}))|` +
+    `(?<!\\d)(\\d{1,2})(?:[:.]\\d{2}(?!\\d)|\\s*[-–]\\s*(\\d{1,2})(?![\\d/])|\\s*(?:am|pm)(?!\\p{L}))`,
+  'giu'
+)
+
+/** The hours a person wrote; «alle 7» may be of the evening. */
+function hoursSaid(asked: string): Set<number> {
+  const said = [...asked.matchAll(HOURS)].flatMap(([, ...found]) => found.filter(Boolean).map(Number))
+  if (/mezzogiorno|noon/i.test(asked)) said.push(12)
+  return new Set(said.flatMap((hour) => (hour < 12 ? [hour, hour + 12] : [hour])))
+}
+
 /**
  * Reads what the model prepared. ! The day is worked out here from the words of the person, never by the model, and what
  * they did not say (a place, an hour) is taken away: without a day there is no event and no reminder.
@@ -119,6 +135,7 @@ export function bundleFrom(raw: string, asked: string, now: Date): { bundle: Bun
   }
   if (!isObject(read)) return null
   const said = bare(asked)
+  const hours = hoursSaid(asked)
   const out = new Set(Array.isArray(read.esclusi) ? read.esclusi : [])
   const event = isObject(read.evento) ? read.evento : {}
   const when = oneLine(event.quando, EVENT_TITLE_MAX)
@@ -130,7 +147,7 @@ export function bundleFrom(raw: string, asked: string, now: Date): { bundle: Bun
   if (day && name) {
     // An hour the person never wrote is not theirs: the event lasts all day, and the row lets them pick one.
     const [from, to] = [clock(event.dalle), clock(event.alle)].map((time) =>
-      time && new RegExp(`(?<!\\d)0?${Number(time.slice(0, 2))}(?!\\d)`).test(asked) ? time : ''
+      time && hours.has(Number(time.slice(0, 2))) ? time : ''
     )
     const place = oneLine(event.luogo, EVENT_TITLE_MAX)
     const own = eventFromArgs({

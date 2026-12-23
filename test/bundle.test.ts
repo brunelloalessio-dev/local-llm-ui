@@ -1,7 +1,8 @@
 // «Do it all»: what goes on the card, and what the click does (`shared/bundle.ts`, `main/bundleDecision.ts`).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { decideBundle } from '../src/main/bundleDecision'
+import { bundlesSettled, decideBundle } from '../src/main/bundleDecision'
+import { TICK_ITEMS_MAX } from '../src/shared/limits'
 import { data } from '../src/main/storage/state'
 import { getConversation, saveConversation } from '../src/main/store'
 import {
@@ -79,6 +80,46 @@ test('what nobody said is taken away: the day, the hour, the place', () => {
     bundleFrom(JSON.stringify({ titolo: '', evento: {}, promemoria: [], liste: [], messaggio: '' }), ASKED, NOW),
     null
   )
+})
+
+test('an hour counts only when it was written as an hour', () => {
+  const start = (asked: string, dalle: string) => {
+    const evento = { titolo: 'Cena', quando: 'sabato 9 gennaio', dalle, alle: '', luogo: '' }
+    const [event] = bundleFrom(answer({ evento }), asked, NOW)!.bundle.actions
+    return event.kind === 'when' ? event.proposal.start : ''
+  }
+  assert.equal(start('Organizza una cena sabato 9 gennaio', '09:00'), '2027-01-09')
+  assert.equal(start('Organizza una cena sabato 9 gennaio alle 7 di sera', '19:00'), '2027-01-09 19:00')
+  assert.equal(start('Organizza una cena sabato 9 gennaio, 20-23', '20:00'), '2027-01-09 20:00')
+  assert.equal(start('Organizza una cena sabato 9 gennaio ore 20.30', '20:30'), '2027-01-09 20:30')
+})
+
+test('a full list says so, and «Redo» waits for a click still being carried out', async () => {
+  const { bundle } = bundleFrom(answer(), ASKED, NOW)!
+  const many = Array.from({ length: TICK_ITEMS_MAX - 1 }, (_, n) => ({
+    id: `i${n}`,
+    text: `cosa ${n}`,
+    done: false,
+    addedAt: 1
+  }))
+  data.lists = [{ id: 'l', name: 'Festa di Luca', items: many }]
+  const chat = {
+    id: 'b3',
+    title: 't',
+    updatedAt: 1,
+    messages: [{ id: 'm', role: 'assistant', content: '', bundle }],
+    transcript: []
+  }
+  saveConversation(chat as unknown as Conversation)
+  void decideBundle('b3', 'm', [{ index: 2 }, { index: 3 }], '')
+  await bundlesSettled()
+  assert.deepEqual(
+    getConversation('b3')!
+      .messages[0].bundle!.actions.slice(2)
+      .map((one) => one.state),
+    ['failed', 'done']
+  )
+  data.lists = []
 })
 
 test('away from a Mac everything with a day opens as a file', () => {

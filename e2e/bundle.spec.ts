@@ -41,4 +41,10 @@ test('the ticked things are done with one click, and nothing before it', async (
   await card.getByRole('button', { name: 'Riprova quella rimasta' }).click()
   await expect(card.getByText('2 fatte, 1 no')).toBeVisible()
   expect(await items()).toEqual([['Festa di Luca', ['torta', 'festoni']]])
+
+  // Redone, the card stays with what was done, and the model is not asked again.
+  await window.getByRole('button', { name: 'Rifai', exact: true }).click()
+  await expect(card.getByText('2 fatte, 1 no')).toBeVisible()
+  await expect(card).toHaveCount(1)
+  expect(await items()).toEqual([['Festa di Luca', ['torta', 'festoni']]])
 })

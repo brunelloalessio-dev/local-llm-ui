@@ -20,13 +20,17 @@ export async function answerBundle(live: Live): Promise<StreamResult | null> {
     return null
   if (!asksBundle(request.text) || documents.length || request.procedureId || request.writingId || live.planOnly)
     return null
-  // «Redo» keeps the card where something was already done: a second one would do it twice.
-  const { bundle: before } = cardsOfBefore(conversation.id, request.text, photosOf(request)[0])
-  if (before?.actions.some((action) => action.state === 'done') || request.rewrite) {
-    if (before) draft.bundle = before
+  if (request.rewrite) {
+    // «Più corto» is for the words: the card stays.
+    draft.bundle ??= cardsOfBefore(conversation.id, request.text, photosOf(request)[0]).bundle
     return null
   }
   const words = computerTexts()
+  // «Redo» with something already done (`prepareTurn` put the card back): the model is not asked for the same things again.
+  if (draft.bundle) {
+    draft.content = words.bundle.answer
+    return { content: bundleForModel(draft.content, draft.bundle), thinking: '', toolCalls: [] }
+  }
   emit({ type: 'activity', conversationId: conversation.id, text: words.activity.preparing })
   const raw = await askOnce(
     settings,
