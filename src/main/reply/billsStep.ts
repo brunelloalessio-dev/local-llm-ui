@@ -1,5 +1,6 @@
 // When a message is about the bills, Fioca reads them by itself before the model speaks: the card is drawn from them, and
 // the model gets the figures to explain. No tool is added, so nothing grows in what the model reads in every chat.
+import { photosOf } from '../../shared/attachments'
 import { asksForBills, readBill } from '../../shared/bills'
 import { billsForModel, compareBills } from '../../shared/billsCompare'
 import { DOCUMENT_SEARCH_TOOL } from '../../shared/projectDocuments'
@@ -25,7 +26,7 @@ export function compareBillsFirst(live: Live, settings: Settings): void {
   if (request.mode !== 'chat') return
   if (request.rewrite) {
     // The answer is only said in another way: the table stays, and its figures are in the answer to write again.
-    const { bills } = cardsOfBefore(conversation.id, request.text)
+    const { bills } = cardsOfBefore(conversation.id, request.text, photosOf(request)[0])
     if (bills) draft.bills = bills
     return
   }

@@ -5,7 +5,8 @@ import { guideAt } from '../../../../shared/windowGuide'
 import { useLatest } from '../../app/useLatest'
 import { useLanguage } from '../../language'
 import { forgetWindow, photographWindow, windowOf } from '../../windowPhotos'
-import { useChatChoices, useChatCommands, useMessageBox, useOpenChat } from './conversation'
+import { useChatChoices, useOpenChat } from './conversation'
+import { useSendWithPhotos } from './useSendWithPhotos'
 
 /**
  * Under the last answer to «where do I click to…» (proposal A of 22/12/2026): «Done, what now?» photographs the same
@@ -19,9 +20,7 @@ export function GuideCard({ message }: { message: UiMessage }) {
   const words = chat.guide
   const { conversation, busy } = useOpenChat()
   const { external } = useChatChoices()
-  const { onNextStep } = useChatCommands()
-  // The newest, read once the picture is taken: whoever types meanwhile loses nothing.
-  const box = useLatest(useMessageBox())
+  const sendWithPhotos = useSendWithPhotos()
   const [state, setState] = useState<'ready' | 'taking' | 'gone' | 'over'>('ready')
   const openId = useLatest(conversation?.id)
   const guide = conversation ? guideAt(conversation.messages, message.id, windowOf) : null
@@ -37,12 +36,7 @@ export function GuideCard({ message }: { message: UiMessage }) {
     setState('ready')
     // ! Another chat was opened meanwhile: the picture must not go there.
     if (openId.current !== askedIn) return
-    const { draft, onDraft, images, onImages, documents, onDocuments } = box.current
-    onNextStep(words.next, photo)
-    // ! Sending empties the box, whatever was sent: what was in it is not part of this step.
-    onDraft(draft)
-    onImages(images)
-    onDocuments(documents)
+    sendWithPhotos(words.next, [photo])
   }
 
   return (

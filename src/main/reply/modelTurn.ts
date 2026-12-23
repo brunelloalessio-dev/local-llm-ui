@@ -2,6 +2,7 @@
 // Split out of `writeReply` so each step stays short. The order of the events, of the saves and of
 // the abort listener is the one `writeReply` used when this was still inside it.
 import { compareBillsFirst } from './billsStep'
+import { answerPaper } from './paperStep'
 import { warrantyFirst } from './warrantyStep'
 import { charCount, tokensFrom } from '../../shared/context'
 import { countSearchCalls } from '../../shared/deepSearch'
@@ -575,6 +576,9 @@ export async function runModelTurn(
     if (!read) return
     /** Shows a short activity line under the answer while a tool works. */
     const activity = (text: string) => live.emit({ type: 'activity', conversationId: live.conversation.id, text })
+    const paper = await answerPaper(live)
+    if (live.controller.signal.aborted) return
+    if (paper) return await acceptAnswer(live, paper)
     await warrantyFirst(live)
     const photos = live.settings && (await photosAsText(live.settings, live.request.model, live.userTurn, activity))
     if (live.controller.signal.aborted) return

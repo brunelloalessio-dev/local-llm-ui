@@ -3,6 +3,7 @@
  * click it becomes a document of a project, and its end is among the deadlines. The program reads, without a model.
  */
 import { moneyIn } from './bills'
+import { doubtsFrom, type Doubts } from './doubleReading'
 import { centsText } from './expenses'
 import { WARRANTY_MONTHS_MAX, WARRANTY_NAME_MAX, WARRANTY_TEXT_MAX } from './limits'
 import { datesWritten } from './monthClose'
@@ -13,6 +14,8 @@ export type Purchase = { what: string; day: string; cents: number | null; months
 
 /** The card on an answer: what was read, and once kept where it went. */
 export type WarrantyCard = Purchase & {
+  /** Where two readings of the receipt do not agree, both. */
+  doubts?: Doubts
   /** The words of the receipt, which go in the document. */
   text: string
   state: 'proposed' | 'kept' | 'dropped'
@@ -150,6 +153,7 @@ export function warrantyFrom(value: unknown): WarrantyCard | undefined {
   const { cents, months } = value
   if (!state || !isMonths(months) || (cents !== null && !isCents(cents))) return undefined
   const [projectId, document] = [boundedText(value.projectId, 80), oneLine(value.document, 200)]
+  const doubts = doubtsFrom(value.doubts)
   return {
     what: oneLine(value.what, WARRANTY_NAME_MAX),
     day: realDay(value.day, new Date()),
@@ -157,6 +161,7 @@ export function warrantyFrom(value: unknown): WarrantyCard | undefined {
     months,
     text: cutText(value.text, WARRANTY_TEXT_MAX),
     state,
+    ...(doubts && { doubts }),
     ...(projectId && { projectId }),
     ...(document && { document })
   }

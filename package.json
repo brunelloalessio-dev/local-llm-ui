@@ -31,7 +31,8 @@
     "prova-flussi": "node --import ./test/resolve.mjs test/modelFlows/run.ts",
     "stato": "node scripts/stato.mjs",
     "peso-prompt": "node --import ./test/resolve.mjs test/toolTrial/weight.ts",
-    "prova-lettura": "node --import ./test/resolve.mjs test/readTrial/run.ts"
+    "prova-lettura": "node --import ./test/resolve.mjs test/readTrial/run.ts",
+    "prova-carte": "node --import ./test/resolve.mjs test/paperTrial/run.ts"
   },
   "build": {
     "appId": "app.lume.desktop",

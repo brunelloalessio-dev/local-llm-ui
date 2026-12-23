@@ -18,6 +18,7 @@ import { MeetingButton } from './MeetingButton'
 import { MeetingContext } from './meetingState'
 import { MemoryNotice } from './MemoryNotice'
 import { MessageInput } from './MessageInput'
+import { PaperButton } from './PaperButton'
 import { PhoneControls } from './PhoneControls'
 import { ProcedureChip } from './ProcedureChip'
 import { SendButton } from './SendButton'
@@ -91,6 +92,7 @@ export function Composer() {
         {/* * It wraps when a panel beside the chat leaves it narrow, instead of piling the choices up. */}
         <div className="composer-row flex flex-wrap items-center gap-1 md:px-1">
           <AttachMenu onProblem={setProblem} />
+          <PaperButton onProblem={setProblem} />
           <div className="hidden min-w-0 md:block">
             <ChoicePair />
           </div>

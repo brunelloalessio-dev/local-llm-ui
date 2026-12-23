@@ -84,6 +84,7 @@ const CARDS = [
   'choice',
   'codeRun',
   'listProposal',
+  'paper',
   'patch',
   'pdf',
   'recurring',

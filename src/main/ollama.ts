@@ -356,6 +356,26 @@ export async function askOnce(
   return hider.restore(answer)
 }
 
+/**
+ * A single request about some photos, for a model that sees them. ! Only for one that stays on this computer: a photo
+ * cannot have its personal data hidden, so the caller checks `externalService` first.
+ *
+ * @param settings - the server; one in the OpenAI format gets no photo and answers nothing
+ * @param model - the model
+ * @param asked - the instructions, the question, the schema of the answer and the photos in base64
+ * @param signal - aborts it
+ * @returns the reply text, empty if the server answers with an error
+ */
+export const askPhotos = async (
+  settings: Settings,
+  model: string,
+  asked: { system: string; user: string; schema: Record<string, unknown>; images?: string[] },
+  signal: AbortSignal
+): Promise<string> =>
+  settings.provider === 'openai'
+    ? ''
+    : askPlain(settings, model, asked.system, asked.user, signal, asked.schema, false, asked.images)
+
 /** `askOnce` without the hiding of personal data: the request as it is. */
 async function askPlain(
   settings: Settings,
@@ -364,7 +384,8 @@ async function askPlain(
   user: string,
   signal: AbortSignal,
   format?: Record<string, unknown>,
-  think = false
+  think = false,
+  images?: string[]
 ): Promise<string> {
   if (settings.provider === 'openai') return askOpenAi(settings, model, system, user, signal)
   const root = settings.ollamaUrl.replace(/\/+$/, '')
@@ -374,7 +395,7 @@ async function askPlain(
     think,
     messages: [
       { role: 'system', content: system },
-      { role: 'user', content: user }
+      { role: 'user', content: user, ...(images?.length && { images }) }
     ],
     // ! Same num_ctx as the chat: if it changes, Ollama reloads the model. keep_alive and format do not.
     options: { temperature: 0.3, num_ctx: settings.numCtx },

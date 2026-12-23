@@ -596,46 +596,34 @@ export const HUB_TIMEOUT_MS = 8000
 
 /** Longest part of an answer carried into a side question: the model reads all of it as context. */
 export const ASIDE_QUOTE_MAX = 6000
-
 /** Longest title of a chat, as a rename trims it. */
 export const CHAT_TITLE_MAX = 80
-
 /** Rows from which a table in an answer offers a filter: fewer are read at a glance. */
 export const TABLE_FILTER_ROWS_MIN = 6
-
 /** Longest date said in words that `calcola_data` reads with «interpreta». */
 export const SPOKEN_DATE_MAX = 200
-
 /** Longest formula of a sheet, in characters: longer ones are an error, never a long wait. */
 export const SHEET_FORMULA_MAX = 500
-
 /** Most rows, columns and characters per cell of a sheet opened from a table: more are cut. */
 export const SHEET_ROWS_MAX = 500
 export const SHEET_COLUMNS_MAX = 40
 export const SHEET_CELL_MAX = 1000
 /** How many changes of a sheet can be taken back. */
 export const SHEET_UNDO_MAX = 100
-
 /** Most groups a sum «per» another column of a spreadsheet gives back to the model. */
 export const SHEET_GROUPS_MAX = 40
-
 /** A chart drawn from a spreadsheet: how many charts in one answer, rows kept for all its bars, and length of one. */
 export const SHEET_CHARTS_MAX = 3
 export const SHEET_CHART_ROWS_MAX = 300
 export const SHEET_CHART_LINE_MAX = 120
-
 /** Longest expression the «risolvi» tool reads. */
 export const SOLVE_TEXT_MAX = 300
-
 /** Longest text a «qr» block of an answer holds: more would make a code too dense to read. */
 export const QR_TEXT_MAX = 1000
-
 /** Most roots «risolvi» gives back: past them an equation repeats itself (sin x = 0) and the answer says so. */
 export const SOLVE_ROOTS_MAX = 20
-
 /** Most parts an expression of «risolvi» may have: simplify and derivatives have no time limit of their own. */
 export const SOLVE_NODES_MAX = 200
-
 /** The PDF card: most pages of the result, files a PDF is divided into, fields of a form and length of a value. */
 export const PDF_CARD_PAGES_MAX = 500
 export const PDF_PARTS_MAX = 50
@@ -716,13 +704,17 @@ export const TRANSLATE_PART_ITEMS = 24
 export const TRANSLATE_CHARS_MAX = 600_000
 /** Days a translation left halfway waits to be taken up again. */
 export const TRANSLATE_KEEP_DAYS = 14
-
 /** The longest data of a broken card asked again; and how long that second request may take. */
 export const CARD_REPAIR_CHARS = 20_000
 export const CARD_REPAIR_TIMEOUT_MS = 90_000
-
 /** How many days the sound of a voice note is kept, when the person asked for it. */
 export const VOICE_KEEP_DAYS = 30
-
 /** The largest file a card can be dragged out as. */
 export const DRAG_OUT_BYTES_MAX = 25_000_000
+/** A paper photographed: longest name or sender, longest line of what it says, longest text kept, and time to read it. */
+export const PAPER_NAME_MAX = 80
+export const PAPER_SAYS_MAX = 400
+export const PAPER_TEXT_MAX = 6000
+export const PAPER_TIMEOUT_MS = 90_000
+/** Lines read on one photo of a paper: a page full of small print has fewer. */
+export const PAPER_LINES_MAX = 600

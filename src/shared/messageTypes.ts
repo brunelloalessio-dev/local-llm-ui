@@ -2,6 +2,7 @@
 import type { TraceName } from './traceName'
 import type { RecurringSpending } from './recurring'
 import type { SheetChart } from './sheetChart'
+import type { PaperCard } from './paper'
 import type { WarrantyCard } from './warranty'
 import type { BillsFound } from './billsCompare'
 import type { StudyCard } from './studyCards'
@@ -123,6 +124,8 @@ export type UiMessage = {
   voiceReply?: true
   /** Something bought, read from its receipt, to keep in a project with its warranty. */
   warranty?: WarrantyCard
+  /** A letter or a bill photographed: what it says, by when and what to do. */
+  paper?: PaperCard
   /** The bills of light and gas side by side, read and compared by the program. */
   bills?: BillsFound
   /**

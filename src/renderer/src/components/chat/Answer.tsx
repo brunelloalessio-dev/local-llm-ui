@@ -22,6 +22,7 @@ import { FollowUps } from './FollowUps'
 import { ChoiceCard } from './ChoiceCard'
 import { ListProposalCard } from './ListProposalCard'
 import { AnswerText } from './AnswerText'
+import { PaperBlock } from './PaperBlock'
 import { MemoryProposal } from './MemoryProposal'
 import { PlanChoice } from './PlanChoice'
 import { PlanList } from './PlanList'
@@ -86,6 +87,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.revision && <RevisionCard message={message} />}
         {!streaming && message.bills && <BillsCard found={message.bills} />}
         {!streaming && <WarrantyCard />}
+        {!streaming && message.paper && <PaperBlock card={message.paper} />}
         {!streaming && message.recurring && <RecurringCard found={message.recurring} />}
         {!streaming && message.sheetCharts?.map((chart, index) => <SheetChartCard key={index} chart={chart} />)}
         {!streaming && message.studyCards && <StudyCardsCard message={message} />}

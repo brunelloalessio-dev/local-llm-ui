@@ -20,6 +20,7 @@ import {
 } from './limits'
 import { recurringFrom } from './recurring'
 import { sheetChartsFrom } from './sheetChart'
+import { paperFrom } from './paper'
 import { warrantyFrom } from './warranty'
 import { billsFrom } from './billsCompare'
 import { studyCardsFrom, studyMissedFrom } from './studyCards'
@@ -143,6 +144,7 @@ function uiMessage(value: unknown): UiMessage | null {
     studyCards: studyCardsFrom(row.studyCards),
     voiceReply: row.role === 'assistant' && row.voiceReply === true ? true : undefined,
     warranty: row.role === 'assistant' ? warrantyFrom(row.warranty) : undefined,
+    paper: row.role === 'assistant' ? paperFrom(row.paper) : undefined,
     bills: row.role === 'assistant' ? billsFrom(row.bills) : undefined,
     recurring: row.role === 'assistant' ? recurringFrom(row.recurring) : undefined,
     sheetCharts: row.role === 'assistant' ? sheetChartsFrom(row.sheetCharts) : undefined,

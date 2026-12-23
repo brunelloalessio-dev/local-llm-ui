@@ -24,6 +24,7 @@ export const activity = {
   /** @param query What was searched in the past chats. */
   searchedMemory: (query: string) => `Ho cercato nelle chat: ${query}`,
   mendingCard: 'Sistemo la scheda…',
+  readingPaper: 'Leggo la carta…',
   unknownTool: 'Strumento sconosciuto…',
   /** @param query What is being searched. */
   searching: (query: string) => `Cerco: ${query}`,

@@ -203,7 +203,7 @@ function commandsSlice({ active }: Screen, app: Actions): ChatCommands {
     onOpenChat: (id) => void app.mutate(() => window.lume.setActive(id), true),
     onContinue: (messageId) => void app.continueFrom(messageId),
     onFollowUp: (text) => void app.send(text, undefined, [], null),
-    onNextStep: (text, photo) => void app.send(text, undefined, [photo], null),
+    onWithPhotos: (text, photos) => void app.send(text, undefined, photos, null),
     onQuote: (text) => void app.send(text, undefined, [], null),
     onMemory: (keep) => void app.decideMemory(keep),
     onAutomation: async (messageId, choice) => {

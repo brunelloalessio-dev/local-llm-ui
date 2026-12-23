@@ -27,6 +27,8 @@ export function useWarrantyForm(card: WarrantyCard) {
     projectId: conversation?.quadernoId ?? settings.quaderni[0]?.id ?? ''
   })
   const [problem, setProblem] = useState('')
+  // A number tapped, or written by hand, is the person's: no more amber.
+  const [doubts, setDoubts] = useState(card.doubts ?? {})
 
   /**
    * Sends what is on the card, or drops it.
@@ -47,7 +49,15 @@ export function useWarrantyForm(card: WarrantyCard) {
 
   return {
     form,
-    change: (part: Partial<typeof form>) => setForm({ ...form, ...part }),
+    change: (part: Partial<typeof form>) => {
+      setForm({ ...form, ...part })
+      setDoubts({
+        ...doubts,
+        ...(part.day !== undefined && { day: undefined }),
+        ...(part.amount !== undefined && { cents: undefined })
+      })
+    },
+    doubts,
     projects: settings.quaderni.map(({ id, nome }): [string, string] => [id, nome]),
     end: form.day && warrantyLastDay(form.day, Number(form.months)),
     now,

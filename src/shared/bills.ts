@@ -120,6 +120,9 @@ function moneyAfter(after: string): { cents: number } | null {
 export const moneyIn = (text: string, labels: RegExp[]): number | null =>
   only([{ page: null, text }], labels, moneyAfter)?.cents ?? null
 
+/** @param text - the words of a bill @returns the total to pay in cents, or null when it is not there or is there in two ways */
+export const billTotal = (text: string): number | null => moneyIn(text, TOTAL)
+
 /** The first account number found, by the order of `ACCOUNTS`; undefined when none is there, or two differ. */
 function accountOf(pages: Page[]): Bill['account'] {
   for (const [what, label] of ACCOUNTS) {

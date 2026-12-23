@@ -1,5 +1,6 @@
 // What the interface asks of the computer for the cards under an answer. Part of `LumeApi`.
 import type { Purchase } from './warranty'
+import type { PaperDecision } from './paper'
 import type { Letter } from './letter'
 import type { MailDraft } from './mailDraft'
 import type { PatchChoice } from './patch'
@@ -53,6 +54,8 @@ export type CardApi = {
     messageId: string,
     purchase: (Purchase & { projectId: string }) | null
   ) => Promise<AutomationResult>
+  /** The card of a photographed paper: puts it in a project, or adds the reminder shown on it. */
+  decidiCarta: (conversationId: string, messageId: string, decision: PaperDecision) => Promise<AutomationResult>
   /** Ticks or unticks one thing of a list, from any device. */
   spuntaLista: (listId: string, itemId: string, fatto: boolean) => Promise<AutomationResult>
   /** Adds a thing written by hand to a list, making it if needed. */

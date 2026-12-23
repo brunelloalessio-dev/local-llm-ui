@@ -45,7 +45,8 @@ export function decideWarranty(
   )
   const text = warrantyText(kept, card.text)
   saveProjectDocuments(kept.projectId, [...documents, { id: randomUUID(), name, text, addedAt: Date.now() }])
-  message.warranty = { ...card, ...kept, state: 'kept', document: name }
+  const { doubts: _settled, ...read } = card
+  message.warranty = { ...read, ...kept, state: 'kept', document: name }
   saveConversation(conversation)
   return { ok: true }
 }

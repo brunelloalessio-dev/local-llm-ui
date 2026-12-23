@@ -4,6 +4,7 @@ import { mkdtemp, rm, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { OCR_BATCH, OCR_IMAGE_MAX } from '../shared/limits'
+import { parseVisionLines, type PaperLine } from '../shared/paperLines'
 import { boundedText } from '../shared/validate'
 import { parseVisionPages } from '../shared/visionText'
 import { nativeHelperPath } from './nativeHelper'
@@ -48,23 +49,40 @@ export async function readPhotoText(photos: string[]): Promise<string[] | null> 
 }
 
 /**
+ * Reads the photos of a message line by line, with where each line is on its photo.
+ *
+ * @param photos pictures in base64, without the `data:` part, up to `OCR_BATCH`
+ * @returns the lines of each picture, or null if the helper is missing or fails
+ */
+export async function readPhotoLines(photos: string[]): Promise<PaperLine[][] | null> {
+  const helper = nativeHelperPath('vision-helper')
+  if (!helper || photos.length < 1 || photos.length > OCR_BATCH) return null
+  const files = photos.map((photo) => Buffer.from(photo, 'base64'))
+  return parseVisionLines(await runOnFiles(helper, 'lines', files), files.length)
+}
+
+/** The text of some pictures. @returns one per picture, or null */
+const readTextOfFiles = async (helper: string, files: Buffer[]): Promise<string[] | null> =>
+  parseVisionPages(await runOnFiles(helper, 'text', files), files.length)
+
+/**
  * Hands the pictures to the helper through a temporary folder, removed at the end.
  *
  * @param helper path of `vision-helper`
+ * @param command what to do with them
  * @param files the pictures
- * @returns one text per picture, or null
+ * @returns what the helper printed, empty when it failed
  */
-async function readTextOfFiles(helper: string, files: Buffer[]): Promise<string[] | null> {
+async function runOnFiles(helper: string, command: 'text' | 'lines', files: Buffer[]): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'fioca-ocr-'))
   try {
     const paths = files.map((_, index) => join(dir, `${index}.img`))
     await Promise.all(files.map((data, index) => writeFile(paths[index], data)))
-    const stdout = await new Promise<string>((resolve) =>
-      execFile(helper, ['text', ...paths], { timeout: HELPER_TIMEOUT_MS, maxBuffer: 4_000_000 }, (error, out) =>
+    return await new Promise<string>((resolve) =>
+      execFile(helper, [command, ...paths], { timeout: HELPER_TIMEOUT_MS, maxBuffer: 4_000_000 }, (error, out) =>
         resolve(error ? '' : out)
       )
     )
-    return parseVisionPages(stdout, files.length)
   } finally {
     await rm(dir, { recursive: true, force: true })
   }

@@ -44,6 +44,7 @@ import { pdfPassword } from './it/pdfPassword'
 import { bills } from './it/bills'
 import { translate } from './it/translate'
 import { voiceReply } from './it/voiceReply'
+import { paper } from './it/paper'
 import { warranty } from './it/warranty'
 import { quick } from './it/quick'
 import { talk } from './it/talk'
@@ -181,6 +182,7 @@ export const it = {
   bills,
   translate,
   voiceReply,
+  paper,
   warranty,
   pdfPassword,
   projectDocuments,

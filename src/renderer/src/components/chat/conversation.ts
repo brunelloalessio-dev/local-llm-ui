@@ -86,8 +86,8 @@ export type ChatCommands = {
   onBranch: (messageId: string) => void
   /** Opens a temporary chat that asks about this answer, leaving the chat as it is. */
   onAside: (messageId: string) => void
-  /** Sends the next step of a guide: the words, with a new photo of the window and nothing of what is in the box. */
-  onNextStep: (text: string, photo: string) => void
+  /** Sends some words with photos of their own: the next step of a guide, a paper. Nothing of what is in the box. */
+  onWithPhotos: (text: string, photos: string[]) => void
   /** Summarises the chat up to the given message and opens a new chat that starts from the summary. */
   onContinue: (messageId: string) => void
   /** Opens another chat. */

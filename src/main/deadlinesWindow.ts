@@ -9,7 +9,14 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, ipcMain } from 'electron'
 import type { EventProposal } from '../shared/calendarEvent'
-import { dayWords, documentDeadlines, reminderDay, type ListedDeadline, type RemindOutcome } from '../shared/deadlines'
+import {
+  dayWords,
+  documentDeadlines,
+  reminderDay,
+  type Deadline,
+  type ListedDeadline,
+  type RemindOutcome
+} from '../shared/deadlines'
 import { DEADLINES_HIDDEN_MAX, EVENT_TITLE_MAX } from '../shared/limits'
 import { boundedText, oneLine } from '../shared/validate'
 import { writeEvent } from './eventDecision'
@@ -82,7 +89,7 @@ export function hideDeadline(mark: unknown, hidden: unknown): void {
  * @param now - today
  * @returns the proposal, or null when that day is past
  */
-export function deadlineReminder(item: ListedDeadline, before: number, now: Date): EventProposal | null {
+export function deadlineReminder(item: Deadline, before: number, now: Date): EventProposal | null {
   const day = reminderDay(item.day, before, now)
   if (!day) return null
   const words = computerTexts().week.deadlines

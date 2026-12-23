@@ -1,3 +1,4 @@
+import { decidePaper } from '../papers'
 import { decideWarranty } from '../warranties'
 import type { OperationName } from '../../shared/operations'
 import { boundedText } from '../../shared/validate'
@@ -13,12 +14,40 @@ import { cancelTimer, startTimer } from '../timers'
 import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
 
 /**
+ * Answering the cards of what was photographed: a receipt with its warranty, a letter, a bill.
+ *
+ * @returns those handlers
+ */
+const paperCards = (): Partial<Record<OperationName, Handler>> => ({
+  decidiGaranzia: (body, caller) => {
+    const done = decideWarranty(
+      boundedText(body.conversationId, 80),
+      boundedText(body.messageId, 80),
+      body.purchase ?? null
+    )
+    return { ...done, state: snapshot(caller) }
+  },
+
+  decidiCarta: async (body, caller) => {
+    const done = await decidePaper(
+      boundedText(body.conversationId, 80),
+      boundedText(body.messageId, 80),
+      body.decision,
+      automationsLocked(caller) ? onlyWithCode() : ''
+    )
+    return { ...done, state: snapshot(caller) }
+  }
+})
+
+/**
  * Answering the cards under an answer: a plan, a timer, a Calendar event, a list and a revised text.
  *
  * @returns those handlers
  */
 export function cardOps(): Partial<Record<OperationName, Handler>> {
   return {
+    ...paperCards(),
+
     // ! The signature is kept only for the window: from another device a letter is never signed.
     pdfLettera: (body, caller) => letterPdf(body.letter, caller.remoto ? undefined : body.signature),
 
@@ -82,15 +111,6 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
       )
       const errore = done === 'full' ? computerTexts().lists.full : undefined
       return { ok: done === true, errore, state: snapshot(caller) }
-    },
-
-    decidiGaranzia: (body, caller) => {
-      const done = decideWarranty(
-        boundedText(body.conversationId, 80),
-        boundedText(body.messageId, 80),
-        body.purchase ?? null
-      )
-      return { ...done, state: snapshot(caller) }
     },
 
     decidiRevisione: (body, caller) => {

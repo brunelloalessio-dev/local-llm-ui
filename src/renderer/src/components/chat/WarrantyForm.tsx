@@ -2,8 +2,10 @@ import { dayWords } from '../../../../shared/deadlines'
 import { WARRANTY_NAME_MAX } from '../../../../shared/limits'
 import type { WarrantyCard } from '../../../../shared/warranty'
 import { useLanguage } from '../../language'
+import { centsText } from '../../../../shared/expenses'
 import { ChoiceNameContext } from '../common/choiceName'
 import { Select } from '../common/Select'
+import { DoubtPick } from './DoubtPick'
 import { useWarrantyForm } from './useWarrantyForm'
 
 /** The lengths to choose from, in months. */
@@ -17,7 +19,7 @@ const LENGTHS = [6, 12, 24, 36, 60, 120]
  */
 export function WarrantyForm({ card }: { card: WarrantyCard }) {
   const { warranty: words, week } = useLanguage().testi
-  const { form, change, projects, end, now, problem, decide } = useWarrantyForm(card)
+  const { form, change, doubts, projects, end, now, problem, decide } = useWarrantyForm(card)
 
   return (
     <div className="mt-3 space-y-3 text-sm">
@@ -35,7 +37,7 @@ export function WarrantyForm({ card }: { card: WarrantyCard }) {
           <span className="text-xs text-white/70">{words.day}</span>
           <input
             type="date"
-            className="field"
+            className={`field ${doubts.day ? 'border-accent text-accent' : ''}`}
             value={form.day}
             onChange={(event) => change({ day: event.target.value })}
           />
@@ -43,13 +45,25 @@ export function WarrantyForm({ card }: { card: WarrantyCard }) {
         <label className="block min-w-0 space-y-1">
           <span className="text-xs text-white/70">{words.amount}</span>
           <input
-            className="field"
+            className={`field ${doubts.cents ? 'border-accent text-accent' : ''}`}
             inputMode="decimal"
             value={form.amount}
             onChange={(event) => change({ amount: event.target.value })}
           />
         </label>
       </div>
+      {doubts.day && (
+        <DoubtPick
+          values={doubts.day.map((day) => dayWords(day, week.deadlines.locale, now))}
+          onPick={(index) => change({ day: doubts.day?.[index] ?? '' })}
+        />
+      )}
+      {doubts.cents && (
+        <DoubtPick
+          values={doubts.cents.map(centsText)}
+          onPick={(index) => change({ amount: centsText(doubts.cents?.[index] ?? 0) })}
+        />
+      )}
       {!form.day && <p className="text-xs text-amber-100/80">{words.noDay}</p>}
       <div className="flex flex-wrap gap-2">
         <ChoiceNameContext.Provider value={{ label: words.length }}>
@@ -69,7 +83,7 @@ export function WarrantyForm({ card }: { card: WarrantyCard }) {
         <button
           type="button"
           className="btn btn-solid"
-          disabled={!form.what.trim() || !form.day}
+          disabled={!form.what.trim() || !form.day || Boolean(doubts.day || doubts.cents)}
           onClick={() => void decide(true)}
         >
           {words.keep}
