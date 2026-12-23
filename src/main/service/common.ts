@@ -48,6 +48,7 @@ export const SERVER_ONLY_FIELDS = [
   'codeRunOn',
   'filesWriteOn',
   'remindersOn',
+  'birthdaysOn',
   'retentionDays',
   'keepVoiceNotes',
   'autoCopyFolder'

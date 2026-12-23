@@ -1,5 +1,6 @@
 import type { MorningLine } from '../../../../shared/morning'
 import { useSheetActions } from '../../app/sheetState'
+import { WishesDraft } from '../common/WishesDraft'
 import { useCloseSheet } from '../common/closeSheet'
 import { useMorningPage } from './morningContext'
 
@@ -13,7 +14,7 @@ export function MorningRow({ line }: { line: MorningLine }) {
   const { open } = useMorningPage()
   const { mutate } = useSheetActions()
   const close = useCloseSheet()
-  const { at, text, from, warm, document, chatId, url } = line
+  const { at, text, from, warm, document, chatId, url, wishes } = line
   const link = 'break-words text-left underline decoration-white/30 underline-offset-2 hover:decoration-white'
   return (
     <li className="flex gap-3 py-1.5">
@@ -44,6 +45,7 @@ export function MorningRow({ line }: { line: MorningLine }) {
             from
           )}
         </span>
+        {wishes && <WishesDraft person={wishes} />}
       </span>
     </li>
   )

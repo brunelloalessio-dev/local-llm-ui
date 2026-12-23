@@ -144,6 +144,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   codeRunOn: isBoolean,
   filesWriteOn: isBoolean,
   remindersOn: isBoolean,
+  birthdaysOn: isBoolean,
   soloMac: isBoolean,
   richiediCodice: isBoolean,
   provider: (value) => value === 'ollama' || value === 'openai',

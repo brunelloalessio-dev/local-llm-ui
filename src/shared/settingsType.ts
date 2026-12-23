@@ -44,6 +44,8 @@ export type Settings = {
   filesWriteOn: boolean
   /** The model may read the reminders still to do in the Reminders app. Off to begin with, only on this computer, never with an online model. */
   remindersOn: boolean
+  /** The sheets of the week and of the morning show the birthdays of the Mac's Contacts. Off to begin with, only on this computer. */
+  birthdaysOn: boolean
   /** Off: port 8787 is on the home network. On: only this computer. */
   soloMac: boolean
   /** Off: other devices get in without a code. On: the link from the computer is needed. */

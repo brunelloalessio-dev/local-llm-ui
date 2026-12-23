@@ -7,6 +7,7 @@ import { ipcMain } from 'electron'
 import type { CalendarEvent } from '../shared/calendar'
 import type { ReminderItem } from '../shared/reminders'
 import { weekItems, weekSpan, type WeekAnswer } from '../shared/week'
+import { readBirthdays } from './birthdays'
 import { readCalendar, readReminders } from './calendar'
 import { isTestCopy } from './paths'
 import { getSettings } from './store'
@@ -26,7 +27,7 @@ function readingFlags(error: string | null, cut: boolean): { denied: boolean; fa
 }
 
 /**
- * Events and reminders from Monday to Sunday. Reads only: nothing is created or changed.
+ * Events, reminders and birthdays from Monday to Sunday. Reads only: nothing is created or changed.
  *
  * @returns the week, or `here: false` away from the Mac
  */
@@ -36,9 +37,9 @@ async function readWeek(): Promise<WeekAnswer> {
   const empty = { here: true, off: false, denied: false, failed: false, cut: false, keys: span.keys, items: [] }
   if (process.platform !== 'darwin') return { ...empty, here: false }
   // A copy of the app must not ask the real Calendar for permission or for its events.
-  if (isTestCopy()) return empty
-  const settings = getSettings()
-  if (!settings.calendarOn && !settings.remindersOn) return { ...empty, off: true }
+  const settings = isTestCopy() ? { ...getSettings(), calendarOn: false, remindersOn: false } : getSettings()
+  if (!settings.calendarOn && !settings.remindersOn && !settings.birthdaysOn)
+    return isTestCopy() ? empty : { ...empty, off: true }
   const signal = new AbortController().signal
   let denied = false
   let failed = false
@@ -64,7 +65,17 @@ async function readWeek(): Promise<WeekAnswer> {
       if (!('error' in reading)) reminders = reading.items
     }
   }
-  return { here: true, off: false, denied, failed, cut, keys: span.keys, items: weekItems(now, events, reminders) }
+  const birthdays = await readBirthdays(span.keys)
+  return {
+    here: true,
+    off: false,
+    denied: denied || birthdays.state === 'denied',
+    failed: failed || birthdays.state === 'failed',
+    cut,
+    ...(birthdays.state === 'cut' && { manyBirthdays: true as const }),
+    keys: span.keys,
+    items: weekItems(now, events, reminders, birthdays.items)
+  }
 }
 
 ipcMain.handle('week:read', () => readWeek())

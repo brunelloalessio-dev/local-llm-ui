@@ -3,6 +3,7 @@
  * Pure dates: the reading itself stays on the computer.
  */
 import { localDay } from './dayKey'
+import type { Birthday } from './birthdays'
 import type { CalendarEvent } from './calendar'
 import type { ReminderItem } from './reminders'
 
@@ -18,6 +19,8 @@ export type WeekAnswer = {
   failed: boolean
   /** The helper stopped at its cap: the sheet is not the whole week. */
   cut: boolean
+  /** The Contacts have more birthdays than are read. */
+  manyBirthdays?: true
   /** Monday to Sunday, `yyyy-MM-dd`. */
   keys: string[]
   items: WeekItem[]
@@ -26,7 +29,8 @@ export type WeekAnswer = {
 /** One line of the week: an event or a reminder that falls on a day of it. */
 export type WeekItem = {
   day: string
-  kind: 'event' | 'reminder'
+  kind: 'event' | 'reminder' | 'birthday'
+  /** For a birthday, the name. */
   title: string
   /**
    * A clock or a range (`10:00` or `10:00–11:30`). Empty when this day has no clock:
@@ -36,6 +40,9 @@ export type WeekItem = {
   /** True only for an all-day event. An empty clock is not the same thing. */
   allDay: boolean
   place: string
+  /** Of a birthday. */
+  age?: number
+  leap?: true
 }
 
 /**
@@ -114,11 +121,26 @@ function clock(event: CalendarEvent, day: string, start: string, end: string): s
  * @param now - the day the sheet is opened
  * @param events - what the Calendar returned
  * @param reminders - what the Reminders app returned
- * @returns the lines, Monday first, and by time inside a day
+ * @param birthdays - from the Contacts, already of this week
+ * @returns the lines, Monday first, and by time inside a day, the birthdays on top
  */
-export function weekItems(now: Date, events: CalendarEvent[], reminders: ReminderItem[]): WeekItem[] {
+export function weekItems(
+  now: Date,
+  events: CalendarEvent[],
+  reminders: ReminderItem[],
+  birthdays: Birthday[] = []
+): WeekItem[] {
   const days = weekSpan(now).keys
-  const items: WeekItem[] = []
+  const items: WeekItem[] = birthdays.map(({ day, name, age, leap }) => ({
+    day,
+    kind: 'birthday',
+    title: name,
+    time: '',
+    allDay: false,
+    place: '',
+    ...(age && { age }),
+    ...(leap && { leap })
+  }))
   for (const event of events) {
     const start = dayOf(event.start)
     const end = lastDay(event)
@@ -147,6 +169,10 @@ export function weekItems(now: Date, events: CalendarEvent[], reminders: Reminde
     })
   }
   return items.sort(
-    (a, b) => a.day.localeCompare(b.day) || a.time.localeCompare(b.time) || a.title.localeCompare(b.title)
+    (a, b) =>
+      a.day.localeCompare(b.day) ||
+      Number(b.kind === 'birthday') - Number(a.kind === 'birthday') ||
+      a.time.localeCompare(b.time) ||
+      a.title.localeCompare(b.title)
   )
 }

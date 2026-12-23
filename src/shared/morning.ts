@@ -5,6 +5,7 @@
  * ! Made in the window and never sent: it holds the Calendar and what the documents say.
  */
 import type { Bill, BillKind } from './bills'
+import type { Birthday } from './birthdays'
 import { daysTo, dayWords, type ListedDeadline } from './deadlines'
 import { eurosText } from './expenses'
 import type { Testi } from './lingue/index'
@@ -40,6 +41,8 @@ export type MorningData = {
   reminders: MorningState
   /** Today's appointments. */
   events: WeekItem[]
+  /** Whose birthday is today, from the Contacts; `state` as for the Calendar. */
+  birthdays: { state: MorningState; items: Birthday[] }
   /** The reminders of today and the late ones. */
   due: { title: string; time: string; list: string; late: boolean }[]
   deadlines: ListedDeadline[]
@@ -140,6 +143,8 @@ export type MorningLine = {
   document?: { projectId: string; name: string; page: number | null }
   chatId?: string
   url?: string
+  /** Whose birthday it is: wishes can be written. */
+  wishes?: Pick<Birthday, 'name' | 'age'>
 }
 
 /** A part of the page. */
@@ -161,6 +166,12 @@ export function morningPage(
   const words = testi.morning
   const now = new Date(`${data.day}T12:00:00`)
   const today: MorningLine[] = [
+    ...data.birthdays.items.map((birthday) => ({
+      at: '',
+      text: testi.birthdays.line(birthday),
+      from: testi.birthdays.source,
+      wishes: { name: birthday.name, age: birthday.age }
+    })),
     ...data.events.map(({ time, allDay, title, place }) => ({
       at: allDay ? words.allDay : time,
       text: title,
@@ -208,6 +219,8 @@ export function morningPage(
   const notes = [
     words.states[data.calendar](words.calendar),
     words.states[data.reminders](words.reminders),
+    // Off is a choice, and away from the Mac there are none: nothing to say.
+    data.birthdays.state === 'off' ? '' : words.states[data.birthdays.state](testi.birthdays.source),
     weather.state === 'failed' ? words.states.failed(words.forecast) : '',
     news.state === 'failed' ? words.states.failed(words.news) : ''
   ].filter(Boolean)

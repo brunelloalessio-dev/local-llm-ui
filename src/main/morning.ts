@@ -28,6 +28,7 @@ import {
 import { todayResults } from '../shared/today'
 import { isObject, oneLine } from '../shared/validate'
 import { weekItems } from '../shared/week'
+import { readBirthdays } from './birthdays'
 import { readCalendar, readReminders } from './calendar'
 import { readCalendarFeed } from './calendarFeed'
 import { replyInProgress } from './chat'
@@ -140,11 +141,12 @@ export async function readMorning(now = new Date()): Promise<MorningData> {
   const day = localDay(now)
   const { morningPlace, morningNews } = getSettings()
   const { place, weather, news, lines } = keptFor(day)
-  const [events, due] = await Promise.all([readEvents(now), readDue()])
+  const [events, due, birthdays] = await Promise.all([readEvents(now), readDue(), readBirthdays([day])])
   return {
     day,
     ...events,
     ...due,
+    birthdays,
     deadlines: listedDeadlines(now).filter((item) => daysTo(item.day, now) <= MORNING_DEADLINE_DAYS),
     bills: dearerBills(billPapers(now), now),
     results: todayResults(sortedConversations(), now, replyInProgress()?.conversationId),

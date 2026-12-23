@@ -115,6 +115,7 @@
       "hardenedRuntime": false,
       "extendInfo": {
         "NSMicrophoneUsageDescription": "Fioca ascolta il microfono solo mentre tieni acceso il tasto di dettatura o registri una riunione, e trascrive la voce sul computer, senza mandarla fuori. · Fioca listens to the microphone only while dictation is on or you record a meeting, and transcribes your voice on this computer without sending it anywhere.",
+        "NSContactsUsageDescription": "Fioca legge dai Contatti solo nomi e compleanni, quando accendi «Mostra i compleanni», per dirti chi li compie in questi giorni. Non legge numeri né indirizzi, non cambia niente e non li manda fuori. · Fioca reads only names and birthdays from your Contacts, when you turn on “Show birthdays”, to tell you whose birthday it is in these days. It does not read numbers or addresses, changes nothing and sends nothing out.",
         "NSRemindersFullAccessUsageDescription": "Fioca aggiunge un promemoria solo quando premi «Aggiungi» su una scheda e legge i promemoria ancora da fare solo quando glielo chiedi, per risponderti; non li cambia, non li spunta e non li cancella. · Fioca adds a reminder only when you press “Add” on a card, and reads the reminders still to do only when you ask, to answer you; it does not change, tick off or delete them.",
         "NSCalendarsFullAccessUsageDescription": "Fioca legge gli appuntamenti del Calendario solo quando glielo chiedi, per risponderti. Aggiunge un evento solo quando premi «Aggiungi» su una scheda; non cambia né cancella quelli che ci sono. · Fioca reads your Calendar appointments only when you ask, to answer you. It adds an event only when you press “Add” on a card; it does not change or delete the ones already there."
       },
@@ -122,6 +123,10 @@
         {
           "from": "build/native/calendar-helper",
           "to": "calendar-helper"
+        },
+        {
+          "from": "build/native/contacts-helper",
+          "to": "contacts-helper"
         },
         {
           "from": "build/native/vision-helper",

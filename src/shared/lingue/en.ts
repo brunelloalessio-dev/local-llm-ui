@@ -21,6 +21,7 @@ import { kept } from './en/kept'
 import { letter } from './en/letter'
 import { mail } from './en/mail'
 import { bookReview } from './en/bookReview'
+import { birthdays } from './en/birthdays'
 import { fill } from './en/fill'
 import { listen } from './en/listen'
 import { marks } from './en/marks'
@@ -113,6 +114,7 @@ export const en: Testi = {
   letter,
   mail,
   bookReview,
+  birthdays,
   fill,
   listen,
   marks,

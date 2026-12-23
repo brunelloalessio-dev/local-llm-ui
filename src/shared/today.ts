@@ -44,7 +44,8 @@ export function todayResults(conversations: Conversation[], now: Date, writing =
 export function todayLines(items: WeekItem[], results: TodayResult[], now: Date): TodayLine[] {
   const today = localDay(now)
   const mine = items.filter((item) => item.day === today)
-  const lines = (kind: WeekItem['kind']): TodayLine[] =>
+  // The birthdays are for the sheets of the week and of the morning only.
+  const lines = (kind: 'event' | 'reminder'): TodayLine[] =>
     mine.filter((item) => item.kind === kind).map(({ time, title }) => ({ kind, time, title }))
   return [
     ...lines('event'),

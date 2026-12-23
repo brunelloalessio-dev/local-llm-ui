@@ -24,6 +24,7 @@ export let data: PersistedState = {
     codeRunOn: false,
     filesWriteOn: false,
     remindersOn: false,
+    birthdaysOn: false,
     soloMac: false,
     richiediCodice: false,
     provider: 'ollama',

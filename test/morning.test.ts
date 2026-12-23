@@ -81,6 +81,7 @@ const DATA: MorningData = {
   day: '2026-12-23',
   calendar: 'ok',
   reminders: 'ok',
+  birthdays: { state: 'ok', items: [{ day: '2026-12-23', name: 'Marta Neri', age: 40 }] },
   events: [{ day: '2026-12-23', kind: 'event', title: 'Dentista', time: '15:00', allDay: false, place: 'Casa' }],
   due: [
     { title: 'Lampadine', time: '', list: 'Spesa', late: false },
@@ -111,7 +112,7 @@ for (const language of ['it', 'en'] as const)
     assert.deepEqual(
       parts.map(({ id, lines }) => [id, lines.length]),
       [
-        ['today', 2],
+        ['today', 3],
         ['waiting', 4],
         ['outside', 2]
       ]

@@ -9,7 +9,7 @@ import { useSettingsForm } from './settingsState'
 /**
  * The switches for the Mac's Calendar and Reminders: reading the Calendar (off to begin with),
  * proposing events and reminders (always shown, greyed out until reading the Calendar is on), and
- * reading the reminders still to do (its own switch, off to begin with).
+ * reading the reminders still to do (its own switch, off to begin with), and the birthdays of the Contacts (the same).
  * It adds yellow notes: with a model that goes online the appointments are not read; with the
  * ad-hoc signature of the public `.dmg` the permission may be asked again after each update (button
  * to the macOS page).
@@ -48,6 +48,9 @@ export function CalendarSetting() {
         <Switch checked={form.remindersOn} onChange={(on) => toggle('remindersOn', on)} />
       </Toggle>
       <p className="px-4 pb-3 text-xs leading-5 text-white/70">{r.noWeb}</p>
+      <Toggle name={texts.birthdays.title} note={texts.birthdays.text}>
+        <Switch checked={form.birthdaysOn} onChange={(on) => toggle('birthdaysOn', on)} />
+      </Toggle>
       {form.calendarOn && online && <p className="px-4 py-3 text-xs leading-5 text-amber-100/80">{t.online}</p>}
       {form.calendarOn && adHoc && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 text-xs leading-5 text-amber-100/80">
