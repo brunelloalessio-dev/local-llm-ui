@@ -286,6 +286,23 @@ export function sheetResults(files: SheetFile[], question: SheetQuestion): Sheet
 }
 
 /**
+ * The names of the columns of a sheet.
+ *
+ * @param sheet - its rows
+ * @returns the first row with more than one word in it: titles above the table have one cell
+ */
+const headersOf = (sheet: Sheet): string[] =>
+  (sheet.rows.find((cells) => cells.filter((cell) => cell.trim()).length > 1) ?? sheet.rows[0] ?? [])
+    .map((cell) => cell.trim())
+    .filter(Boolean)
+    .slice(0, SHEET_HEADERS_MAX)
+
+/** The names of the columns of some spreadsheets, each once. */
+export const sheetHeaders = (files: SheetFile[]): string[] => [
+  ...new Set(files.flatMap((file) => sheetsOf(file).flatMap(headersOf)))
+]
+
+/**
  * The likely header rows, to tell the model which columns there are.
  *
  * @param files - the spreadsheets
@@ -295,10 +312,8 @@ export function sheetColumns(files: SheetFile[]): string {
   return files
     .flatMap((file) =>
       sheetsOf(file).map((sheet) => {
-        // The first row with more than one word in it: titles above the table have one cell.
-        const header = sheet.rows.find((cells) => cells.filter((cell) => cell.trim()).length > 1) ?? sheet.rows[0] ?? []
         const where = sheet.name ? `, foglio «${sheet.name}»` : ''
-        return `«${file.name}»${where}: ${header.filter(Boolean).slice(0, SHEET_HEADERS_MAX).join(' | ')}`
+        return `«${file.name}»${where}: ${headersOf(sheet).join(' | ')}`
       })
     )
     .join('\n')

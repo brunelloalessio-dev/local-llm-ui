@@ -1,5 +1,7 @@
-// Five invented sheets with the real model: it must choose the right columns, and every bar is a value of the sheet.
+// Five invented sheets with the real model: every chart must come from the rows of the sheet, and none may be left as
+// the model wrote it.
 import { expect, test } from '../app'
+import type { SheetChart } from '../../src/shared/sheetChart'
 import { ask, attach, newChat, realSettings } from './real'
 
 const csv = (name: string, lines: string[]) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(lines.join('\n')) })
@@ -13,27 +15,42 @@ const SHEETS = [
       '03/11/2026;Gas;-62,50'
     ]),
     ask: 'Fammi il grafico delle spese per mese',
-    bars: ['nov 2026-100', 'dic 2026-80']
+    bars: [
+      ['2026-11', -100],
+      ['2026-12', -80]
+    ]
   },
   {
     file: csv('casa.csv', ['Categoria;Importo', 'Cibo;12,30', 'Auto;50', 'Cibo;7,70', 'Totale;70']),
     ask: 'Un grafico di quanto ho speso per categoria',
-    bars: ['Cibo20', 'Auto50']
+    bars: [
+      ['Cibo', 20],
+      ['Auto', 50]
+    ]
   },
   {
     file: csv('ore.csv', ['Chi,Ore', 'Anna,3', 'Bruno,4.5', 'Anna,2', 'Bruno,da chiedere']),
     ask: 'Grafico della media delle ore per persona',
-    bars: ['Anna2,5', 'Bruno4,5']
+    bars: [
+      ['Anna', 2.5],
+      ['Bruno', 4.5]
+    ]
   },
   {
     file: csv('ordini.csv', ['Cliente;Totale fattura', 'Rossi;€ 1.200,00', 'Verdi;€ 300,00', 'Rossi;€ 1,50']),
     ask: 'Mostrami in un grafico il fatturato per cliente',
-    bars: ['Rossi1201,5', 'Verdi300']
+    bars: [
+      ['Rossi', 1201.5],
+      ['Verdi', 300]
+    ]
   },
   {
     file: csv('viaggi.csv', ['Mezzo;Chilometri', 'Treno;320', 'Auto;45,5', 'Treno;80']),
     ask: 'Fai un grafico dei chilometri per mezzo',
-    bars: ['Treno400', 'Auto45,5']
+    bars: [
+      ['Treno', 400],
+      ['Auto', 45.5]
+    ]
   }
 ]
 
@@ -47,10 +64,10 @@ test('103: every bar of the five sheets is a value of the sheet', async ({ fioca
     await newChat(window)
     await attach(window, 'Documento', [sheet.file])
     await expect(window.getByText(sheet.file.name)).toBeVisible()
-    await ask(window, sheet.ask)
-    const figure = window.getByRole('figure').last()
-    const bars = (await figure.count()) ? await figure.getByRole('listitem').allTextContents() : []
-    const right = JSON.stringify(bars) === JSON.stringify(sheet.bars)
+    const answer = await ask(window, sheet.ask)
+    const charts = (answer.sheetCharts ?? []) as SheetChart[]
+    const bars = charts.at(-1)?.points.map(({ name, value }) => [name, value]) ?? []
+    const right = JSON.stringify(bars) === JSON.stringify(sheet.bars) && !answer.content.includes('```grafico')
     if (right) good++
     console.log(`SHEET ${index + 1} ${right ? 'ok' : 'WRONG'} ${JSON.stringify(bars)}`)
   }

@@ -67,7 +67,7 @@ export function sheetToolsFor(live: Live, settings: Settings): ToolDef[] {
       function: {
         name: SHEET_TOOL,
         description:
-          'Conti e grafici esatti di fogli Excel o CSV, anche a gruppi: mai a mente. ' +
+          'Conti e grafici esatti di fogli Excel o CSV: mai a mente. ' +
           `«${RECURRING}»: spese che tornano in un estratto conto. ` +
           `Fogli: ${[...new Set(names)].join(', ')}.`,
         parameters: {
@@ -81,7 +81,7 @@ export function sheetToolsFor(live: Live, settings: Settings): ToolDef[] {
             },
             per: { type: 'string', description: 'Altra colonna: un risultato per valore (le date per mese).' },
             grafico: { type: 'string', enum: [...CHART_KINDS] },
-            file: { type: 'string', description: 'Se i file sono più di uno.' }
+            file: { type: 'string', description: 'Se sono più di uno.' }
           },
           required: ['operazione']
         }
@@ -145,6 +145,9 @@ function recurringAnswer(found: RecurringSpending | null): string {
 const DRAWN_NOTE =
   '\nIl grafico è già mostrato all’utente, con i valori del foglio: non scrivere un blocco grafico e non ripetere i numeri uno per uno; una o due frasi.'
 
+/** What came out of one call: the text for the model, and what goes on the answer. */
+type SheetAnswer = { answer: string; question?: SheetQuestion; recurring?: RecurringSpending; charts?: SheetChart[] }
+
 /**
  * Computes the answer for one call.
  *
@@ -154,11 +157,7 @@ const DRAWN_NOTE =
  * @returns the text for the model, the question when it could be computed, the charges that come back and the
  * charts when asked
  */
-function answerFor(
-  args: Record<string, unknown>,
-  files: SheetFile[],
-  kept: SheetFile[] = []
-): { answer: string; question?: SheetQuestion; recurring?: RecurringSpending; charts?: SheetChart[] } {
+export function sheetAnswer(args: Record<string, unknown>, files: SheetFile[], kept: SheetFile[] = []): SheetAnswer {
   if (args.operazione === RECURRING) {
     const file = oneLine(args.file, 200).toLowerCase()
     const named = files.filter(({ name }) => name.toLowerCase().includes(file))
@@ -187,6 +186,44 @@ function answerFor(
 }
 
 /**
+ * The spreadsheets this reply may read without asking: with Web on, those of the project want a yes first.
+ *
+ * @param live - the reply
+ * @param settings - the settings of the reply
+ * @returns those attached to the chat, and all of them
+ */
+export function sheetsToRead(live: Live, settings: Settings): { attached: SheetFile[]; all: SheetFile[] } {
+  const attached = attachedSheets(live)
+  return { attached, all: [...attached, ...(live.web ? [] : projectSheets(live, settings))] }
+}
+
+/**
+ * Puts on the answer the step, the charges and the charts of one call.
+ *
+ * @param live - the reply
+ * @param found - what came out of the call
+ */
+export function keepSheetAnswer({ emit, conversation, draft }: Live, found: SheetAnswer): void {
+  const { answer, question, recurring, charts } = found
+  const words = computerTexts().activity
+  const trace: ToolTrace = {
+    id: `${draft.id}-sheet-${draft.traces?.length ?? 0}`,
+    name: SHEET_TOOL,
+    label: question
+      ? words.columns([question.column, question.contains].filter(Boolean).join(', '))
+      : recurring
+        ? words.recurring(recurring.rows.length)
+        : words.maths,
+    detail: answer
+  }
+  if (recurring) draft.recurring = recurring
+  if (charts) draft.sheetCharts = [...(draft.sheetCharts || []), ...charts].slice(-SHEET_CHARTS_MAX)
+  const index = draft.traces?.length ?? 0
+  draft.traces = [...(draft.traces || []), trace]
+  emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: index })
+}
+
+/**
  * Runs the call, shows the step above the answer and gives the numbers to the model.
  * A sheet of the project asks first with Web on, like the search in the documents.
  *
@@ -212,32 +249,13 @@ export async function runSheetCall(live: Live, call: OllamaToolCall, settings: S
       live.conversation.transcript.pop()
     }
   }
-  const { emit, conversation, draft } = live
-  const words = computerTexts().activity
-  emit({ type: 'activity', conversationId: conversation.id, text: words.maths })
-  const { answer, question, recurring, charts } = answerFor(
-    call.function.arguments || {},
-    [...attached, ...project],
-    attached
-  )
-  const trace: ToolTrace = {
-    id: `${draft.id}-sheet-${draft.traces?.length ?? 0}`,
-    name: SHEET_TOOL,
-    label: question
-      ? words.columns([question.column, question.contains].filter(Boolean).join(', '))
-      : recurring
-        ? words.recurring(recurring.rows.length)
-        : words.maths,
-    detail: answer
-  }
-  if (recurring) draft.recurring = recurring
-  if (charts) draft.sheetCharts = [...(draft.sheetCharts || []), ...charts].slice(-SHEET_CHARTS_MAX)
-  const index = draft.traces?.length ?? 0
-  draft.traces = [...(draft.traces || []), trace]
-  emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: index })
+  const { emit, conversation } = live
+  emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().activity.maths })
+  const found = sheetAnswer(call.function.arguments || {}, [...attached, ...project], attached)
+  keepSheetAnswer(live, found)
   // ! A sum that may read the project's documents is marked as a search in them: it never goes to an online
   // ! model. One on attached files only stays, since the model already has the file.
   const marked = project.length ? DOCUMENT_SEARCH_TOOL : SHEET_TOOL
-  conversation.transcript.push({ role: 'tool', tool_name: marked, content: answer })
+  conversation.transcript.push({ role: 'tool', tool_name: marked, content: found.answer })
   return true
 }

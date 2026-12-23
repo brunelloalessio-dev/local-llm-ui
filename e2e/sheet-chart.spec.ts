@@ -110,3 +110,42 @@ test('every value of the chart is the one of the sheet, and a bar shows its rows
     await browser.close()
   }
 })
+
+test('a chart the model added up by hand is drawn again from the sheet', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  await window.getByRole('button', { name: 'Allega' }).click()
+  const chooser = window.waitForEvent('filechooser')
+  await window.getByRole('menuitem', { name: 'Documento', exact: true }).click()
+  await (await chooser).setFiles({ name: 'casa.csv', mimeType: 'text/csv', buffer: SHEETS[1].data })
+  ollama.replies.push(
+    'Il cibo pesa meno dell’auto.\n```grafico\n{"tipo":"barre","dati":[{"nome":"Cibo","valore":19},{"nome":"Auto","valore":50}]}\n```'
+  )
+  ollama.chores.push(
+    JSON.stringify({
+      file: 'casa.csv',
+      colonna: 'Importo',
+      operazione: 'somma',
+      per: 'Categoria',
+      contiene: '',
+      grafico: 'barre'
+    })
+  )
+  await window.locator('#messaggio').fill('Un grafico per categoria')
+  await window.getByRole('button', { name: 'Invia' }).click()
+  const chart = window.getByRole('figure', { name: 'Importo per Categoria' })
+  await expect(chart.getByRole('listitem')).toHaveText(['Cibo20', 'Auto50'])
+  await expect(window.getByRole('figure')).toHaveCount(1)
+  await expect(window.getByText('Il cibo pesa meno')).toBeVisible()
+
+  // After the tool, the same chart written again is not drawn twice.
+  ollama.replies.push(
+    { tool: 'somma_colonne', args: { ...SHEETS[1].args, grafico: 'barre' } },
+    'Di nuovo.\n```grafico\n{"tipo":"barre","dati":[{"nome":"Cibo","valore":20},{"nome":"Auto","valore":50}]}\n```'
+  )
+  await window.locator('#messaggio').fill('Rifallo')
+  await window.getByRole('button', { name: 'Invia' }).click()
+  await expect(window.getByText('Di nuovo.')).toBeVisible()
+  await expect(window.getByRole('button', { name: 'Interrompi' })).toHaveCount(0)
+  await expect(window.getByRole('figure')).toHaveCount(2)
+})

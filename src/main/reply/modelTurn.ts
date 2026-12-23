@@ -42,6 +42,7 @@ import { suggest } from './suggestions'
 import { searchAgain } from './deepNudge'
 import { writeNotesFirst } from './notesNudge'
 import { mendCard } from './cardRepairStep'
+import { chartFromSheet } from './sheetChartStep'
 import { markUnwrittenClaim } from './unwrittenClaim'
 import { markUncheckedFigures } from './uncheckedFigures'
 import { finishError, aborted, markStopped } from './outcome'
@@ -406,6 +407,7 @@ async function acceptAnswer(live: Live, result: StreamResult): Promise<void> {
   }
   live.controller.signal.addEventListener('abort', close, { once: true })
   await mendCard(live)
+  if (!closed) await chartFromSheet(live)
   live.controller.signal.removeEventListener('abort', close)
   close()
   await suggest(live.emit, live.conversation, live.draft.id, live.forModel, result.content, live.controller.signal)

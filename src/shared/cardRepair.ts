@@ -4,7 +4,7 @@
  */
 import { parseChart } from './chart'
 import { parseContact } from './contact'
-import { blockKind, openBlocks } from './drawnBlocks'
+import { openBlocks, wholeBlocks } from './drawnBlocks'
 import { parseExpenses, readAmount } from './expenses'
 import { parseLetter } from './letter'
 import { CARD_REPAIR_CHARS } from './limits'
@@ -86,14 +86,8 @@ export const CARD_SHAPES: Record<string, { schema: Record<string, unknown>; read
   }
 }
 
-/** A part fenced with more than three backticks: what is inside is an example, not a card. */
-const QUOTED = /^(`{4,})[^]*?^\1[ \t]*$/gm
-
 /** A block of an answer that should be a card and cannot be read. `content` is the answer with its blocks opened. */
 export type BrokenCard = { content: string; block: string; kind: string; code: string }
-
-/** Any block with a name, whole. */
-const BLOCK = /^```([a-z]+)[ \t]*\n([^]*?)\n[ \t]*```[ \t]*$/gm
 
 /**
  * The first card of an answer that would be shown as code.
@@ -104,13 +98,9 @@ const BLOCK = /^```([a-z]+)[ \t]*\n([^]*?)\n[ \t]*```[ \t]*$/gm
  */
 export function brokenCard(answer: string): BrokenCard | null {
   const content = openBlocks(answer)
-  const quoted = [...content.matchAll(QUOTED)].map(({ index, 0: part }) => [index, index + part.length])
-  for (const { 0: block, 1: lang, 2: code, index } of content.matchAll(BLOCK)) {
-    if (quoted.some(([from, to]) => index > from && index < to)) continue
-    const kind = blockKind(lang, code) ?? ''
+  for (const { block, kind, code } of wholeBlocks(content))
     if (Object.hasOwn(CARD_SHAPES, kind) && code.length <= CARD_REPAIR_CHARS && !CARD_SHAPES[kind].reads(code))
       return { content, block, kind, code }
-  }
   return null
 }
 

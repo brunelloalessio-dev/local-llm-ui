@@ -26,6 +26,8 @@ export function markUncheckedFigures(live: Live): void {
     ...attached.map((doc) => `${doc.nome}\n${doc.testo}`),
     ...sent.map((message) => message.content),
     ...conversation.transcript.filter((turn) => turn.role !== 'assistant').map((turn) => turn.content),
+    // The sums Fioca has made on a sheet, drawn next to the words.
+    ...(draft.sheetCharts ?? []).flatMap((chart) => chart.points.map((point) => `${point.name} ${point.value}`)),
     // The instructions of the project and the memory hold figures too.
     live.system
   ]

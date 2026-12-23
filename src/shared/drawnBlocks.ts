@@ -110,3 +110,22 @@ export function blockKind(lang: string | undefined, code: string): string | unde
   )
   return known?.kind ?? lang
 }
+
+/** A part fenced with more than three backticks: what is inside is an example, not a card. */
+const QUOTED = /^(`{4,})[^]*?^\1[ \t]*$/gm
+
+/** Any block with a name, whole. */
+const BLOCK = /^```([a-z]+)[ \t]*\n([^]*?)\n[ \t]*```[ \t]*$/gm
+
+/**
+ * The named blocks of an answer, without those quoted as an example.
+ *
+ * @param content - the answer, already through `openBlocks`
+ * @returns each block as written, what it is and what it holds
+ */
+export function wholeBlocks(content: string): { block: string; kind: string; code: string }[] {
+  const quoted = [...content.matchAll(QUOTED)].map(({ index, 0: part }) => [index, index + part.length])
+  return [...content.matchAll(BLOCK)]
+    .filter(({ index }) => !quoted.some(([from, to]) => index > from && index < to))
+    .map(({ 0: block, 1: lang, 2: code }) => ({ block, kind: blockKind(lang, code) ?? '', code }))
+}
