@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Da pubblicare
+## 3.9.0 — 2026-12-23
 
 - **Smista i Download:** in **Altro**, il modello su questo computer propone un nome e una cartella per i file, e sposti solo quelli spuntati; non cancella niente e si può annullare. Solo dalla finestra del computer (Mac e Windows), non dal telefono; foto, video e scansioni restano dove sono.
 - **Rileggi:** in **Modifiche di questa chat** del Coding, il modello segna i suoi dubbi sotto la riga. Non scrive niente e può sbagliare; anche dal telefono, con il codice d'accesso.
