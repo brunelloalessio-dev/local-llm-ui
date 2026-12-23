@@ -11,14 +11,17 @@ export type FieldSource = { column: number } | { text: string } | null
 
 /** What the window sees of the two files. The rows stay in the computer's main process. */
 export type FillState = {
-  word: { name: string; fields: string[]; around: boolean } | null
+  word: { name: string; fields: string[]; apart: boolean } | null
   sheet: {
     name: string
     columns: string[]
     rows: number
     /** The number of each row in the sheet. */ numbers: number[]
+    /** Rows hidden, or filtered away, in the sheet: they get no letter. */ hidden: number
     /** The rows without a value, by column, from 0. */ empty: number[][]
   } | null
+  /** Grows each time a file is read: the same number means the same files. */
+  revision: number
   /** What the program paired, field by field. */
   paired: FieldSource[]
   problem?: FillProblem
@@ -37,14 +40,18 @@ export type FillApi = {
   fill?: {
     pickWord: () => Promise<FillState>
     pickSheet: () => Promise<FillState>
-    state: () => Promise<FillState>
     /** The words of the letter of a row, from 0. */
     preview: (plan: FillPlan, row: number) => Promise<string>
     create: (plan: FillPlan) => Promise<FillResult>
+    /** The sheet was closed: the files are let go, and read again the next time. */
+    close: () => void
   }
 }
 
 const wordsOf = (name: string): string[] => fieldKey(name).match(/[\p{L}\p{N}]+/gu) ?? []
+
+/** Words that say too little to pair two names: «Data scadenza» is not «Data nascita». */
+const VAGUE = new Set('data numero codice tipo date number code type nome name'.split(' '))
 
 /** How well a column answers a field, from 0. */
 function likeness(field: string, column: string): number {
@@ -52,31 +59,42 @@ function likeness(field: string, column: string): number {
   const [asked, there] = [wordsOf(field), wordsOf(column)]
   if (!asked.length || !there.length) return 0
   // «Quota» and «Quota 2027», «Nome» and «Nome e cognome»: all the words of one are in the other.
-  if (asked.every((word) => there.includes(word))) return 80 - there.length
-  if (there.every((word) => asked.includes(word))) return 60 - asked.length
+  // ! Not for «Data» alone: with «Data nascita» only, the day of the letter would be a birthday.
+  const vague = (words: string[]) => words.every((word) => VAGUE.has(word) && !/^(?:nome|name)$/.test(word))
+  if (!vague(asked) && asked.every((word) => there.includes(word))) return 80 - there.length
+  if (!there.every((word) => VAGUE.has(word)) && there.every((word) => asked.includes(word))) return 60 - asked.length
   // «Scadenza» and «Data scad.»: the same beginning, long enough not to be chance.
-  const near = asked.some((word) =>
-    there.some(
-      (other) => Math.min(word.length, other.length) >= 4 && (word.startsWith(other) || other.startsWith(word))
-    )
+  const near = asked.some(
+    (word) =>
+      !VAGUE.has(word) &&
+      there.some(
+        (other) => Math.min(word.length, other.length) >= 4 && (word.startsWith(other) || other.startsWith(word))
+      )
   )
   return near ? 30 : 0
 }
 
 /**
- * Pairs each field with the column that looks most like it. A tie is left to the person: «Data» with «Data nascita» and
- * «Data iscrizione» would be a guess.
+ * Pairs each field with the column that looks most like it. What is not sure is left to the person: «Data» with «Data
+ * nascita» and «Data iscrizione» would be a guess, and so would «Nome» and «Cognome» both from «Nome e cognome», which
+ * would write the name twice.
  *
  * @param fields - of the Word file
  * @param columns - of the sheet
  * @returns where each field is taken from
  */
-export const pairFields = (fields: string[], columns: string[]): FieldSource[] =>
-  fields.map((field) => {
+export function pairFields(fields: string[], columns: string[]): FieldSource[] {
+  const found = fields.map((field) => {
     const scores = columns.map((column) => likeness(field, column))
     const best = Math.max(0, ...scores)
-    return best > 0 && scores.filter((score) => score === best).length === 1 ? { column: scores.indexOf(best) } : null
+    const column = best > 0 && scores.filter((score) => score === best).length === 1 ? scores.indexOf(best) : -1
+    return { column, sure: best === 100 }
   })
+  return found.map(({ column, sure }) => {
+    const shared = found.filter((other) => other.column === column).length > 1
+    return column >= 0 && (sure || !shared) ? { column } : null
+  })
+}
 
 /** The rows that miss something, from 0: a hole in a column that is used. */
 export const rowsWithHoles = (sources: FieldSource[], empty: number[][]): number[] =>

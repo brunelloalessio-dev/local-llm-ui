@@ -56,6 +56,8 @@ Se la risposta cita una pagina trovata così, «[pagina N]» diventa il chip «p
 
 Con Ollama su questo computer e il modello piccolo `embeddinggemma` già scaricato, la ricerca del modello trova anche i pezzi che dicono la cosa con altre parole («posso cambiare idea?» trova il «diritto di ripensamento»): Fioca prepara i numeri dei pezzi quando non scrive, mai durante una risposta e senza scaricare niente; senza il modello piccolo si cerca solo per parole.
 
+Di un PDF si leggono fino a 600 pagine. Un libro ePub, o un PDF con l'indice, ha anche il tasto [**Ripassa**](documenti.md#studio), un capitolo al giorno.
+
 - Fioca tiene solo il **testo** dei documenti, su questo computer, cifrato se le chat lo sono. Sul Mac un PDF scansionato (fatto di immagini) viene letto con il riconoscimento del testo del Mac, lo stesso delle foto, e un PDF che ha già un testo tiene quello. Su Windows una scansione non ha testo e viene rifiutata.
 - I documenti **non entrano nelle copie** (del giorno, settimanali, «Scarica una copia»): tieni gli originali. Entrano invece in **Esporta i miei dati**.
 - Il modello li cerca **solo se resta su questo computer**: con un modello online i documenti non escono. Con **Web** acceso, prima di cercarci dentro chiede sopra la risposta, come per il Calendario (dal telefono e nelle automazioni con Web acceso non li cerca).

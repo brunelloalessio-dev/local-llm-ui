@@ -24,7 +24,7 @@ export function FillEnd() {
           {words.skip}
         </label>
       )}
-      {word?.around ? (
+      {word?.apart ? (
         <p className="text-xs text-white/70">{words.notTogether}</p>
       ) : (
         <label className="flex items-center gap-2">

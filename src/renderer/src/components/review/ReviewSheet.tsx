@@ -47,9 +47,17 @@ export function ReviewSheet({ book }: { book: OpenBook }) {
             </p>
           )}
           {chapter && !written && !part && (
-            <button type="button" className="btn btn-solid" onClick={state.prepare}>
-              {words.prepare}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn-solid" onClick={state.prepare}>
+                {words.prepare}
+              </button>
+              {/* A chapter the model never manages to read must not stop the book. */}
+              {!review?.skipped && (
+                <button type="button" className="btn btn-ghost" onClick={() => void state.close('skip')}>
+                  {words.skip}
+                </button>
+              )}
+            </div>
           )}
           {review && written && (
             <>
@@ -68,7 +76,13 @@ export function ReviewSheet({ book }: { book: OpenBook }) {
       </Sheet>
       {opened && (
         <ProjectDocumentViewer
-          place={{ projectId: book.projectId, name: book.name, page: opened.page, find: opened.quote }}
+          place={{
+            projectId: book.projectId,
+            name: book.name,
+            // The parts of an ePub have no pages: the line is somewhere in its chapter.
+            page: opened.page ?? (state.book ? (chapter?.from ?? null) : null),
+            find: opened.quote
+          }}
           onClose={() => setOpened(null)}
         />
       )}

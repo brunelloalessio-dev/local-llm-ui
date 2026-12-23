@@ -4,6 +4,9 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Da pubblicare
 
+- **Riempi un modello Word…:** dal **+**, un Word con campi come [Nome] e un Excel o CSV danno una lettera per riga, senza usare il modello. Solo dalla finestra del computer (Mac e Windows), fino a 1.000 righe.
+- **Ripassa:** un libro ePub, o un PDF con l'indice, tra i documenti di un progetto si ripassa un capitolo al giorno: dieci righe, la mappa e cinque schede. Solo dalla finestra del computer (Mac e Windows) e con un modello che resta lì.
+- I PDF dei progetti si leggono fino a 600 pagine invece di 120.
 - **Ascolta un documento:** **Ascolta** in cima a un PDF, un Word, un libro o un testo aperto lo legge frase per frase e poi riprende da dov'eri; anche dal telefono. Non per i fogli di calcolo.
 - **Evidenzia nel PDF:** tre colori e **Nota** sulla frase selezionata, poi **Salva una copia**; l'originale non cambia. I segni non salvati si perdono chiudendo Fioca. Non sui PDF con password né nei documenti dei progetti.
 - Una frase di un PDF selezionata su due righe non perde più lo spazio tra le due.

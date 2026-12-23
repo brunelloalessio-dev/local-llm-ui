@@ -70,10 +70,10 @@ const document = async (file: Uint8Array) => openZip(file)('word/document.xml')
 test('the fields are found also when Word cut them, each once, and a note number is not one', async () => {
   const template = await openTemplate(docx(BODY))
   assert.deepEqual(template.fields, ['Nome e cognome', 'Città', 'Quota', 'SCADENZA', 'A & B'])
-  assert.equal(template.around, false)
+  assert.equal(template.apart, false)
   const headed = await openTemplate(docx(BODY, run('Socio n. [Tessera]')))
   assert.equal(headed.fields.at(-1), 'Tessera')
-  assert.equal(headed.around, true)
+  assert.equal(headed.apart, true)
 })
 
 test('the values take the place of the fields, and the rest of the file is as it was', async () => {
@@ -170,13 +170,13 @@ test('dates and amounts come out as the sheet shows them', async () => {
   const file = new Uint8Array(
     write({ SheetNames: ['Soci'], Sheets: { Soci: sheet } }, { type: 'array', bookType: 'xlsx' })
   )
-  const rows = await sheetRows(file, false, 'it')
+  const { rows } = await sheetRows(file, false, 'it')
   assert.deepEqual(rows, [
     { number: 1, cells: ['Nome', 'Quota', 'Scadenza', 'Lunga', 'Tessera', 'Sconto', 'Pagato'] },
     { number: 2, cells: ['Anna Verdi', '1.234,50 €', '01/02/2027', '1 febbraio 2027', '00042', '12,5%', 'VERO'] },
     { number: 4, cells: ['Luca Neri', '45,5', '01/02/2027', '', '', '', ''] }
   ])
-  const english = await sheetRows(file, false, 'en')
+  const { rows: english } = await sheetRows(file, false, 'en')
   assert.equal(english[1].cells[1], '1,234.50 €')
 })
 
@@ -187,8 +187,11 @@ test('a CSV is only text: zeros in front, commas and dates stay as written, also
     { number: 2, cells: ['Verdi; Anna', '00042', '1.250,00', '03/04/2027'] },
     { number: 3, cells: ['Niccolò', '7', '5,50', ''] }
   ]
-  assert.deepEqual(await sheetRows(new TextEncoder().encode(words), true, 'it'), wanted)
-  assert.deepEqual(await sheetRows(Uint8Array.from([...words].map((sign) => sign.charCodeAt(0))), true, 'it'), wanted)
+  assert.deepEqual((await sheetRows(new TextEncoder().encode(words), true, 'it')).rows, wanted)
+  assert.deepEqual(
+    (await sheetRows(Uint8Array.from([...words].map((sign) => sign.charCodeAt(0))), true, 'it')).rows,
+    wanted
+  )
   await assert.rejects(sheetRows(new Uint8Array([0x50, 0x4b, 3, 4, 1, 2]), false, 'it'))
 })
 
@@ -231,4 +234,107 @@ test('a plan of the wrong shape is refused', () => {
     skip: false,
     together: false
   })
+})
+
+/** A sheet read back, from cells written one by one. */
+async function readCells(cells: Record<string, unknown>, more: object = {}) {
+  const sheet = { ...cells, ...more }
+  const file = write(
+    { SheetNames: ['Soci'], Sheets: { Soci: sheet } },
+    { type: 'array', bookType: 'xlsx', cellStyles: true }
+  )
+  return sheetRows(new Uint8Array(file), false, 'it')
+}
+
+test('who was born in 1965 was not born in 2065', async () => {
+  const { rows } = await readCells({
+    '!ref': 'A1:B2',
+    A1: { t: 's', v: 'Nome' },
+    B1: { t: 's', v: 'Nato il' },
+    A2: { t: 's', v: 'Anna' },
+    // 4 March 1965, in the short date of the system.
+    B2: { t: 'n', v: 23805, z: 'm/d/yy' }
+  })
+  assert.deepEqual(rows[1].cells, ['Anna', '04/03/1965'])
+  assert.equal(shownCell({ t: 'n', v: 23805, w: '1965-03-04', z: 'm/d/yy' }, 'en'), '3/4/1965')
+})
+
+test('an error of the sheet is a hole, and hidden rows get no letter', async () => {
+  const { rows, hidden } = await readCells(
+    {
+      '!ref': 'A1:B4',
+      A1: { t: 's', v: 'Nome' },
+      B1: { t: 's', v: 'Quota' },
+      A2: { t: 's', v: 'Anna' },
+      B2: { t: 'e', v: 42, w: '#N/A' },
+      A3: { t: 's', v: 'Nascosto' },
+      B3: { t: 'n', v: 5 },
+      A4: { t: 's', v: 'Luca' },
+      B4: { t: 'n', v: 6 }
+    },
+    { '!rows': [{}, {}, { hidden: true }, {}] }
+  )
+  assert.deepEqual(
+    rows.map(({ number, cells }) => [number, ...cells]),
+    [
+      [1, 'Nome', 'Quota'],
+      [2, 'Anna', ''],
+      [4, 'Luca', '6']
+    ]
+  )
+  assert.equal(hidden, 1)
+})
+
+test('empty rows between the others are not counted, however many', async () => {
+  const cells: Record<string, unknown> = { '!ref': 'A1:A1801', A1: { t: 's', v: 'Nome' } }
+  for (let row = 3; row <= 1801; row += 2) cells[`A${row}`] = { t: 's', v: `Socio ${row}` }
+  const { rows, cut } = await readCells(cells)
+  assert.equal(rows.length, 901)
+  assert.equal(cut, false)
+})
+
+test('a vague word alone pairs nothing, and one column does not write a name twice', () => {
+  assert.deepEqual(pairFields(['Data scadenza'], ['Nome', 'Data nascita']), [null])
+  assert.deepEqual(pairFields(['Data'], ['Nome', 'Data nascita']), [null])
+  assert.deepEqual(pairFields(['Nome', 'Cognome'], ['Nome e cognome', 'Quota']), [null, null])
+  assert.deepEqual(pairFields(['Nome', 'Nome completo'], ['Nome', 'Quota']), [{ column: 0 }, null])
+})
+
+test('a copy starts on a new page also after an empty paragraph, or one that already said it', async () => {
+  const second = async (first: string) => {
+    const template = await openTemplate(docx(`${first}<w:p>${run('[Nome]')}</w:p>`))
+    const rows = ['Anna', 'Luca'].map((name) => valuesOf(template.fields, [{ column: 0 }], [name]))
+    const xml = await document(filledTogether(template, rows))
+    return xml.slice(xml.indexOf('Anna</w:t>') + 'Anna</w:t></w:r></w:p>'.length, xml.indexOf('Luca'))
+  }
+  assert.ok(
+    (await second('<w:p w:rsidR="00A1"/>')).startsWith(
+      '<w:p w:rsidR="00A1"><w:pPr><w:pageBreakBefore/></w:pPr></w:p><w:p>'
+    )
+  )
+  assert.ok(
+    (await second(`<w:p><w:pPr/>${run('Ciao')}</w:p>`)).startsWith('<w:p><w:pPr><w:pageBreakBefore/></w:pPr><w:r>')
+  )
+  assert.ok(
+    (
+      await second(
+        `<w:p><w:pPr><w:keepNext/><w:pageBreakBefore w:val="0"/><w:jc w:val="left"/></w:pPr>${run('Ciao')}</w:p>`
+      )
+    ).startsWith('<w:p><w:pPr><w:keepNext/><w:pageBreakBefore/><w:jc w:val="left"/></w:pPr>')
+  )
+})
+
+test('a template with notes, or a first page of its own, makes a file for each letter; comments stay once', async () => {
+  const note = '<w:r><w:footnoteReference w:id="2"/></w:r>'
+  assert.equal((await openTemplate(docx(`<w:p>${run('[Nome]')}${note}</w:p>`))).apart, true)
+  assert.equal(
+    (await openTemplate(docx(`<w:p><w:pPr><w:sectPr><w:titlePg/></w:sectPr></w:pPr>${run('[Nome]')}</w:p>`))).apart,
+    true
+  )
+  assert.equal((await openTemplate(docx(`<w:p><w:pPr><w:sectPr/></w:pPr>${run('[Nome]')}</w:p>`))).apart, true)
+  const commented = `<w:p><w:commentRangeStart w:id="0"/>${run('[Nome]')}<w:commentRangeEnd w:id="0"/><w:r><w:commentReference w:id="0"/></w:r></w:p>`
+  const template = await openTemplate(docx(commented))
+  assert.equal(template.apart, false)
+  const rows = ['Anna', 'Luca'].map((name) => valuesOf(template.fields, [{ column: 0 }], [name]))
+  assert.equal((await document(filledTogether(template, rows))).split('<w:commentReference').length, 2)
 })

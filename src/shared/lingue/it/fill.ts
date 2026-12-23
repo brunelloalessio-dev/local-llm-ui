@@ -30,11 +30,17 @@ export const fill = {
   /** The rows with a hole. @param count How many. @param list Their numbers as in the sheet, already written. */
   holes: (count: number, list: string) =>
     count === 1 ? `1 incompleta: riga ${list}` : `${count} incomplete: righe ${list}`,
+  /** @param count Rows hidden or filtered away in the sheet. */
+  hidden: (count: number) =>
+    count === 1
+      ? '1 riga nascosta nel foglio: non ha una lettera.'
+      : `${count} righe nascoste nel foglio: non hanno una lettera.`,
   holesNote: 'Dove manca un valore il campo resta scritto nella lettera, così si vede.',
   unpaired: 'Un campo senza colonna resta com’è nella lettera.',
   skip: 'Salta le righe incomplete',
   together: 'Un Word solo, una lettera per pagina',
-  notTogether: 'Un Word per riga: qualche campo è nell’intestazione, che in un file solo è uguale per tutte.',
+  notTogether:
+    'Un Word per riga: questo modello ha campi nell’intestazione, note o una prima pagina diversa, che in un file solo non tornerebbero.',
   /** @param count How many letters. */
   create: (count: number) => (count === 1 ? 'Crea 1 lettera' : `Crea ${count} lettere`),
   creating: 'Creo le lettere…',
@@ -46,7 +52,9 @@ export const fill = {
     count === 1 ? `Creata 1 lettera in «${where}».` : `Create ${count} lettere in «${where}».`,
   /** @param count How many letters were made before it stopped. */
   failed: (count: number) =>
-    count ? `Mi sono fermata dopo ${count} lettere: controlla lo spazio sul disco.` : 'Non riesco a creare le lettere.',
+    count
+      ? `Mi sono fermata dopo ${count === 1 ? '1 lettera' : `${count} lettere`}: controlla lo spazio sul disco.`
+      : 'Non riesco a creare le lettere.',
   problems: {
     unreadable: 'Non riesco ad aprire questo file.',
     noFields: 'In questo Word non trovo campi. Scrivili tra parentesi: [Nome] o {{Nome}}.',

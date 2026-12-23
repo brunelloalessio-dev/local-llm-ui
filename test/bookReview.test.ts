@@ -154,3 +154,10 @@ test('what was reviewed is read back from disk, and a broken review does not tak
   })
   assert.deepEqual(doc, { id: 'a', name: 'a.pdf', text: 'x', addedAt: 1 })
 })
+
+test('the key of a chapter is the same after it was saved, also with a title written with odd spaces', () => {
+  const text = `[capitolo 1]\nIl  faro \n${long}\n\n[capitolo 2]\nDue\n${long}`
+  const [chapter] = chaptersOf({ text })
+  const key = chapterKey(chapter)
+  assert.equal(reviewsFrom([{ chapter: key }])?.[0].chapter, key)
+})

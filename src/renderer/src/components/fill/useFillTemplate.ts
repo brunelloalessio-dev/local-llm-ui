@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import {
   rowsWithHoles,
   type FieldSource,
@@ -13,7 +13,7 @@ type Outcome = FillResult | 'creating'
 /**
  * The two files, how the fields are filled, and what is made of them.
  *
- * @returns the state (null until it is known), the plan with its commands, and what the buttons do
+ * @returns the files (null until they are picked), the plan with its commands, and what the buttons do
  */
 export function useFillTemplate() {
   const api = window.lume.fill
@@ -21,20 +21,21 @@ export function useFillTemplate() {
   const [plan, setPlan] = useState<FillPlan>({ sources: [], skip: false, together: false })
   const [preview, setPreview] = useState<string | null>(null)
   const [outcome, setOutcome] = useState<Outcome>(null)
+  /** Which files the plan is about. */
+  const revision = useRef(-1)
 
   /** Takes the files as they are now, with the pairs the program found. */
   const take = (next: FillState) => {
     setState(next)
-    // ! A file that could not be read leaves the one before, and what was chosen by hand for it.
-    if (next.problem) return
+    // ! A dialog closed, or a file that could not be read, leaves the files as they were, and what was chosen by hand.
+    if (next.revision === revision.current) return
+    revision.current = next.revision
     setPlan((now) => ({ ...now, sources: next.paired }))
     setPreview(null)
     setOutcome(null)
   }
 
-  useEffect(() => {
-    void api?.state().then(take)
-  }, [api])
+  useEffect(() => () => api?.close(), [api])
 
   /** Changes the plan: what was seen of the first letter is not true any more. */
   const change = (part: Partial<FillPlan>) => {

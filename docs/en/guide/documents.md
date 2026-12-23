@@ -50,7 +50,7 @@ Under an attached contract, beside **Deadlines**, there is **Check the contract*
 
 ### What is read
 
-A **document** is a PDF, a Word (`.docx`) or Excel (`.xlsx`) file, or a text file, up to 20 MB: 150,000 characters are read and, of a PDF, the first 120 pages.
+A **document** is a PDF, a Word (`.docx`) or Excel (`.xlsx`) file, or a text file, up to 20 MB: 150,000 characters are read and, of a PDF, the first 120 pages. Among the [documents of a project](projects.md#project-documents) the limits are higher: a PDF goes up to 600 pages.
 
 From a Word file come also headers and footers, the notes (with «[nota 1]» where they are), the comments with who wrote them and the words they are about, text boxes and the numbers of charts; from an Excel file also the hidden sheets (marked as such), the comments of cells and the charts, and a merged cell repeats its value on each row. The old `.doc` and `.xls` are read in the computer's window (not from the phone: there, save it as `.docx` or `.xlsx`).
 
@@ -113,6 +113,14 @@ To copy a path: on Mac, ⌥⌘C in the Finder; on Windows, right-click and **Cop
 
 From a PDF Fioca rebuilds titles, lists and tables in a Word file. At the end it checks that no paragraph is missing and that numbers, dates and names are the same, and shows the ones to look at. The original is not touched. Only from the computer's window, Mac and Windows, and with a model that stays here: from the phone the file would not be on the computer. Ten pages take about three minutes with Gemma 4 26B.
 
+### Filling in a Word template
+
+**+ › Fill in a Word template…**, pick a Word file with fields in brackets, like `[Name]` or `{{Name}}`, and an Excel or CSV with the names of the columns in the first row: each row is a letter. Fioca pairs fields and columns by name, without the model. A field without a column is in amber: choose a column or **The same text for all**.
+
+Fioca says which rows are incomplete: there the field stays written in the letter, or tick **Skip the incomplete rows**. **See the first** shows the text. **Create N letters** writes a Word file for each row in the folder you pick, or with **One Word file, a letter on each page** a single file (not when a field is in the header). Style, tables and pictures stay; dates and amounts come out as you see them in the sheet. Nothing is ever written over.
+
+Limits: only from the computer's window (Mac and Windows), up to 1,000 rows; the first visible sheet with rows is used.
+
 ### Comparing two documents
 
 Attach two files and tap **Compare**: the removed and added sentences show beside the chat, with arrows to move from change to change. No model is used, so it is instant and exact. The first attachment is the “before”.
@@ -148,4 +156,6 @@ They stay in the chat, so they stay in the copies too. **Quiz me:** under each q
 - **Today’s cards:** in **More** in the sidebar, on the phone too, for those who have study cards. One deck with the cards of all the chats: first those due today, then up to 10 never seen, with **I knew it** and **Review again**.
 - **When they come back:** every card you answer, under the reply too, has its day, worked out by the FSRS method: further each time you know it, tomorrow when you do not. Cards already being reviewed keep their day. In the chat menu, **Due for review today · N** opens only today’s. Temporary chats do not count; a deleted chat takes its cards away.
 - **ePub books:** an `.epub` book without protection is attached like a document or put among the documents of a project, and is read by chapters. The answer cites the chapter, and a click on “ch. 3” opens it, from the phone too. An attached book goes up to 150,000 characters; among the documents of a project up to a million, which is nearly any novel whole. Protected books (DRM) do not open, and Fioca says so.
+- **Reviewing a book:** among the [documents of a project](projects.md#project-documents), an ePub book or a PDF with a table of contents has the **Review** button. It shows today's chapter: up to ten lines (a click opens the book where it says so), the map of the chapter and up to five cards. **N cards from today** puts them in **Today’s cards**, through a chat of the project that the phone sees too; **Skip** goes on. It is one chapter a day: use the arrows and **Go on to the next now** to move on by hand. Every line and every card is looked for in the chapter, words and numbers: what is not found is dropped. The chapter is prepared when you open it, in some tens of seconds.
+  Limits: only in the computer's window (Mac and Windows) and with a model that stays on it. A PDF without a table of contents, or added before this version, has no button (add it again). A very long chapter is read only in part, and the card says so.
 - **Presentations:** attach a document, or name the subject, and ask «make me 6 slides». The card shows them in small, the first one as the cover: tap one to correct its title and points (one per line), or press **Remove this one**. **Save .pptx** writes the file, on a white background, to open and finish in PowerPoint or Keynote; it has no pictures or themes.

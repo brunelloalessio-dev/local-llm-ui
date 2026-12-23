@@ -58,6 +58,8 @@ When the answer cites a page found this way, «[pagina N]» becomes the «p. N»
 
 With Ollama on this computer and the small `embeddinggemma` model already downloaded, the model's search also finds pieces that say the thing in other words (“can I change my mind?” finds the “right of withdrawal”): Fioca prepares the numbers of the pieces while it is not writing, never during a reply and without downloading anything; without the small model the search is by words only.
 
+Of a PDF up to 600 pages are read. An ePub book, or a PDF with a table of contents, also has the [**Review**](documents.md#study) button, a chapter a day.
+
 - Fioca keeps only the **text** of the documents, on this computer, encrypted if the chats are. On the Mac a scanned PDF (made of images) is read with the Mac’s text recognition, the same one used for photos, and a PDF that already has text keeps that text. On Windows a scan has no text and is refused.
 - The documents are **not in the copies** (daily, weekly, «Scarica una copia»): keep the originals. They are in **Export my data**.
 - The model searches them **only when it stays on this computer**: with an online model the documents do not leave. With **Web** on, it asks above the answer before searching them, as for the Calendar (from the phone and in automations with Web on it does not search them).

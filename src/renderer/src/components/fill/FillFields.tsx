@@ -62,6 +62,7 @@ export function FillFields() {
         {words.rows(sheet.rows)}
         {holes.length > 0 && <span className="text-amber-100/80"> · {words.holes(holes.length, list)}</span>}
       </p>
+      {sheet.hidden > 0 && <p className="text-xs text-white/70">{words.hidden(sheet.hidden)}</p>}
       {holes.length > 0 && !plan.skip && <p className="text-xs text-white/70">{words.holesNote}</p>}
       {plan.sources.includes(null) && <p className="text-xs text-white/70">{words.unpaired}</p>}
     </div>

@@ -22,11 +22,16 @@ export const fill: Testi['fill'] = {
   sameText: (field) => `Text for ${field}`,
   rows: (rows) => (rows === 1 ? '1 row' : `${rows} rows`),
   holes: (count, list) => (count === 1 ? `1 incomplete: row ${list}` : `${count} incomplete: rows ${list}`),
+  hidden: (count) =>
+    count === 1
+      ? '1 row is hidden in the sheet: it gets no letter.'
+      : `${count} rows are hidden in the sheet: they get no letter.`,
   holesNote: 'Where a value is missing the field stays written in the letter, so that you see it.',
   unpaired: 'A field without a column stays as it is in the letter.',
   skip: 'Skip the incomplete rows',
   together: 'One Word file, a letter on each page',
-  notTogether: 'One Word file for each row: some field is in the header, which is the same for all in one file.',
+  notTogether:
+    'One Word file for each row: this template has fields in the header, notes or a different first page, which would not come out right in one file.',
   create: (count) => (count === 1 ? 'Create 1 letter' : `Create ${count} letters`),
   creating: 'Creating the letters…',
   preview: 'See the first',
@@ -34,7 +39,9 @@ export const fill: Testi['fill'] = {
   previewNote: 'Only the text: the Word file keeps its style, tables and pictures.',
   made: (count, where) => (count === 1 ? `1 letter created in “${where}”.` : `${count} letters created in “${where}”.`),
   failed: (count) =>
-    count ? `I stopped after ${count} letters: check the space on the disk.` : 'The letters could not be created.',
+    count
+      ? `I stopped after ${count === 1 ? '1 letter' : `${count} letters`}: check the space on the disk.`
+      : 'The letters could not be created.',
   problems: {
     unreadable: 'I cannot open this file.',
     noFields: 'I find no fields in this Word file. Write them in brackets: [Name] or {{Name}}.',

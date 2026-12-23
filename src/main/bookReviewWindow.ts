@@ -170,6 +170,8 @@ function close(book: Book | null, key: unknown, how: unknown): ReviewProblem | u
   const words = computerTexts().bookReview
   const name = book.document.name.replace(/\.[a-z\d]+$/i, '')
   const chat = chatOf(book, words.chat(name))
+  // ! Its two messages would land in the middle of the answer being written there.
+  if (replyInProgress()?.conversationId === chat.id) return 'busy'
   const now = Date.now()
   const asked = words.asked(chapter.title)
   const said = words.cardsReady(review.cards.length, chapter.title)

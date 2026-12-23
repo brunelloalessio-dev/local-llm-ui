@@ -25,10 +25,16 @@ export const fieldKey = (name: string): string =>
 export type Template = {
   /** The names of the fields, as they are written the first time, in the order of the document. */
   fields: string[]
-  /** Whether some of them are in a header, a footer or a note, which one file has only once. */
-  around: boolean
+  /** Whether each letter needs a file of its own: something in this one is there once for the whole file. */
+  apart: boolean
   files: [name: string, content: string | Uint8Array][]
 }
+
+/**
+ * What cannot be repeated in one file: notes, which are numbered once; a first page of its own, which only the first
+ * letter would have; the record of a change to the pages.
+ */
+const SINGLE = /<w:(?:footnoteReference|endnoteReference|titlePg|sectPrChange)\b/
 
 /** The fields of a text, with where they are. */
 const fieldsIn = (text: string) =>
@@ -51,7 +57,7 @@ export async function openTemplate(file: Uint8Array): Promise<Template> {
   if (!read.names.includes('word/document.xml')) throw new Error('Not a Word document')
   const files: Template['files'] = []
   const found = new Map<string, string>()
-  let around = false
+  let apart = false
   // The body first: its fields come first in the list.
   const names = [...read.names].sort((a, b) => Number(b === 'word/document.xml') - Number(a === 'word/document.xml'))
   for (const name of names) {
@@ -61,15 +67,18 @@ export async function openTemplate(file: Uint8Array): Promise<Template> {
     }
     const xml = await read(name)
     files.push([name, xml])
+    if (name === 'word/document.xml' && SINGLE.test(xml)) apart = true
+    if (name === 'word/document.xml' && xml.split('<w:sectPr').length > 2) apart = true
     for (const pieces of sentences(xml))
       for (const field of fieldsIn(decode(pieces.map(({ start, end }) => xml.slice(start, end)).join('')))) {
         if (!found.has(fieldKey(field.name))) found.set(fieldKey(field.name), field.name)
-        if (name !== 'word/document.xml') around = true
+        // A header or a footer is the same on every page of a file.
+        if (name !== 'word/document.xml') apart = true
       }
   }
   // Word wants the list of the parts first, where it was.
   files.sort((a, b) => read.names.indexOf(a[0]) - read.names.indexOf(b[0]))
-  return { fields: [...found.values()].slice(0, TEMPLATE_FIELDS_MAX), around, files }
+  return { fields: [...found.values()].slice(0, TEMPLATE_FIELDS_MAX), apart, files }
 }
 
 /** A value as the content of a `w:t`; a new line in the cell is one in the document. */
@@ -134,12 +143,12 @@ export function filledText({ files }: Template, values: Map<string, string>): st
     .join('\n')
 }
 
-/** What must be only once in a file, taken out of the second copy on: bookmarks, and the names Word gives to paragraphs. */
+/** What must be only once in a file, taken out of the second copy on: bookmarks, comments, and the names Word gives to paragraphs. */
 const once = (xml: string, copy: number): string =>
   copy === 0
     ? xml
     : xml
-        .replace(/<w:bookmark(?:Start|End)\b[^>]*\/>/g, '')
+        .replace(/<w:(?:bookmark(?:Start|End)|commentRange(?:Start|End)|commentReference)\b[^>]*\/>/g, '')
         .replace(/\sw14:(?:paraId|textId)="[^"]*"/g, '')
         .replace(
           /(<wp:docPr\b[^>]*?\sid=")(\d+)"/g,
@@ -149,21 +158,25 @@ const once = (xml: string, copy: number): string =>
 /** Makes the first paragraph of a copy start on a new page. A table cannot: a small empty paragraph goes before it. */
 function onNewPage(xml: string): string {
   const turn = '<w:pageBreakBefore/>'
-  const first = /^\s*<w:p(?:\s[^>]*)?>/.exec(xml)
+  const first = /^\s*<w:p(?:\s[^>]*?)?(\/?)>/.exec(xml)
   if (!first)
     return `<w:p><w:pPr>${turn}<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>${xml}`
-  const rest = xml.slice(first[0].length)
-  const look = /^\s*<w:pPr>((?:<w:pStyle\b[^>]*\/>|<w:keepNext\b[^>]*\/>|<w:keepLines\b[^>]*\/>)*)/.exec(rest)
-  // The order of what is inside `pPr` is fixed: Word refuses a file that changes it.
-  return look
-    ? `${first[0]}<w:pPr>${look[1]}${turn}${rest.slice(look[0].length)}`
-    : `${first[0]}<w:pPr>${turn}</w:pPr>${rest}`
+  // An empty paragraph is one tag alone: it is opened to put something in.
+  if (first[1]) return `${first[0].replace(/\s*\/>$/, '>')}<w:pPr>${turn}</w:pPr></w:p>${xml.slice(first[0].length)}`
+  const rest = xml.slice(first[0].length).replace(/^\s*<w:pPr\s*\/>/, '')
+  const look = /^\s*<w:pPr>([\s\S]*?)<\/w:pPr>/.exec(rest)
+  if (!look) return `${first[0]}<w:pPr>${turn}</w:pPr>${rest}`
+  // One that says it already, on or off, is said again here. The order of what is inside `pPr` is fixed: Word refuses a
+  // file that changes it.
+  const own = look[1].replace(/<w:pageBreakBefore\b[^>]*\/>/, '')
+  const [before] = /^(?:\s*<w:(?:pStyle|keepNext|keepLines)\b[^>]*\/>)*/.exec(own) ?? ['']
+  return `${first[0]}<w:pPr>${before}${turn}${own.slice(before.length)}</w:pPr>${rest.slice(look[0].length)}`
 }
 
 /**
  * One Word file with a copy for each row, each on a new page.
  *
- * ! Only for a template whose fields are all in the body: headers and notes are there once for the whole file.
+ * ! Not for a template with `apart`: what it has only once would be wrong, or would break the file.
  *
  * @param template - the template
  * @param rows - the values of each row, by `fieldKey`

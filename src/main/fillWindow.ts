@@ -26,7 +26,9 @@ import { sheetRows } from './sheetRows'
 
 /** The two files as they were read. A later change on the disk does not reach a work already begun. */
 let word: { name: string; path: string; template: Template } | null = null
-let sheet: { name: string; columns: string[]; rows: string[][]; numbers: number[] } | null = null
+let sheet: { name: string; columns: string[]; rows: string[][]; numbers: number[]; hidden: number } | null = null
+/** Grows each time a file is read. */
+let revision = 0
 
 /** The rows without a value in each column. */
 const holesOf = ({ columns, rows }: NonNullable<typeof sheet>): number[][] =>
@@ -35,14 +37,16 @@ const holesOf = ({ columns, rows }: NonNullable<typeof sheet>): number[][] =>
 /** What the window sees now. */
 function state(problem?: FillProblem): FillState {
   return {
-    word: word && { name: word.name, fields: word.template.fields, around: word.template.around },
+    word: word && { name: word.name, fields: word.template.fields, apart: word.template.apart },
     sheet: sheet && {
       name: sheet.name,
       columns: sheet.columns,
       rows: sheet.rows.length,
       empty: holesOf(sheet),
-      numbers: sheet.numbers
+      numbers: sheet.numbers,
+      hidden: sheet.hidden
     },
+    revision,
     paired: word && sheet ? pairFields(word.template.fields, sheet.columns) : [],
     ...(problem && { problem })
   }
@@ -70,6 +74,7 @@ async function pickWord(window: WebContents): Promise<FillState> {
     const template = await openTemplate(new Uint8Array(await readFile(path)))
     if (!template.fields.length) return state('noFields')
     word = { name: basename(path), path, template }
+    revision += 1
     return state()
   } catch {
     return state('unreadable')
@@ -83,14 +88,15 @@ async function pickSheet(window: WebContents): Promise<FillState> {
   try {
     if ((await stat(path)).size > FILE_MAX) return state('tooBig')
     const csv = extname(path).toLowerCase() === '.csv'
-    const read = await sheetRows(new Uint8Array(await readFile(path)), csv, computerLanguage())
+    const { rows: read, hidden, cut } = await sheetRows(new Uint8Array(await readFile(path)), csv, computerLanguage())
     const [head = [], ...rows] = read.map(({ cells }) => cells)
     if (!rows.length) return state('noRows')
-    if (rows.length > TEMPLATE_ROWS_MAX) return state('tooBig')
+    if (cut || rows.length > TEMPLATE_ROWS_MAX) return state('tooBig')
     // Columns after the last one with a name, or a value, are only the edge of the sheet.
     const width = Math.max(...[head, ...rows].map((row) => row.map((cell) => cell !== '').lastIndexOf(true) + 1))
     const columns = head.slice(0, width).map((name, index) => name || computerTexts().fill.column(index + 1))
-    sheet = { name: basename(path), columns, rows, numbers: read.slice(1).map(({ number }) => number) }
+    sheet = { name: basename(path), columns, rows, numbers: read.slice(1).map(({ number }) => number), hidden }
+    revision += 1
     return state()
   } catch {
     return state('unreadable')
@@ -109,12 +115,15 @@ function freePath(folder: string, name: string, taken: Set<string>): string {
 }
 
 /** Writes one Word with every letter, where the person says. */
-async function createTogether(window: WebContents, values: Map<string, string>[]): Promise<FillResult> {
-  if (!word) return null
+async function createTogether(
+  window: WebContents,
+  { name, path: from, template }: NonNullable<typeof word>,
+  values: Map<string, string>[]
+): Promise<FillResult> {
   const title = computerTexts().fill
   const options = {
     title: title.saveTitle,
-    defaultPath: join(dirname(word.path), `${basename(word.name, extname(word.name))} - ${title.all}.docx`),
+    defaultPath: join(dirname(from), `${basename(name, extname(name))} - ${title.all}.docx`),
     filters: [{ name: 'Word', extensions: ['docx'] }]
   }
   const parent = BrowserWindow.fromWebContents(window)
@@ -123,7 +132,7 @@ async function createTogether(window: WebContents, values: Map<string, string>[]
   const named = /\.docx$/i.test(picked.filePath) ? picked.filePath : `${picked.filePath}.docx`
   // ! Never over something that is there, the template first of all, even if the dialog was told to.
   const path = existsSync(named) ? freePath(dirname(named), basename(named, extname(named)), new Set()) : named
-  await writeFile(path, filledTogether(word.template, values), { flag: 'wx' })
+  await writeFile(path, filledTogether(template, values), { flag: 'wx' })
   return { made: values.length, where: basename(path) }
 }
 
@@ -163,7 +172,6 @@ const rowsFor = ({ sources, skip }: FillPlan, from: NonNullable<typeof sheet>): 
   return from.rows.filter((_, index) => !left.has(index))
 }
 
-ipcMain.handle('fill:state', () => state())
 ipcMain.handle('fill:pick-word', (event) => pickWord(event.sender))
 ipcMain.handle('fill:pick-sheet', (event) => pickSheet(event.sender))
 ipcMain.handle('fill:preview', (_event, planValue: unknown, row: unknown): string => {
@@ -174,15 +182,21 @@ ipcMain.handle('fill:preview', (_event, planValue: unknown, row: unknown): strin
 ipcMain.handle('fill:create', async (event, planValue: unknown): Promise<FillResult> => {
   const plan = word && planFrom(planValue, word.template.fields.length)
   if (!word || !sheet || !plan) return null
-  const { fields, around } = word.template
+  const { fields, apart } = word.template
   const rows = rowsFor(plan, sheet)
   if (!rows.length) return null
   const values = rows.map((row) => valuesOf(fields, plan.sources, row))
   try {
-    return await (plan.together && !around
-      ? createTogether(event.sender, values)
+    return await (plan.together && !apart
+      ? createTogether(event.sender, word, values)
       : createEach(event.sender, rows, values))
   } catch {
     return { made: 0, where: '', failed: true }
   }
+})
+
+// ! The files are let go with the sheet: corrected and picked again, they are read again.
+ipcMain.on('fill:close', () => {
+  word = null
+  sheet = null
 })

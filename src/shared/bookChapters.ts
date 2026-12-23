@@ -48,7 +48,7 @@ export function chaptersOf(doc: { text: string; outline?: OutlineLine[] }): Chap
     const titles = bookTitles(doc.text)
     return pages
       .map(({ page, text }) => ({
-        title: titles.get(page) ?? text.split('\n')[0].slice(0, CHAPTER_TITLE_MAX),
+        title: oneLine(titles.get(page) ?? text.split('\n')[0], CHAPTER_TITLE_MAX),
         from: page,
         text
       }))
