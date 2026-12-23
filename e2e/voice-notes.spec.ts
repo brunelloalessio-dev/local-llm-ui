@@ -83,12 +83,14 @@ test('from the phone a voice note is read by the computer', async ({ fioca }) =>
   for (const name of ['python', 'resources', 'out', 'node_modules', 'package.json'])
     symlinkSync(resolve(name), join(root, name))
   const helper = join(native, 'dictation-helper')
-  // It checks the sound arrived whole: an Ogg file starts with these letters.
-  writeFileSync(helper, `#!/bin/sh\n[ "$(head -c 4 "$3")" = OggS ] && echo '{"text":"Porta il contratto"}'\n`)
+  // It checks the sound arrived whole, turned into WAV by the phone: such a file starts with these letters.
+  const answer = '{"text":"Porta il contratto","times":[[0,0.2]]}'
+  writeFileSync(helper, `#!/bin/sh\n[ "$(head -c 4 "$3")" = RIFF ] && echo '${answer}'\n`)
   chmodSync(helper, 0o755)
   await fioca.app.evaluate(({ app }, folder) => {
     app.getAppPath = () => folder
   }, root)
+  await fioca.window.evaluate(() => (window as any).lume.saveSettings({ keepVoiceNotes: true }))
   const browser = await webkit.launch()
   try {
     const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })
@@ -99,6 +101,17 @@ test('from the phone a voice note is read by the computer', async ({ fioca }) =>
     await phone.getByRole('button', { name: /^Leggi WhatsApp Audio/ }).tap()
     await expect(phone.getByRole('dialog')).toContainText('Porta il contratto')
     if (process.env.SHOT) await phone.screenshot({ path: `${process.env.SHOT}/voice-phone.png` })
+    await phone.keyboard.press('Escape')
+    await phone.locator('#messaggio').fill('Cosa dice?')
+    await phone.getByRole('button', { name: 'Invia' }).tap()
+    // The sound stays on the computer, and the phone is told nothing about where.
+    const data = await fioca.app.evaluate(({ app }) => app.getPath('userData'))
+    await expect
+      .poll(() => readdirSync(join(data, 'meetings')).filter((name) => name.startsWith('voice-')).length)
+      .toBe(1)
+    await expect(phone.getByRole('button', { name: /^Riascolta/ })).toHaveCount(0)
+    await fioca.window.getByRole('button', { name: /^WhatsApp Audio/ }).click()
+    await expect(fioca.window.getByRole('button', { name: /^Riascolta da 0:00: Porta il contratto/ })).toBeVisible()
   } finally {
     await browser.close()
   }

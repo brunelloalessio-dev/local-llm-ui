@@ -59,8 +59,13 @@ async function askComputer(bytes: Uint8Array, extension: string, texts: Testi['a
  */
 async function audioText(file: File, texts: Testi['allegati']): Promise<{ text: string; times?: SpokenTimes }> {
   if (file.size > AUDIO_MAX) throw new Error(texts.audioIlleggibile)
-  const bytes = new Uint8Array(await file.arrayBuffer())
-  const extension = file.name.split('.').pop()?.toLowerCase() || ''
+  let bytes = new Uint8Array(await file.arrayBuffer())
+  let extension = file.name.split('.').pop()?.toLowerCase() || ''
+  // Another device sends a voice note as WAV: the computer keeps that sound, to play it from the text.
+  if (!window.lume.transcribeAudio && isVoiceNoteName(file.name) && bytes.length <= VOICE_DECODE_MAX) {
+    const plain = await toWav(bytes)
+    if (plain && plain.length <= VOICE_NOTE_MAX) [bytes, extension] = [plain, 'wav']
+  }
   let answer = await askComputer(bytes, extension, texts)
   if ('error' in answer && answer.error === 'unsupported' && extension !== 'wav' && bytes.length <= VOICE_DECODE_MAX) {
     const plain = await toWav(bytes)

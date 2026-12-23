@@ -295,6 +295,8 @@ export const VOICE_NOTE_MAX = 16 * 1024 * 1024
 export const VOICE_DECODE_MAX = 30 * 1024 * 1024
 /** Most recordings read together into one attachment. */
 export const VOICE_NOTES_MAX = 30
+/** Sound of the voice notes of other devices kept in memory until their message arrives, in bytes. */
+export const VOICE_HELD_BYTES_MAX = 64 * 1024 * 1024
 /** Audio files transcribed in one pass over a folder; the others wait for the next pass. */
 export const FOLDER_AUDIO_MAX = 5
 /** Time spent transcribing in one pass over a folder, in milliseconds. */

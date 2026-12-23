@@ -3,6 +3,7 @@ import { asksVoiceReply, VOICE_REPLY_NOTE } from '../../shared/voiceReply'
 import { recurringNote } from '../../shared/recurring'
 import { menuNote } from '../../shared/weekMenu'
 import { namedInMessage, offerableProcedures, procedureHint } from '../../shared/procedureChoice'
+import { withHeldVoice } from '../storage/heldVoice'
 import { withTakenBack } from '../storage/recordings'
 import { documentBudget, tooLong } from '../../shared/documentParts'
 import { attachmentsOf, photosOf, withAttachments, withPhotos } from '../../shared/attachments'
@@ -111,7 +112,7 @@ export function prepareTurn(
     at: Date.now(),
     content: text,
     ...withPhotos(sentPhotos),
-    ...withAttachments(withTakenBack(conversation.id, documents)),
+    ...withAttachments(withHeldVoice(withTakenBack(conversation.id, documents))),
     ...(procedure ? { procedure: { id: procedure.id, nome: procedure.nome } } : {})
   }
   const draft: UiMessage = {

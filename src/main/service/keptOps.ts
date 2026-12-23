@@ -1,6 +1,7 @@
 import type { OperationName } from '../../shared/operations'
 import { transcribeVoiceNote } from '../audioText'
 import { translateLine } from '../faceToFace'
+import { holdHeard } from '../storage/heldVoice'
 import { keepThing, keptEntries, keptThing, renameKept, saveKeptSheet, takeAwayKept } from '../kept'
 import { computerTexts } from '../language'
 import type { Handler } from './common'
@@ -14,8 +15,9 @@ export function keptOps(): Partial<Record<OperationName, Handler>> {
   return {
     // Reads and writes nothing: a sentence in, its translation out.
     traduciFrase: (body) => translateLine(body.text, body.from, body.to),
-    // The same: a recording in, its words out.
-    trascriviVocale: (body) => transcribeVoiceNote(body.audio, body.extension, body.locale),
+    // The same: a recording in, its words out. The sound waits in memory for the message, if it is to be kept.
+    trascriviVocale: async (body) =>
+      holdHeard(body.audio, await transcribeVoiceNote(body.audio, body.extension, body.locale)),
     leggiRaccolta: () => keptEntries(),
     apriTenuta: (body) => keptThing(body.id),
     tieni: (body) => {
