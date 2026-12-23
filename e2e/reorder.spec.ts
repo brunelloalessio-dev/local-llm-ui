@@ -16,19 +16,25 @@ test.use({
   }
 })
 
-/** Drags a grip onto another row, a few steps at a time as a hand does. */
-async function drag(window: Page, grip: Locator, target: Locator) {
+/**
+ * Drags a grip onto another row, a few steps at a time as a hand does, and lets go once the app says the row is at
+ * that place.
+ */
+async function drag(window: Page, grip: Locator, target: Locator, place: string) {
   await grip.hover()
   const from = (await grip.boundingBox())!
   const to = (await target.boundingBox())!
   await window.mouse.down()
   await window.mouse.move(from.x + 4, from.y + from.height / 2 + 8, { steps: 3 })
   await window.mouse.move(from.x + 4, to.y + to.height / 2, { steps: 10 })
-  // The rows step aside a moment after the pointer: let go at once, a slow computer leaves the row one place short
-  // (seen on Windows on 22/12/2026). The small move makes it look again from where the rows are now.
-  await window.waitForTimeout(250)
-  await window.mouse.move(from.x + 4, to.y + to.height / 2 - 2, { steps: 2 })
-  await window.waitForTimeout(100)
+  // ! The rows step aside a moment after the pointer, later on a slow computer: let go after a fixed time, the row was one
+  // place short on Windows (22 and 23/12/2026). Each small move makes it look again from where the rows are now.
+  let nudge = 0
+  await expect(async () => {
+    nudge = nudge ? 0 : 2
+    await window.mouse.move(from.x + 4, to.y + to.height / 2 - nudge)
+    await expect(window.getByText(place)).toBeAttached({ timeout: 300 })
+  }).toPass({ timeout: 15_000 })
   await window.mouse.up()
 }
 
@@ -43,7 +49,7 @@ test('a project is moved by its grip, and a chat still goes into a project', asy
   for (const folder of await folders.all()) await folder.click()
   await list.getByText('Viaggi').hover()
   if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/reorder.png` })
-  await drag(window, list.getByRole('button', { name: 'Sposta «Viaggi»' }), folders.first())
+  await drag(window, list.getByRole('button', { name: 'Sposta «Viaggi»' }), folders.first(), 'Posto 1 di 3.')
   await expect(folders).toHaveText(['Viaggi', 'Casa', 'Lavoro'])
   await window.reload()
   await expect(folders).toHaveText(['Viaggi', 'Casa', 'Lavoro'])
@@ -101,7 +107,7 @@ test('on the phone the grips are always there, and a finger moves a project', as
     // A finger on the grip must not scroll the list or pull the menu.
     await expect(grip).toHaveCSS('touch-action', 'none')
     if (process.env.SHOT) await phone.screenshot({ path: `${process.env.SHOT}/reorder-phone.png` })
-    await drag(phone, grip, folders.last())
+    await drag(phone, grip, folders.last(), 'Posto 3 di 3.')
     await expect(folders).toHaveText(['Lavoro', 'Viaggi', 'Casa'])
     await expect(fioca.window.getByRole('button', { name: /^(Casa|Lavoro|Viaggi)$/ })).toHaveText([
       'Lavoro',
