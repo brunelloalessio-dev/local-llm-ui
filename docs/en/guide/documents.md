@@ -23,6 +23,7 @@ After a question such as «where do I click to…» on a photographed window, un
 The camera button, beside the **+**, is for the papers that arrive. On the phone it opens the camera; in the computer's window you pick photos already taken (up to 4). Fioca says what the paper is.
 
 - For a **letter** or a **bill** it writes what it says, the amount, by when and what to do. The date sits next to the piece of photo it comes from: check it and correct it. Below are **Remind me**, **Put in the project** and **Reply**.
+- Of a **pagoPA notice** (an Italian payment notice) it also reads the QR code, only if the computer is a Mac: the amount is the exact one of the code, and below it are the **notice code**, to copy in your bank’s app, and the tax code of the office. Fioca pays nothing. If the sheet has several codes, as with instalments, it uses only the one with the amount read on the paper. The amount can change after printing: the one you see when you pay is the right one.
 - A **receipt** opens the [receipt and warranty card](home.md#receipts-and-warranties), a **business card** the [contact card](home.md#saving-a-contact).
 - A **table**, printed or handwritten, becomes a card; with **Open as sheet** you correct it. It also works by attaching the photo and asking “Turn this photo into a table”. Numbers are read twice: those that do not match are amber until you correct them or press **It is right**.
 

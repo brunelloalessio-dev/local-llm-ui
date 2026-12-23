@@ -55,6 +55,14 @@ export const paper = {
     right: 'È giusta'
   },
   amount: 'Importo in euro',
+  /** The notice read from its QR code: Fioca shows it, and never pays. */
+  notice: {
+    exact: 'Importo preso dal codice QR pagoPA.',
+    code: 'Codice avviso pagoPA',
+    creditor: 'Codice fiscale dell’ente',
+    copy: 'Copia il codice avviso',
+    copied: 'Copiato'
+  },
   byWhen: 'Entro quando',
   sameDay: 'Controlla che sia la stessa data.',
   noDay: 'Non ho trovato una data. Se c’è, scrivila tu.',

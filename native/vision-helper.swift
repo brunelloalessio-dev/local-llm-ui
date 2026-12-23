@@ -2,10 +2,12 @@
 // Usage:
 //   vision-helper text <image file>...          JPEG or PNG; one text per file, in the order given
 //   vision-helper lines <image file>...         the same, line by line with where each one is
+//   vision-helper codes <image file>...         what the QR codes of each picture hold
 //   vision-helper pdf <file.pdf> <max pages>    a PDF with no text layer; one text per page
 // Prints one JSON object on stdout: {"pages":["text of the first", …]} or, for a PDF,
 // {"pages":[…],"total":N}. A bad request prints {"error":"bad-args"}.
 // For `lines` a page is a list of {"text":"…","box":[x,y,width,height]}, in parts of the picture from its top left.
+// For `codes` a page is a list of texts.
 // ! A picture or a page that cannot be opened or read gives an empty text: the caller decides what that means.
 import AppKit
 import Foundation
@@ -55,6 +57,15 @@ func recognizeLines(_ path: String) -> [[String: Any]] {
         let box = found.boundingBox
         return ["text": text, "box": [box.minX, 1 - box.maxY, box.width, box.height].map(Double.init)]
     }
+}
+
+/// What the QR codes of a picture on disk hold.
+func readCodes(_ path: String) -> [String] {
+    guard let image = load(path) else { return [] }
+    let request = VNDetectBarcodesRequest()
+    request.symbologies = [.qr]
+    do { try VNImageRequestHandler(cgImage: image, options: [:]).perform([request]) } catch { return [] }
+    return (request.results ?? []).compactMap(\.payloadStringValue)
 }
 
 /// One page drawn large enough that small print stays readable, on a white page. Same longest
@@ -111,6 +122,10 @@ if command == "text" {
 if command == "lines" {
     guard arguments.count > 1 else { finish(["error": "bad-args"]) }
     finish(["pages": arguments.dropFirst().map(recognizeLines)])
+}
+if command == "codes" {
+    guard arguments.count > 1 else { finish(["error": "bad-args"]) }
+    finish(["pages": arguments.dropFirst().map(readCodes)])
 }
 if command == "pdf" {
     guard arguments.count == 3, let maxPages = Int(arguments[2]), (1...120).contains(maxPages) else {

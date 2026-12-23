@@ -9,6 +9,7 @@ import { centsText, readAmount } from './expenses'
 import { PAPER_WORDS } from './deadlines'
 import { PAPER_NAME_MAX, PAPER_SAYS_MAX, PAPER_TEXT_MAX } from './limits'
 import { photoBoxFrom, type PhotoBox } from './paperLines'
+import { inFours, noticeFrom, type PagoPaNotice } from './pagoPa'
 import { boundedText, cutText, isObject, oneLine, realDay } from './validate'
 
 /** What a paper can be, with the word the model answers. */
@@ -46,6 +47,8 @@ export type PaperCard = PaperFacts & {
   photo: number
   box?: PhotoBox
   doubts?: Doubts
+  /** From the pagoPA code on the paper: the sum is then the exact one. */
+  notice?: PagoPaNotice
   /** The words read on the paper, which go in the document. */
   text: string
   /** Once put in a project: which, and the name of the document. */
@@ -259,6 +262,10 @@ export const isLegal = ({ name, says }: Pick<PaperCard, 'name' | 'says'>): boole
 /** A day as it is written on paper. @example paperDay('2027-01-15') // '15/01/2027' */
 export const paperDay = (day: string): string => day.split('-').reverse().join('/')
 
+/** The two codes that pay a notice, in words. */
+const noticeWords = ({ code, creditor }: PagoPaNotice): string =>
+  `Codice avviso pagoPA: ${inFours(code)}. Codice fiscale dell’ente: ${creditor}.`
+
 /**
  * The document a paper becomes in a project. ! The first lines hold the date the person confirmed, in the words the
  * deadlines look for (`documentDeadlines`).
@@ -266,14 +273,20 @@ export const paperDay = (day: string): string => day.split('-').reverse().join('
  * @param card - as it was corrected
  * @returns the text
  */
-export function paperText(card: PaperFacts & Pick<PaperCard, 'kind' | 'text'>): string {
-  const { kind, name, from, says, todo, day, cents, text } = card
+export function paperText(card: PaperFacts & Pick<PaperCard, 'kind' | 'text' | 'notice'>): string {
+  const { kind, name, from, says, todo, day, cents, text, notice } = card
   const head = [
     `${name}${from && ` · ${from}`}.`,
     day && (kind === 'bill' ? `Da pagare entro il ${paperDay(day)}.` : `Scadenza: ${paperDay(day)}.`),
     cents !== null && `Importo: ${centsText(cents)} euro.`
   ]
-  return [head.filter(Boolean).join(' '), says, todo, text.trim() && `${PAPER_WORDS}\n${text.trim()}`]
+  return [
+    head.filter(Boolean).join(' '),
+    says,
+    todo,
+    notice && noticeWords(notice),
+    text.trim() && `${PAPER_WORDS}\n${text.trim()}`
+  ]
     .filter(Boolean)
     .join('\n\n')
 }
@@ -289,7 +302,8 @@ export const paperForModel = (card: PaperCard): string =>
     `${card.name}${card.from && ` da ${card.from}`}. ${card.says}`,
     card.todo && `Da fare: ${card.todo}`,
     card.day ? `Entro il ${paperDay(card.day)}${card.doubts?.day ? ' (data da controllare)' : ''}.` : card.words,
-    card.cents !== null && `Importo: ${centsText(card.cents)} euro${card.doubts?.cents ? ' (da controllare)' : ''}.`
+    card.cents !== null && `Importo: ${centsText(card.cents)} euro${card.doubts?.cents ? ' (da controllare)' : ''}.`,
+    card.notice && noticeWords(card.notice)
   ]
     .filter(Boolean)
     .join('\n')
@@ -319,7 +333,7 @@ export function receivedNumbers(value: unknown): { day: string; cents: number | 
 export function paperFrom(value: unknown): PaperCard | undefined {
   if (!isObject(value) || (value.kind !== 'letter' && value.kind !== 'bill')) return undefined
   if (value.cents !== null && !isCents(value.cents)) return undefined
-  const [box, doubts] = [photoBoxFrom(value.box), doubtsFrom(value.doubts)]
+  const [box, doubts, notice] = [photoBoxFrom(value.box), doubtsFrom(value.doubts), noticeFrom(value.notice)]
   const [projectId, document] = [boundedText(value.projectId, 80), oneLine(value.document, 200)]
   const reminded = realDay(value.reminded)
   return {
@@ -335,6 +349,7 @@ export function paperFrom(value: unknown): PaperCard | undefined {
     text: cutText(value.text, PAPER_TEXT_MAX),
     ...(box && { box }),
     ...(doubts && { doubts }),
+    ...(notice && { notice }),
     ...(projectId && { projectId }),
     ...(document && { document }),
     ...(reminded && { reminded })

@@ -36,6 +36,9 @@ export const TABLE_TIMEOUT_MS = 240_000
 export const TABLE_VIEW_ROWS = 8
 /** Lines read on one photo of a paper: a page full of small print has fewer. */
 export const PAPER_LINES_MAX = 600
+/** QR codes read on the photos of a paper (a notice with instalments has one each), and the longest one kept. */
+export const PHOTO_CODES_MAX = 40
+export const PHOTO_CODE_CHARS_MAX = 300
 /** What a meeting left to do: things of each kind, longest one, longest quote, name or day of one, summary of a part, time to read it. */
 export const MINUTES_EACH = 20
 export const MINUTES_WHAT_MAX = 160

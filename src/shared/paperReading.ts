@@ -4,6 +4,7 @@
  */
 import { billTotal } from './bills'
 import { amountsIn, settle, type Doubts } from './doubleReading'
+import { noticeOf, type PagoPaNotice } from './pagoPa'
 import type { PaperFacts } from './paper'
 import { linesText, whereDay, type PaperLine, type PhotoBox } from './paperLines'
 import { readReceipt } from './warranty'
@@ -53,6 +54,24 @@ export function checkedFacts(
     ...(place && { box: place.box }),
     ...kept(cents.doubt, doubted)
   }
+}
+
+/**
+ * Puts on a paper the notice of its pagoPA code: the sum is then the one of the code, and there is no doubt about it.
+ *
+ * @param read - what was read on the paper
+ * @param payloads - what its QR codes hold
+ * @returns the same, with the notice when it is clear which one it is
+ */
+export function withNotice<T extends { cents: number | null; doubts?: Doubts }>(
+  read: T,
+  payloads: string[]
+): T & { notice?: PagoPaNotice } {
+  const found = noticeOf(payloads, read.cents)
+  if (!found) return read
+  const { doubts, ...rest } = read
+  const { cents, ...notice } = found
+  return { ...rest, cents, notice, ...kept(undefined, doubts?.day) } as T & { notice: PagoPaNotice }
 }
 
 /**

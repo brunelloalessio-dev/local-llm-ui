@@ -4,6 +4,7 @@ import { isLegal } from '../../../../shared/paper'
 import { useLanguage } from '../../language'
 import { DoubtPick } from './DoubtPick'
 import { PaperActions } from './PaperActions'
+import { PaperNotice } from './PaperNotice'
 import { PaperWhen } from './PaperWhen'
 import { usePaperView } from './paperView'
 
@@ -44,6 +45,7 @@ export function PaperCard() {
           )}
         </div>
       )}
+      {card.notice && <PaperNotice notice={card.notice} />}
       <PaperWhen />
       {card.todo && (
         <p className="mt-3 text-sm">

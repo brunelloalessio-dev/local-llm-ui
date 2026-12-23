@@ -44,6 +44,13 @@ export const paper: Testi['paper'] = {
     right: 'It is right'
   },
   amount: 'Amount in euros',
+  notice: {
+    exact: 'Amount taken from the pagoPA QR code.',
+    code: 'pagoPA notice code',
+    creditor: 'Tax code of the office',
+    copy: 'Copy the notice code',
+    copied: 'Copied'
+  },
   byWhen: 'By when',
   sameDay: 'Check that it is the same date.',
   noDay: 'I found no date. If there is one, write it yourself.',

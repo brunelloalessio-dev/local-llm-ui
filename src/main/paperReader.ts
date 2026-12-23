@@ -18,7 +18,7 @@ import {
   type PaperKind
 } from '../shared/paper'
 import { linesText, type PaperLine } from '../shared/paperLines'
-import { checkedFacts, checkedReceipt } from '../shared/paperReading'
+import { checkedFacts, checkedReceipt, withNotice } from '../shared/paperReading'
 import { checkedTable, tableRead, twiceTable, type PhotoTable } from '../shared/photoTable'
 import { parseContact } from '../shared/contact'
 import { exerciseRead, type Exercise } from '../shared/exercise'
@@ -28,7 +28,7 @@ import type { Settings } from '../shared/types'
 import { computerLanguage, computerTexts } from './language'
 import { modelSees } from './modelVision'
 import { askPhotos } from './ollama'
-import { readPhotoLines } from './visionText'
+import { readPhotoCodes, readPhotoLines } from './visionText'
 
 /** What a paper turned out to be. `other` is any paper without a card of its own. */
 export type PaperRead =
@@ -162,5 +162,6 @@ export async function readPaper(
   }
   const facts = letterFacts(raw)
   if (!facts) return null
-  return { kind, card: { kind, ...checkedFacts(facts, pages, await lookAgain(ask, pages)), text } }
+  const checked = checkedFacts(facts, pages, await lookAgain(ask, pages))
+  return { kind, card: { kind, ...withNotice(checked, await readPhotoCodes(photos)), text } }
 }

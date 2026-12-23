@@ -4,6 +4,7 @@ import { mkdtemp, rm, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { OCR_BATCH, OCR_IMAGE_MAX } from '../shared/limits'
+import { parseVisionCodes } from '../shared/pagoPa'
 import { parseVisionLines, type PaperLine } from '../shared/paperLines'
 import { boundedText } from '../shared/validate'
 import { parseVisionPages } from '../shared/visionText'
@@ -61,6 +62,19 @@ export async function readPhotoLines(photos: string[]): Promise<PaperLine[][] | 
   return parseVisionLines(await runOnFiles(helper, 'lines', files), files.length)
 }
 
+/**
+ * Reads the QR codes in the photos of a message.
+ *
+ * @param photos pictures in base64, without the `data:` part, up to `OCR_BATCH`
+ * @returns what each code holds; none if there are none, or the helper is missing (Windows) or fails
+ */
+export async function readPhotoCodes(photos: string[]): Promise<string[]> {
+  const helper = nativeHelperPath('vision-helper')
+  if (!helper || photos.length < 1 || photos.length > OCR_BATCH) return []
+  const files = photos.map((photo) => Buffer.from(photo, 'base64'))
+  return parseVisionCodes(await runOnFiles(helper, 'codes', files))
+}
+
 /** The text of some pictures. @returns one per picture, or null */
 const readTextOfFiles = async (helper: string, files: Buffer[]): Promise<string[] | null> =>
   parseVisionPages(await runOnFiles(helper, 'text', files), files.length)
@@ -73,7 +87,7 @@ const readTextOfFiles = async (helper: string, files: Buffer[]): Promise<string[
  * @param files the pictures
  * @returns what the helper printed, empty when it failed
  */
-async function runOnFiles(helper: string, command: 'text' | 'lines', files: Buffer[]): Promise<string> {
+async function runOnFiles(helper: string, command: 'text' | 'lines' | 'codes', files: Buffer[]): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'fioca-ocr-'))
   try {
     const paths = files.map((_, index) => join(dir, `${index}.img`))
