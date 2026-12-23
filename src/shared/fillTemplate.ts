@@ -87,7 +87,13 @@ export function pairFields(fields: string[], columns: string[]): FieldSource[] {
   const found = fields.map((field) => {
     const scores = columns.map((column) => likeness(field, column))
     const best = Math.max(0, ...scores)
-    const column = best > 0 && scores.filter((score) => score === best).length === 1 ? scores.indexOf(best) : -1
+    // «Nome e cognome» with a column for each: either of them alone would write half of the name.
+    const asked = wordsOf(field)
+    const halves = columns.filter(
+      (column) => wordsOf(column).length && wordsOf(column).every((word) => asked.includes(word))
+    )
+    const clear = scores.filter((score) => score === best).length === 1 && (best === 100 || halves.length < 2)
+    const column = best > 0 && clear ? scores.indexOf(best) : -1
     return { column, sure: best === 100 }
   })
   return found.map(({ column, sure }) => {

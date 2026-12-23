@@ -140,6 +140,8 @@ test('the model reads the page without the news, and the paper escapes what came
   const read = morningForModel(page.parts)
   assert.match(read, /15:00 Dentista \(Calendario · Casa\)/)
   assert.match(read, /84,20/)
+  // The two lines are kept: no name of the Contacts may be in them.
+  assert.doesNotMatch(read, /Marta/)
   assert.doesNotMatch(read, /Ignora tutto/)
   const html = paperHtml(morningPaper('Oggi', '<b>due</b> righe', page), '23 dicembre')
   assert.doesNotMatch(html, /<b>due/)

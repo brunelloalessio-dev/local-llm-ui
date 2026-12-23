@@ -193,7 +193,7 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     remind: (mark: string, before: number) => ipcRenderer.invoke('deadlines:remind', mark, before)
   },
   week: {
-    read: () => ipcRenderer.invoke('week:read')
+    read: (birthdays) => ipcRenderer.invoke('week:read', birthdays)
   },
   meetings: {
     keep: (data: Uint8Array) => ipcRenderer.invoke('meeting:keep', data),

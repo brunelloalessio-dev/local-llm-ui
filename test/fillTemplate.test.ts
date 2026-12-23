@@ -259,6 +259,19 @@ test('who was born in 1965 was not born in 2065', async () => {
   assert.equal(shownCell({ t: 'n', v: 23805, w: '1965-03-04', z: 'm/d/yy' }, 'en'), '3/4/1965')
 })
 
+test('a day with its hour keeps the order of the language and the whole year', async () => {
+  const { rows } = await readCells({
+    '!ref': 'A1:B3',
+    A1: { t: 's', v: 'Nome' },
+    B1: { t: 's', v: 'Quando' },
+    A2: { t: 's', v: 'Anna' },
+    B2: { t: 'n', v: 46461 + 10 / 24, z: 'm/d/yy h:mm' },
+    A3: { t: 's', v: 'Luca' },
+    B3: { t: 'n', v: 23805.5, z: 'm/d/yy h:mm' }
+  })
+  assert.deepEqual([rows[1].cells[1], rows[2].cells[1]], ['15/03/2027 10:00', '04/03/1965 12:00'])
+})
+
 test('an error of the sheet is a hole, and hidden rows get no letter', async () => {
   const { rows, hidden } = await readCells(
     {
@@ -298,6 +311,9 @@ test('a vague word alone pairs nothing, and one column does not write a name twi
   assert.deepEqual(pairFields(['Data'], ['Nome', 'Data nascita']), [null])
   assert.deepEqual(pairFields(['Nome', 'Cognome'], ['Nome e cognome', 'Quota']), [null, null])
   assert.deepEqual(pairFields(['Nome', 'Nome completo'], ['Nome', 'Quota']), [{ column: 0 }, null])
+  // Half a name is worse than none.
+  assert.deepEqual(pairFields(['Nome e cognome'], ['Nome', 'Cognome']), [null])
+  assert.deepEqual(pairFields(['Cognome e nome'], ['Nome', 'Cognome', 'Cognome e nome']), [{ column: 2 }])
 })
 
 test('a copy starts on a new page also after an empty paragraph, or one that already said it', async () => {

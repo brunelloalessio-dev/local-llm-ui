@@ -351,7 +351,8 @@ export type LumeApi = CardApi &
   ProjectDocumentsApi &
   /** The week sheet. Only the computer's window has it: the phone is not given the week. */
   {
-    week?: { read: () => Promise<WeekAnswer> }
+    /** `birthdays` also reads the Contacts: only the sheet of the week asks for them. */
+    week?: { read: (birthdays?: boolean) => Promise<WeekAnswer> }
   } /** A meeting recording. Only the window keeps the file and can play it back. */ & {
   meetings?: {
     keep: (data: Uint8Array) => Promise<string | null>

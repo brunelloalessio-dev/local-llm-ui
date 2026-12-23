@@ -29,9 +29,12 @@ function readingFlags(error: string | null, cut: boolean): { denied: boolean; fa
 /**
  * Events, reminders and birthdays from Monday to Sunday. Reads only: nothing is created or changed.
  *
+ * ! The Contacts are opened only for the sheet of the week: a new chat reads the week too, at every start.
+ *
+ * @param withBirthdays - whether to read the birthdays
  * @returns the week, or `here: false` away from the Mac
  */
-async function readWeek(): Promise<WeekAnswer> {
+async function readWeek(withBirthdays: boolean): Promise<WeekAnswer> {
   const now = new Date()
   const span = weekSpan(now)
   const empty = { here: true, off: false, denied: false, failed: false, cut: false, keys: span.keys, items: [] }
@@ -65,7 +68,7 @@ async function readWeek(): Promise<WeekAnswer> {
       if (!('error' in reading)) reminders = reading.items
     }
   }
-  const birthdays = await readBirthdays(span.keys)
+  const birthdays = withBirthdays ? await readBirthdays(span.keys) : { state: 'off', items: [] }
   return {
     here: true,
     off: false,
@@ -78,4 +81,4 @@ async function readWeek(): Promise<WeekAnswer> {
   }
 }
 
-ipcMain.handle('week:read', () => readWeek())
+ipcMain.handle('week:read', (_event, withBirthdays: unknown) => readWeek(withBirthdays === true))

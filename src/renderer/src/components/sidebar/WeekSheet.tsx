@@ -40,7 +40,7 @@ export function WeekSheet() {
   useEffect(() => {
     if (!read) return
     let gone = false
-    void read()
+    void read(true)
       .then((value) => {
         if (!gone) setAnswer(value)
       })

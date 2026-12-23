@@ -6,11 +6,19 @@
 
 ## Questa settimana e oggi
 
-In **Altro**, nella barra, **Questa settimana** apre i sette giorni, da lunedì a domenica, con gli eventi e i promemoria del Mac: Fioca legge soltanto, senza il modello. Altrove il foglio dice che lì non c’è. Sotto i giorni, **Dai tuoi documenti** elenca le scadenze dei prossimi due anni scritte nei documenti dei progetti: fine di polizze e contratti, rinnovi, pagamenti, l’ultimo giorno per una disdetta (dal preavviso) e la fine di una garanzia (dalla data di acquisto).
+In **Altro**, nella barra, **Questa settimana** apre i sette giorni, da lunedì a domenica, con gli eventi e i promemoria del Mac e, se li accendi, i [compleanni](#compleanni): Fioca legge soltanto, senza il modello. Altrove il foglio dice che lì non c’è. Sotto i giorni, **Dai tuoi documenti** elenca le scadenze dei prossimi due anni scritte nei documenti dei progetti: fine di polizze e contratti, rinnovi, pagamenti, l’ultimo giorno per una disdetta (dal preavviso) e la fine di una garanzia (dalla data di acquisto).
 
 Le trova Fioca, senza il modello, e solo dove il testo le dice chiaramente: qualcuna può mancare. Un clic apre il documento alla sua pagina, **Togli** la leva se è sbagliata, **Ricordamelo prima** propone un promemoria, che entra in Promemoria solo quando premi **Aggiungi** (su Windows si apre un file per il calendario). Si vedono nella finestra del computer, anche su Windows, non dal telefono.
 
 «Cosa ho oggi?» legge il Calendario solo se è acceso in Impostazioni e la chat non usa il Web. Su un iPhone il comando smette di aspettare dopo un po': per il digest apri Fioca, la chat c’è lo stesso. Dal Mac puoi anche usare l’azione **Apri URL** con `fioca://chiedi?testo=…`, che scrive la domanda senza mandarla.
+
+### Compleanni
+
+In **Impostazioni › Strumenti**, **Mostra i compleanni** è spento di partenza. Acceso, Fioca legge dai Contatti del Mac solo nomi e compleanni (la prima volta il Mac chiede il permesso) e li mostra in **Questa settimana** e in **Stamattina**: «Compie gli anni Marta Neri, 40». Se sul contatto non c'è l'anno, l'età non si dice. Chi è nato il 29 febbraio, negli anni senza il 29 compare il 28.
+
+**Scrivi gli auguri** apre una bozza corta da correggere e copiare; **Un’altra** ne mostra un'altra. Non la scrive il modello e Fioca non manda niente.
+
+Limiti: solo nella finestra del Mac. Non si tiene niente, non va al telefono né in una chat. Su Windows non c'è.
 
 ### Oggi
 
@@ -18,7 +26,7 @@ Nella chat nuova compaiono gli appuntamenti e i promemoria di oggi (sul Mac, con
 
 ## Il foglio del mattino
 
-Nella barra, **Stamattina** apre una pagina sola con gli appuntamenti e i promemoria di oggi, i promemoria in ritardo, le scadenze dei documenti dei progetti nei prossimi 14 giorni, quello che le automazioni hanno scritto oggi e una bolletta nuova (aggiunta negli ultimi 7 giorni) che costa al giorno più di quella prima. Meteo di una città e notizie del giorno ci sono solo se li accendi nel foglio, sotto **Scegli cosa mostrare**. Ogni riga dice da dove viene, e la fonte apre il documento, la chat o la pagina. **Stampa** lo stampa.
+Nella barra, **Stamattina** apre una pagina sola con gli appuntamenti e i promemoria di oggi, i promemoria in ritardo, le scadenze dei documenti dei progetti nei prossimi 14 giorni, quello che le automazioni hanno scritto oggi e una bolletta nuova (aggiunta negli ultimi 7 giorni) che costa al giorno più di quella prima. Con [**Mostra i compleanni**](#compleanni) ci sono anche quelli di oggi. Meteo di una città e notizie del giorno ci sono solo se li accendi nel foglio, sotto **Scegli cosa mostrare**. Ogni riga dice da dove viene, e la fonte apre il documento, la chat o la pagina. **Stampa** lo stampa.
 
 In cima il modello scrive due righe solo con **Scrivi due righe** o all’ora dell’automazione, e solo un modello che resta su questo computer. Le righe con un numero che nel foglio non c’è vengono buttate.
 

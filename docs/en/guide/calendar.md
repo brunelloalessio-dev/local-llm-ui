@@ -6,7 +6,7 @@
 
 ## This week and today
 
-In **More** in the sidebar, **This week** opens the seven days, Monday to Sunday, with the Mac’s events and reminders: Fioca only reads, without the model. Elsewhere the sheet says it is not there.
+In **More** in the sidebar, **This week** opens the seven days, Monday to Sunday, with the Mac’s events and reminders and, if you turn them on, the [birthdays](#birthdays): Fioca only reads, without the model. Elsewhere the sheet says it is not there.
 
 Under the days, **From your documents** lists the deadlines of the next two years written in the documents of your projects: the end of policies and contracts, renewals, payments, the last day to cancel (from the notice period) and the end of a warranty (from the day of purchase). Fioca finds them, without the model, and only where the text says so clearly: some may be missing.
 
@@ -14,13 +14,21 @@ A click opens the document at its page, **Remove** takes a wrong one away, **Rem
 
 On an iPhone the shortcut stops waiting after a while: for the digest, open Fioca, the chat is there anyway. On the Mac you can also use the **Open URL** action with `fioca://ask?text=…`, which writes the question without sending it.
 
+### Birthdays
+
+In **Settings** › **Tools**, **Show birthdays** starts off. Once on, Fioca reads only names and birthdays from the Mac’s Contacts (the Mac asks for permission the first time) and shows them in **This week** and **This morning**: “Marta Neri’s birthday, 40”. If the card has no year, the age is not said. Someone born on 29 February is shown on the 28th in the years without the 29th.
+
+**Write wishes** opens a short draft to correct and copy; **Another** shows another one. The model does not write it and Fioca sends nothing.
+
+Limits: only in the Mac’s window. Nothing is kept, and nothing goes to the phone or into a chat. On Windows there are no birthdays.
+
 ### Today
 
 A new chat shows today’s appointments and reminders (on the Mac, with Calendar or Reminders on) and what the automations wrote today: a click opens their chat. On the phone only the automations appear. No model is involved.
 
 ## The morning sheet
 
-In the sidebar, **This morning** opens a single page with today’s appointments and reminders, late reminders, the deadlines of the project documents in the next 14 days, what the automations wrote today and a new bill (added in the last 7 days) that costs more per day than the one before. The weather of a town and the day’s news are there only if you turn them on in the sheet, under **Choose what to show**. Every line says where it comes from, and the source opens the document, the chat or the page. **Print** prints it.
+In the sidebar, **This morning** opens a single page with today’s appointments and reminders, late reminders, the deadlines of the project documents in the next 14 days, what the automations wrote today and a new bill (added in the last 7 days) that costs more per day than the one before. With [**Show birthdays**](#birthdays) today’s are there too. The weather of a town and the day’s news are there only if you turn them on in the sheet, under **Choose what to show**. Every line says where it comes from, and the source opens the document, the chat or the page. **Print** prints it.
 
 The model writes two lines on top only with **Write two lines** or at the automation’s time, and only a model that stays on this computer. Lines with a figure that is not on the sheet are thrown away.
 

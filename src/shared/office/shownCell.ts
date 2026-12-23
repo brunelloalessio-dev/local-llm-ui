@@ -11,6 +11,17 @@ import type { Lingua } from '../lingue/index'
 export const SHORT_DATE = 'yyyy-mm-dd'
 /** That date, as the library names its format. */
 const SYSTEM_DATE = /^(?:m\/d\/yy(?:yy)?|yyyy-mm-dd)$/
+/** The same with the hour, which the library writes with two figures for the year whatever it is told. */
+const SYSTEM_MOMENT = /^m\/d\/yy(?:yy)? h:mm$/
+
+/** The whole year of a serial day of the sheet, from its last two figures: the nearest one, since a sheet may count from 1904. */
+function wholeYear(serial: unknown, short: number): number {
+  const near = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(serial)) * 86_400_000).getUTCFullYear()
+  const century = near - (near % 100) + (short % 100)
+  return [century - 100, century, century + 100].reduce((best, year) =>
+    Math.abs(year - near) < Math.abs(best - near) ? year : best
+  )
+}
 
 /** What is known of a cell: the text already formatted, its format, and its type («n» a number, «d» a date). */
 export type RawCell = { w?: string; v?: unknown; z?: string | number; t?: string }
@@ -58,6 +69,13 @@ export function shownCell(cell: RawCell | undefined, language: Lingua): string {
     // The short date of the system, read as `SHORT_DATE`: Excel writes it in the order of the computer.
     const [, year, month, day] = SYSTEM_DATE.test(format) ? (/^(\d{4})-(\d\d)-(\d\d)/.exec(text) ?? []) : []
     if (year) return (language === 'it' ? [day, month, year] : [Number(month), Number(day), year]).join('/')
+    const [, m, d, y, hour] = SYSTEM_MOMENT.test(format) ? (/^(\d+)\/(\d+)\/(\d+) (.+)$/.exec(text) ?? []) : []
+    if (hour) {
+      const whole = wholeYear(cell.v, Number(y))
+      return language === 'it'
+        ? `${d.padStart(2, '0')}/${m.padStart(2, '0')}/${whole} ${hour}`
+        : `${m}/${d}/${whole} ${hour}`
+    }
     return language === 'it' ? translated(text, language) : text
   }
   if (language === 'en') return text

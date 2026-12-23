@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Da pubblicare
 
+- **Mostra i compleanni:** in **Impostazioni › Strumenti**, spento di partenza; quelli dei Contatti compaiono in **Questa settimana** e **Stamattina**, con **Scrivi gli auguri** per una bozza da copiare (Fioca non manda niente). Solo sul Mac, dalla finestra; non sul telefono né su Windows.
 - **Riempi un modello Word…:** dal **+**, un Word con campi come [Nome] e un Excel o CSV danno una lettera per riga, senza usare il modello. Solo dalla finestra del computer (Mac e Windows), fino a 1.000 righe.
 - **Ripassa:** un libro ePub, o un PDF con l'indice, tra i documenti di un progetto si ripassa un capitolo al giorno: dieci righe, la mappa e cinque schede. Solo dalla finestra del computer (Mac e Windows) e con un modello che resta lì.
 - I PDF dei progetti si leggono fino a 600 pagine invece di 120.

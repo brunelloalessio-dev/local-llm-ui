@@ -1,5 +1,5 @@
 // The birthdays of the Contacts, made up here, in the sheets of the week and of the morning; nothing of them on a phone.
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { devices, webkit } from '@playwright/test'
@@ -15,7 +15,10 @@ test('today’s birthday is in both sheets, with wishes to copy, and never on th
     const now = new Date()
     const people = [{ name: 'Marta Neri', month: now.getMonth() + 1, day: now.getDate(), year: now.getFullYear() - 40 }]
     const helper = join(folder, 'contacts')
-    writeFileSync(helper, `#!/bin/sh\ncat <<'END'\n${JSON.stringify({ people, cut: false })}\nEND\n`)
+    writeFileSync(
+      helper,
+      `#!/bin/sh\necho x >> '${join(folder, 'opened')}'\ncat <<'END'\n${JSON.stringify({ people, cut: false })}\nEND\n`
+    )
     chmodSync(helper, 0o755)
     await app.evaluate((_electron, path) => void (process.env.LUME_CONTATTI = path), helper)
     await expect(window.locator('#messaggio')).toBeEnabled()
@@ -30,6 +33,10 @@ test('today’s birthday is in both sheets, with wishes to copy, and never on th
         birthdaysOn: true
       })
     )
+    // ! A new chat reads the week too, for today's lines: it must not open the Contacts.
+    await window.getByRole('button', { name: 'Nuova chat', exact: true }).first().click()
+    await window.waitForTimeout(500)
+    expect(existsSync(join(folder, 'opened'))).toBe(false)
     await openEntry(window, 'Questa settimana')
     await expect(week.getByText('Compie gli anni Marta Neri, 40')).toBeVisible()
     await week.getByRole('button', { name: 'Scrivi gli auguri a Marta Neri' }).click()

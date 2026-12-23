@@ -232,6 +232,7 @@ const joined = (what: string, detail: string): string => (detail ? `${what} · $
 
 /**
  * The page as the model reads it, to write its two lines. ! Without the news: a page found online must not give orders.
+ * And without the birthdays: its lines are kept on the disk, and the names of the Contacts must not be.
  *
  * @param parts - the parts of the page
  * @returns one line for each thing
@@ -240,7 +241,7 @@ export function morningForModel(parts: MorningPart[]): string {
   return parts
     .map(({ title, lines }) => {
       const kept = lines
-        .filter(({ url }) => !url)
+        .filter(({ url, wishes }) => !url && !wishes)
         .map(({ at, text, from }) => `- ${at ? `${at} ` : ''}${text} (${from})`)
       return kept.length ? `${title}:\n${kept.join('\n')}` : ''
     })
