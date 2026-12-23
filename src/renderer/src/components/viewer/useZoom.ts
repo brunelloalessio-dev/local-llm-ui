@@ -4,8 +4,9 @@ import { FITTED, panBy, zoomAt } from '../../../../shared/zoom'
 /** How much one tick of the wheel or of the trackpad pinch zooms. */
 const WHEEL_STEP = 0.01
 
-/** Whether a pointer is on a word of a PDF page, which is selected rather than dragged. */
-const onWord = (target: EventTarget): boolean => target instanceof Element && target.closest('.pdf-words span') !== null
+/** Whether a pointer is on a word of a PDF page, which is selected rather than dragged, or on one of its marks. */
+const onWord = (target: EventTarget): boolean =>
+  target instanceof Element && target.closest('.pdf-words span, .page-marks button') !== null
 
 /**
  * Pinch, drag, wheel and double click on a stage. A trackpad pinch arrives as a wheel with Ctrl.

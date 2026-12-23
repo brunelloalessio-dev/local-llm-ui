@@ -7,6 +7,7 @@
 // What the interface asks of the computer for the list of chats and for the housekeeping of the disk.
 // Part of `LumeApi`.
 import type { TranslateApi } from './translate/api'
+import type { MarkedCopy, PdfMark } from './pdfMarks'
 import type { PdfPasswordApi } from './pdfPassword'
 import type { OrderKind } from './reorder'
 import type { AutomationResult, PersistedState, PromptResult } from './types'
@@ -46,6 +47,8 @@ export type ListApi = {
     read: (conversationId: string, messageId: string, index: number) => Promise<Uint8Array | null>
     /** Shows the file in the Finder or in its folder; false if it is gone. */
     show: (conversationId: string, messageId: string, index: number) => Promise<boolean>
+    /** Saves a copy of an attached PDF with the marks put on it, where the person says. */
+    markedCopy: (conversationId: string, messageId: string, index: number, marks: PdfMark[]) => Promise<MarkedCopy>
   }
   /** Only the window: what Fioca left in the temporary folder, and removing it. */
   cleanTemp?: {

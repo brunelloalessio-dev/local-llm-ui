@@ -10,17 +10,22 @@ import '../../textDocument'
  *
  * @param data - the bytes of the file
  * @param name - its name, for the question
- * @returns the open file, null until then, and why it does not open
+ * @returns the open file, null until then, why it does not open, and whether it has a password
  */
 export function useOpenPdf(data: Uint8Array, name: string) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
   const [problem, setProblem] = useState<'' | 'broken' | 'locked'>('')
+  const [secret, setSecret] = useState(false)
 
   useEffect(() => {
     // pdf.js takes the buffer for itself: it gets a copy.
     const loading = getDocument({ data: data.slice() })
     let gone = false
-    askWhenLocked(loading, async (wrong) => (gone ? null : askPdfPassword(name, wrong)))
+    askWhenLocked(loading, async (wrong) => {
+      if (gone) return null
+      setSecret(true)
+      return askPdfPassword(name, wrong)
+    })
     loading.promise.then(
       (loaded) => setPdf(loaded),
       (error) => !gone && setProblem(isLockedPdf(error) ? 'locked' : 'broken')
@@ -31,5 +36,5 @@ export function useOpenPdf(data: Uint8Array, name: string) {
     }
   }, [data, name])
 
-  return { pdf, problem }
+  return { pdf, problem, secret }
 }

@@ -3,11 +3,12 @@ import { ArrowUp, X } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { useChatCommands, useOpenChat } from '../chat/conversation'
 import { Hint } from '../common/Hint'
+import { MarkPassage } from './MarkPassage'
 import { useSelectedPassage } from './useSelectedPassage'
 
 /**
- * Under the document, once a sentence is selected: the sentence and a field to ask about it (proposal C of
- * 23/12/2026). Sending closes the viewer and puts the question in the chat, with the sentence and its page.
+ * Under the document, once a sentence is selected: the sentence, a field to ask about it (proposal C of 23/12/2026)
+ * and, on the page of a PDF, the colours to mark it. Sending closes the viewer and puts the question in the chat, with the sentence and its page.
  *
  * @param props.name the name of the document
  * @param props.onClose closes the viewer
@@ -47,13 +48,14 @@ export function AskPassage({ name, onClose }: { name: string; onClose: () => voi
             </button>
           </Hint>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <MarkPassage passage={passage} onDone={drop} />
           <input
             value={question}
             onChange={(event) => setQuestion(event.target.value)}
             placeholder={words.askPlaceholder}
             aria-label={words.askPlaceholder}
-            className="field min-w-0 flex-1"
+            className="field min-w-40 flex-1"
           />
           <Hint text={words.askSend}>
             <button type="submit" className="btn-icon tono" aria-label={words.askSend} disabled={busy}>

@@ -14,6 +14,7 @@ import { isRecording } from '../../shared/voiceNotes'
 import { recordingsText } from './audioText'
 import { isLockedPdf } from '../../shared/pdfPassword'
 import { forgetPassword, openPickedPdf } from './pdfPassword'
+import { keepPicked } from './pickedPdfs'
 import { scannedPdfText } from './scannedPdf'
 
 // pdf.js parses in a worker, which has to be one of the page's own files.
@@ -90,6 +91,8 @@ export async function prepareDocument(picked: File | File[], texts: Testi['alleg
   if (document.originalPath) return document
   // Only in the window: a browser never says where a file is.
   const path = window.lume.originals?.pathOf(file)
+  // On a phone the file stays at hand while the page is open, to see its pages and mark them.
+  if (!path && /\.pdf$/i.test(document.nome)) keepPicked(document, file)
   return path ? { ...document, originalPath: path } : document
 }
 

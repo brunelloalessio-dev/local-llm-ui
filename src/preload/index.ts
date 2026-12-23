@@ -72,7 +72,9 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   originals: {
     pathOf: (file) => webUtils.getPathForFile(file),
     read: (conversationId, messageId, index) => ipcRenderer.invoke('original:read', conversationId, messageId, index),
-    show: (conversationId, messageId, index) => ipcRenderer.invoke('original:show', conversationId, messageId, index)
+    show: (conversationId, messageId, index) => ipcRenderer.invoke('original:show', conversationId, messageId, index),
+    markedCopy: (conversationId, messageId, index, marks) =>
+      ipcRenderer.invoke('original:marked-copy', conversationId, messageId, index, marks)
   },
   readImageText: (images: string[]): Promise<string[] | null> => ipcRenderer.invoke('vision:text', images),
   scanFromIphone: () => ipcRenderer.invoke('scan:iphone'),

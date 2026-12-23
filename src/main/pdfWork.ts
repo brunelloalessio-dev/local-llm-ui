@@ -20,6 +20,8 @@ import {
   type PDFPage
 } from '@cantoo/pdf-lib'
 import { PDF_FIELDS_MAX } from '../shared/limits'
+import type { PdfMark } from '../shared/pdfMarks'
+import { withMarks } from '../shared/pdfMarkWrite'
 import { keepsForm, type PdfEdit, type PdfField, type PdfPage, type PdfTurn } from '../shared/pdfCard'
 import {
   photoOnPage,
@@ -249,3 +251,13 @@ export async function buildPdfs(files: Uint8Array[], plan: PdfPlan): Promise<Uin
   }
   return results
 }
+
+/**
+ * A copy of a PDF with the marks put on it while reading.
+ *
+ * @param bytes - the file
+ * @param marks - the marks
+ * @returns the new file, and whether the old one was digitally signed
+ * @throws «password» or «unreadable»
+ */
+export const markPdf = async (bytes: Uint8Array, marks: PdfMark[]) => withMarks(await open(bytes), marks)

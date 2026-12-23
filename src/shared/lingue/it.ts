@@ -19,6 +19,7 @@ import { face } from './it/face'
 import { kept } from './it/kept'
 import { letter } from './it/letter'
 import { mail } from './it/mail'
+import { marks } from './it/marks'
 import { menu } from './it/menu'
 import { devices } from './it/devices'
 import { quotes } from './it/quotes'
@@ -107,6 +108,7 @@ export const it = {
   kept,
   letter,
   mail,
+  marks,
   menu,
   devices,
   quotes,

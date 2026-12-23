@@ -1,0 +1,52 @@
+/* The marks on the page of a PDF. They lie under its words, which stay easy to select. */
+.page-marks {
+  position: absolute;
+  pointer-events: none;
+}
+
+.page-mark {
+  position: absolute;
+  background: rgb(var(--mark-tint) / 0.75);
+  /* The colour tints the paper and leaves the ink as it is. */
+  mix-blend-mode: multiply;
+  pointer-events: auto;
+}
+
+.page-mark[data-picked='true'] {
+  background: rgb(var(--mark-tint));
+}
+
+[data-colour='yellow'] {
+  --mark-tint: var(--mark-yellow);
+}
+
+[data-colour='green'] {
+  --mark-tint: var(--mark-green);
+}
+
+[data-colour='pink'] {
+  --mark-tint: var(--mark-pink);
+}
+
+/* The dot on a button of the bar. */
+.mark-dot {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  background: rgb(var(--mark-tint));
+}
+
+/* The little sheet of a note, at the end of the words: over them, so it can be clicked. */
+.page-note {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  margin-top: -0.5rem;
+  border-radius: 0.25rem;
+  background: rgb(var(--mark-yellow));
+  color: #1a140c;
+  pointer-events: auto;
+}

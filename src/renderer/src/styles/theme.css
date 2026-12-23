@@ -11,6 +11,10 @@
   --accent-wash: 36 26 12;
   --ghost: 201 196 240;
   --ghost-ink: 38 33 92;
+  /* Marks on the white page of a PDF: the same in every theme, and in the file (`MARK_INK`). */
+  --mark-yellow: 255 226 94;
+  --mark-green: 160 232 164;
+  --mark-pink: 255 180 209;
   --page: #0a0a0a;
   --dock: #141414;
   color-scheme: dark;

@@ -702,6 +702,7 @@ export const FIND_MATCHES_MAX = 2000
 export const PDF_PASSWORD_MAX = 127
 
 export * from './limitsPapers'
+export * from './limitsReading'
 
 /** «Do it all»: how many actions on one card, and the characters of the message to copy. */
 export const BUNDLE_ACTIONS_MAX = 12

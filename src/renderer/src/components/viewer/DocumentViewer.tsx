@@ -13,12 +13,16 @@ import { DocumentFind } from './DocumentFind'
 import { SearchedText } from './SearchedText'
 import { SpokenText } from './SpokenText'
 import { ViewerFrame } from './ViewerFrame'
+import { MarkingContext, useMarks } from './marking'
+import { MarksBar } from './MarksBar'
+import { SaveMarked } from './SaveMarked'
+import { hasPicked, pickedPdf } from '../../pickedPdfs'
 
 /** Which attachment of which message; `find` is what to look for once it is open. */
 export type AttachmentPlace = { messageId: string; index: number; doc: Attachment; page?: number; find?: string }
 
 /**
- * One document of a message: the pages of a PDF still on the computer, otherwise the text Fioca read, by
+ * One document of a message: the pages of a PDF still on the computer, or picked on this phone, otherwise the text Fioca read, by
  * chapters for a book.
  *
  * @param props.place the attachment
@@ -31,7 +35,9 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
   const labels = useLanguage().testi.chat.viewer
   // undefined while reading; null when there are no pages to draw.
   const [pages, setPages] = useState<Uint8Array | null | undefined>(() =>
-    doc.nome.toLowerCase().endsWith('.pdf') && doc.originalPath && window.lume.originals ? undefined : null
+    doc.nome.toLowerCase().endsWith('.pdf') && ((doc.originalPath && window.lume.originals) || hasPicked(doc))
+      ? undefined
+      : null
   )
   const [gone, setGone] = useState(false)
   const originals = window.lume.originals
@@ -41,8 +47,10 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
   useEffect(() => {
     // Nothing to read: there were never pages to draw.
     if (pages !== undefined) return
-    originals?.read(chatId, messageId, index).then(setPages, () => setPages(null))
-  }, [chatId, messageId, index, originals, pages])
+    const file = originals ? originals.read(chatId, messageId, index) : pickedPdf(doc)
+    file.then(setPages, () => setPages(null))
+  }, [chatId, messageId, index, originals, pages, doc])
+  const marking = useMarks(pages ? { chatId, messageId, index, doc, data: pages } : null)
 
   /** Opens the folder of the file, or says it is not there any more. */
   async function show() {
@@ -50,45 +58,49 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
   }
 
   return (
-    <DocumentFind words={place.find}>
-      <ViewerFrame title={doc.nome} onClose={onClose}>
-        <div className="flex flex-wrap items-center gap-3 px-4 py-2 text-sm empty:hidden">
-          <OpenAsSheet doc={doc} onOpen={onClose} />
-          <RedactedCopy doc={doc} />
-          {originals && doc.originalPath && !isKeptVoice(doc.originalPath) && (
-            <button type="button" onClick={() => void show()} className="btn btn-outline gap-2">
-              <FolderOpen size={15} aria-hidden="true" />
-              {labels.show}
-            </button>
+    <MarkingContext value={marking}>
+      <DocumentFind words={place.find}>
+        <ViewerFrame title={doc.nome} onClose={onClose}>
+          <div className="flex flex-wrap items-center gap-3 px-4 py-2 text-sm empty:hidden">
+            <OpenAsSheet doc={doc} onOpen={onClose} />
+            <RedactedCopy doc={doc} />
+            <SaveMarked />
+            {originals && doc.originalPath && !isKeptVoice(doc.originalPath) && (
+              <button type="button" onClick={() => void show()} className="btn btn-outline gap-2">
+                <FolderOpen size={15} aria-hidden="true" />
+                {labels.show}
+              </button>
+            )}
+            {gone && <span className="text-white/70">{labels.gone}</span>}
+          </div>
+          {pages ? (
+            <PdfPages data={pages} startPage={place.page} doc={doc} />
+          ) : (
+            pages === null && (
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+                <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">{labels.textOnly}</p>
+                {spoken ? (
+                  <SpokenText place={place} />
+                ) : (
+                  <div data-quotable>
+                    <SearchedText>
+                      {/\.epub$/i.test(doc.nome) || /^\[pagina \d/m.test(doc.testo) ? (
+                        <PagedText text={doc.testo} page={place.page} />
+                      ) : (
+                        <p className="selezionabile mx-auto max-w-2xl whitespace-pre-wrap text-sm leading-6">
+                          {doc.testo}
+                        </p>
+                      )}
+                    </SearchedText>
+                  </div>
+                )}
+              </div>
+            )
           )}
-          {gone && <span className="text-white/70">{labels.gone}</span>}
-        </div>
-        {pages ? (
-          <PdfPages data={pages} startPage={place.page} doc={doc} />
-        ) : (
-          pages === null && (
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-              <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">{labels.textOnly}</p>
-              {spoken ? (
-                <SpokenText place={place} />
-              ) : (
-                <div data-quotable>
-                  <SearchedText>
-                    {/\.epub$/i.test(doc.nome) || /^\[pagina \d/m.test(doc.testo) ? (
-                      <PagedText text={doc.testo} page={place.page} />
-                    ) : (
-                      <p className="selezionabile mx-auto max-w-2xl whitespace-pre-wrap text-sm leading-6">
-                        {doc.testo}
-                      </p>
-                    )}
-                  </SearchedText>
-                </div>
-              )}
-            </div>
-          )
-        )}
-        {!spoken && <AskPassage name={doc.nome} onClose={onClose} />}
-      </ViewerFrame>
-    </DocumentFind>
+          <MarksBar />
+          {!spoken && <AskPassage name={doc.nome} onClose={onClose} />}
+        </ViewerFrame>
+      </DocumentFind>
+    </MarkingContext>
   )
 }

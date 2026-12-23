@@ -71,7 +71,7 @@ Valgono in ogni chat, anche se il prompt non le ripete.
 ## Mappa
 
 - `src/main/` il computer che fa da server (`chat.ts` una risposta, `store.ts` il disco, `service.ts` le operazioni, `reply/`, `storage/`, `coding/`, `mcp/`).
-- `src/shared/` logica senza Electron né DOM, usata da tutti e due: la prima casa di ciò che si può provare con un test. Qui `limits.ts` (con `limitsPapers.ts`), `validate.ts` e `dayKey.ts` (un giorno come `aaaa-mm-gg`).
+- `src/shared/` logica senza Electron né DOM, usata da tutti e due: la prima casa di ciò che si può provare con un test. Qui `limits.ts` (con `limitsPapers.ts` e `limitsReading.ts`), `validate.ts` e `dayKey.ts` (un giorno come `aaaa-mm-gg`).
 - `src/renderer/src/` l'interfaccia, per la finestra e per la pagina web: `app/`, `styles/`, `components/<zona>/`. `src/preload/` è il ponte.
 - `e2e/`, `test/`, `scripts/`, `python/`, `resources/`, `native/`.
 - `README.md` e `docs/` con l'inglese in `README.en.md` e `docs/en/`: si aggiornano insieme. **Il README non elenca ogni funzione:** una funzione nuova va nel `CHANGELOG.md` e nella sua pagina di `docs/guida/` (con `docs/en/guide/`); il README cambia solo se nasce una categoria.
@@ -135,7 +135,7 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 
 - **Al massimo 8 `useState` per file** (lo controlla `guardrails.mjs`). Oltre, lo stato va in un hook con `useReducer` o a fette per argomento, come `app/useComposer.ts` per il messaggio che si sta scrivendo. Prima di aggiungere un `useState` in `App.tsx` ci si chiede di quale fetta è.
 - **Un hook non riceve più di 8 parametri** (lo controlla `guardrails.mjs`; un oggetto spacchettato conta per i suoi nomi): si passa la fetta intera (per esempio `composer` o `reply`), non i suoi setter uno a uno. Un hook sottoscritto una volta sola usa solo funzioni stabili della fetta, mai i suoi valori.
-- **Un limite numerico (quante cose, quanto lungo un testo) sta solo in `src/shared/limits.ts`** (quelli delle carte in `limitsPapers.ts`, che `limits.ts` riesporta: si importa sempre da `limits.ts`): un file non lo ridefinisce. Restano nel file solo le soglie interne di un formato o di un algoritmo (zip, xlsx, calcolatrice).
+- **Un limite numerico (quante cose, quanto lungo un testo) sta solo in `src/shared/limits.ts`** (quelli delle carte in `limitsPapers.ts` e quelli di ciò che si fa leggendo un documento in `limitsReading.ts`, che `limits.ts` riesporta: si importa sempre da `limits.ts`): un file non lo ridefinisce. Restano nel file solo le soglie interne di un formato o di un algoritmo (zip, xlsx, calcolatrice).
 - **I controlli su quello che arriva da fuori** (rete, archivio, disco, modello) usano `src/shared/validate.ts` (`boundedText`, `cutText`, `trimmedText`, `oneLine`, `isObject`): niente `typeof x === 'string'` scritto a mano. Un controllo nuovo e utile a più file si aggiunge lì.
 - **Nomi nuovi che viaggiano in rete o si salvano: in inglese.** I vecchi (`quadernoId`, `documenti`, `fissata`…) non si toccano, rompono telefoni e copie già in giro. Le operazioni nuove di `LumeApi` restano però in italiano come le altre, per non avere due vocabolari.
 - **Una funzione sopra le 80 righe di codice si divide**: `guardrails.mjs` la segnala come avviso (non blocca) in `src/`; oggi non ce ne sono.

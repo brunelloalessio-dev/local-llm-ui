@@ -22,6 +22,7 @@ import {
 import { quickAccelerator, quickKeysLabel, type QuickShortcut } from '../shared/quickShortcut'
 import { noteWindowReply } from './longReply'
 import { asksSmallWindow, startAddresses } from './openAddress'
+import { registerMarkedCopy } from './markedCopy'
 import { registerOriginals } from './originals'
 import { registerTalkIpc } from './talkBall'
 import {
@@ -322,6 +323,7 @@ subscribe((payload) => {
 })
 
 registerOriginals()
+registerMarkedCopy()
 registerQuickIpc()
 registerTalkIpc(() => mainWindow)
 ipcMain.on('quick:open', (_event, chatId: unknown) => {
