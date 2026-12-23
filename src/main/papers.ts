@@ -2,7 +2,7 @@
 // ! Like a sheet photographed from the phone it only adds, and the words of the document come from the message, never
 // ! from the page. The day and the sum are those the person has on the card: that click is the confirmation.
 import { randomUUID } from 'crypto'
-import { PROJECT_DOCUMENTS_MAX } from '../shared/limits'
+import { PROJECT_DOCUMENTS_MAX, REMINDER_BEFORE_MAX } from '../shared/limits'
 import type { DocumentFacts } from '../shared/documentFacts'
 import { paperText, receivedNumbers, type PaperCard } from '../shared/paper'
 import { newDocumentName } from '../shared/projectDocuments'
@@ -69,7 +69,10 @@ function keep(card: PaperCard, projectIdValue: unknown): Outcome & { projectId?:
 /** Writes the reminder of a paper. @returns the day it is for, or why not */
 async function remind(card: PaperCard, before: unknown): Promise<Outcome & { reminded?: string }> {
   const words = computerTexts().week.deadlines
-  const days = Number.isInteger(before) && (before as number) >= 0 && (before as number) <= 366 ? (before as number) : 0
+  const days =
+    Number.isInteger(before) && (before as number) >= 0 && (before as number) <= REMINDER_BEFORE_MAX
+      ? (before as number)
+      : 0
   const what = [card.name, card.from].filter(Boolean).join(' · ')
   const deadline = {
     day: card.day,

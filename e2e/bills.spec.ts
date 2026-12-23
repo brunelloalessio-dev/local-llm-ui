@@ -19,6 +19,9 @@ test('the bills of the project are compared, and each figure opens its page', as
   await expect(card.getByText('È salito soprattutto il prezzo')).toBeVisible()
   await expect(card.getByText('0,33 € al giorno in più rispetto alla bolletta prima.')).toBeVisible()
   await expect(card.getByText('Con conguaglio: fuori dal confronto')).toHaveCount(1)
+  // Six months are not a year: no estimate, and it says what is missing.
+  await expect(card.getByText('Prossimi 12 mesi')).toHaveCount(2)
+  await expect(card.getByText('Servono altri 6 mesi di bollette')).toBeVisible()
   const rows = card.getByRole('listitem')
   await expect(rows).toHaveCount(4)
   await expect(rows.nth(3)).toContainText('quota fissa non trovata')

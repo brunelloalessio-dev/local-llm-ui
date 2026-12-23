@@ -7,6 +7,7 @@ import { DocumentViewer } from '../viewer/DocumentViewer'
 import { ProjectDocumentViewer } from '../viewer/ProjectDocumentViewer'
 import { BillOpenContext } from './billOpen'
 import { BillRow } from './BillRow'
+import { BillsYear } from './BillsYear'
 import { GridActions } from './GridActions'
 import { LetterDraft } from './LetterDraft'
 import { useDocumentOpen } from './useDocumentOpen'
@@ -44,7 +45,7 @@ export function BillsCard({ found }: { found: BillsFound }) {
           {words.title}
           <span className="ml-auto">{words.count(found.groups.reduce((sum, { bills }) => sum + bills.length, 0))}</span>
         </p>
-        {found.groups.map(({ kind, bills, change }) => (
+        {found.groups.map(({ kind, bills, change, year }) => (
           <div key={kind} className="mt-3 text-sm leading-6">
             <h4 className="text-xs text-white/70">{words.kinds[kind]}</h4>
             {change ? (
@@ -62,6 +63,7 @@ export function BillsCard({ found }: { found: BillsFound }) {
             ) : (
               <p className="text-xs text-white/70">{words.alone}</p>
             )}
+            {year && <BillsYear year={year} />}
             <ul className="mt-2 divide-y divide-white/10 border-t border-white/10">
               {bills.map((bill, index) => (
                 <BillOpenContext.Provider

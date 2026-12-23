@@ -15,6 +15,15 @@ export const bills: Testi['bills'] = {
   parts: (price, use, fixed) => `Price ${price}, use ${use}, fixed part ${fixed}.`,
   alone: 'It takes two complete bills to say what changed.',
   settled: 'It settles past months: not compared',
+  year: {
+    title: 'Next 12 months',
+    about: (euros) => `about €${euros}`,
+    missing: (months) =>
+      months === 1 ? 'It takes one more month of bills' : `It takes ${months} more months of bills`,
+    mixed: 'Two supplies together: no estimate',
+    from: (count, from, to) =>
+      `The use of ${count} ${count === 1 ? 'bill' : 'bills'}, from ${from} to ${to}, at the price of the last one.`
+  },
   noPeriod: 'Period not found',
   noUse: 'use not found',
   noTotal: 'total not found',

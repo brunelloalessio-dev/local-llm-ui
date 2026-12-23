@@ -1,5 +1,6 @@
 import type { UiMessage } from '../../../../shared/types'
 import { AnswerToolbar } from './AnswerToolbar'
+import { AnswerReminder } from './AnswerReminder'
 import { AnswerVersions } from './AnswerVersions'
 import { AnswerViewContext } from './answerView'
 import { AutomationCard } from './AutomationCard'
@@ -95,6 +96,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.studyCards && <StudyCardsCard message={message} />}
         {!streaming && !message.error && <GuideCard message={message} />}
         <AnswerToolbar />
+        {!streaming && view.reminding && <AnswerReminder />}
         <FeedbackReasons />
         <BranchNote />
         <RetryEmpty />

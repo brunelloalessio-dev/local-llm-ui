@@ -18,6 +18,7 @@ import { useOnChange } from '../common/useOnChange'
 export function useAnswerView(message: UiMessage, canRetry: boolean) {
   const { streamingMessageId, conversation } = useOpenChat()
   const [branchNote, setBranchNote] = useState(false)
+  const [reminding, setReminding] = useState(false)
   const commands = useChatCommands()
   const { setOpenId } = useRevisionPanel()
   const { query } = useFind()
@@ -62,6 +63,8 @@ export function useAnswerView(message: UiMessage, canRetry: boolean) {
     reading,
     branchNote,
     setBranchNote,
+    reminding,
+    setReminding,
     language,
     labels: testi.chat,
     reliability: testi.reliability,

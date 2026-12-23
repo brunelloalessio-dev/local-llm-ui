@@ -651,6 +651,9 @@ export const LETTER_LINE_MAX = 200
 /** Deadlines of the documents: how far ahead they are listed, and how many marks «this is wrong» are kept. */
 export const DEADLINES_AHEAD_MONTHS = 24
 export const DEADLINES_HIDDEN_MAX = 500
+/** The most days before a day that a reminder can come. */
+export const REMINDER_BEFORE_MAX = 366
+
 /** A deadline this many days away, or fewer, is marked as near. */
 export const DEADLINE_SOON_DAYS = 14
 /** The charges that come back in a statement: most shown, longest name, largest one in euros, and how far down its heading may be. */

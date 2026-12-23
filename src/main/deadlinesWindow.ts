@@ -17,7 +17,7 @@ import {
   type ListedDeadline,
   type RemindOutcome
 } from '../shared/deadlines'
-import { DEADLINES_HIDDEN_MAX, EVENT_TITLE_MAX } from '../shared/limits'
+import { DEADLINES_HIDDEN_MAX, EVENT_TITLE_MAX, REMINDER_BEFORE_MAX } from '../shared/limits'
 import { boundedText, oneLine } from '../shared/validate'
 import { writeEvent } from './eventDecision'
 import { computerTexts } from './language'
@@ -82,6 +82,19 @@ export function hideDeadline(mark: unknown, hidden: unknown): void {
 }
 
 /**
+ * A reminder for a whole day. Away from the Mac there are no Reminders: a file for the calendar opens.
+ *
+ * @param title - its words
+ * @param day - `yyyy-MM-dd`
+ * @param notes - where it comes from
+ * @returns the proposal, ready for `writeEvent`
+ */
+export function dayReminder(title: string, day: string, notes: string): EventProposal {
+  const proposal: EventProposal = { title: oneLine(title, EVENT_TITLE_MAX), start: day, end: day, allDay: true, notes }
+  return process.platform === 'darwin' ? { ...proposal, reminder: true } : { ...proposal, opensFile: true }
+}
+
+/**
  * The reminder of a deadline, as it is written and as the sheet shows it.
  *
  * @param item - the deadline
@@ -94,15 +107,8 @@ export function deadlineReminder(item: Deadline, before: number, now: Date): Eve
   if (!day) return null
   const words = computerTexts().week.deadlines
   const due = dayWords(item.day, words.locale, now)
-  const proposal: EventProposal = {
-    title: oneLine(words.reminder(words.kinds[item.kind], item.what, due), EVENT_TITLE_MAX),
-    start: day,
-    end: day,
-    allDay: true,
-    notes: item.page === null ? item.document : `${item.document} · p. ${item.page}`
-  }
-  // Away from the Mac there are no Reminders: a file for the calendar opens.
-  return process.platform === 'darwin' ? { ...proposal, reminder: true } : { ...proposal, opensFile: true }
+  const notes = item.page === null ? item.document : `${item.document} · p. ${item.page}`
+  return dayReminder(words.reminder(words.kinds[item.kind], item.what, due), day, notes)
 }
 
 /**
@@ -116,7 +122,10 @@ export async function remindDeadline(mark: unknown, before: unknown): Promise<Re
   const words = computerTexts()
   const now = new Date()
   const item = allDeadlines(now).find((known) => known.mark === mark)
-  const days = Number.isInteger(before) && (before as number) >= 0 && (before as number) <= 366 ? (before as number) : 0
+  const days =
+    Number.isInteger(before) && (before as number) >= 0 && (before as number) <= REMINDER_BEFORE_MAX
+      ? (before as number)
+      : 0
   const proposal = item && deadlineReminder(item, days, now)
   if (!proposal) return { ok: false, errore: words.week.deadlines.gone }
   if (!calendarWriteOn(getSettings())) return { ok: false, errore: words.week.deadlines.writeOff }

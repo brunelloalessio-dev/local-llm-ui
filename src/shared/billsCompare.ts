@@ -7,6 +7,7 @@
  * it inside for both.
  */
 import type { Bill, BillKind } from './bills'
+import { roundEuros, yearAhead, type YearAhead } from './billsYear'
 import { centsText } from './expenses'
 import { BILL_FIRM_MAX, BILLS_MAX, DOCUMENT_NAME_MAX } from './limits'
 import { boundedText, isObject, oneLine } from './validate'
@@ -28,7 +29,13 @@ export type BillChange = {
   fixed: number
 }
 
-export type BillGroup = { kind: BillKind; bills: (Bill & { project?: string })[]; change?: BillChange }
+export type BillGroup = {
+  kind: BillKind
+  bills: (Bill & { project?: string })[]
+  change?: BillChange
+  /** What the next twelve months should cost, or why it cannot be said. */
+  year?: YearAhead
+}
 export type BillsFound = { groups: BillGroup[] }
 
 const DAY = 86_400_000
@@ -110,8 +117,8 @@ export function compareBills(bills: BillGroup['bills']): BillsFound | null {
   const groups = (['light', 'gas'] as const).flatMap((kind): BillGroup[] => {
     const own = each.filter((bill) => bill.kind === kind).sort((a, b) => end(a).localeCompare(end(b)))
     if (!own.length) return []
-    const change = changeIn(own)
-    return [{ kind, bills: own.slice(-BILLS_MAX), ...(change && { change }) }]
+    const [change, year] = [changeIn(own), yearAhead(own)]
+    return [{ kind, bills: own.slice(-BILLS_MAX), ...(change && { change }), ...(year && { year }) }]
   })
   return { groups }
 }
@@ -166,6 +173,14 @@ const CAUSE_NAMES: Record<Exclude<BillCause, 'same'>, string> = {
   fixed: 'la quota fissa'
 }
 
+/** The next twelve months, for the model. */
+const yearForModel = (year: YearAhead): string =>
+  'cents' in year
+    ? `Stima dei prossimi 12 mesi, con i consumi dell’ultimo anno al prezzo dell’ultima bolletta: circa ${roundEuros(year.cents)} euro.`
+    : 'missing' in year
+      ? `Per stimare un anno servono altri ${year.missing} mesi di bollette: non fare stime.`
+      : 'Ci sono bollette di due forniture negli stessi mesi: non fare stime.'
+
 /**
  * What the model reads of the comparison, to explain it. In Italian, as all that goes to the model.
  *
@@ -174,7 +189,7 @@ const CAUSE_NAMES: Record<Exclude<BillCause, 'same'>, string> = {
  */
 export function billsForModel(found: BillsFound): string {
   const signed = (value: number) => `${value < 0 ? '−' : '+'}${decimals(Math.abs(value), 2)}`
-  const lines = found.groups.flatMap(({ kind, bills, change }) => [
+  const lines = found.groups.flatMap(({ kind, bills, change, year }) => [
     `${KIND_NAMES[kind]}:`,
     ...bills.map((bill) => {
       const price = unitPrice(bill)
@@ -194,11 +209,12 @@ export function billsForModel(found: BillsFound): string {
         : `Al giorno costa ${signed(change.day)} euro rispetto alla bolletta ${change.against === 'year' ? 'di un anno prima' : 'precedente'}: ` +
           `è ${change.day > 0 ? 'salito' : 'sceso'} soprattutto ${CAUSE_NAMES[change.cause]} ` +
           `(prezzo ${signed(change.price)}, consumo ${signed(change.use)}, quota fissa ${signed(change.fixed)}).`
-      : 'Non ci sono due bollette complete da confrontare.'
+      : 'Non ci sono due bollette complete da confrontare.',
+    ...(year ? [yearForModel(year)] : [])
   ])
   return (
     `Bollette lette e confrontate da Fioca, che ne mostra già la tabella sotto la risposta:\n${lines.join('\n')}\n` +
-    'Spiega in due o tre frasi cosa è cambiato, con questi numeri. Non rifare la tabella né i conti, e non dire i dati non trovati.'
+    'Spiega in due o tre frasi cosa è cambiato, con questi numeri; se chiede quanto spenderà, usa la stima. Non rifare la tabella né i conti, e non dire i dati non trovati.'
   )
 }
 

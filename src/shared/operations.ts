@@ -147,6 +147,11 @@ export const OPERATIONS = {
     percorso: '/api/conversations/paper',
     corpo: fields('conversationId', 'messageId', 'decision')
   },
+  ricordaRisposta: {
+    metodo: 'POST',
+    percorso: '/api/conversations/remind',
+    corpo: fields('conversationId', 'messageId', 'reminder')
+  },
   spuntaLista: { metodo: 'POST', percorso: '/api/liste/spunta', corpo: fields('listId', 'itemId', 'fatto') },
   aggiungiLista: { metodo: 'POST', percorso: '/api/liste/aggiungi', corpo: fields('nome', 'testo') },
   mettiInLista: { metodo: 'POST', percorso: '/api/liste/metti', corpo: fields('nome', 'cose', 'instead') },

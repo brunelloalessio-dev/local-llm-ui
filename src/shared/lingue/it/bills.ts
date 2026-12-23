@@ -21,6 +21,19 @@ export const bills = {
   parts: (price: string, use: string, fixed: string) => `Prezzo ${price}, consumo ${use}, quota fissa ${fixed}.`,
   alone: 'Servono due bollette complete per dire cosa è cambiato.',
   settled: 'Con conguaglio: fuori dal confronto',
+  /** What the next twelve months should cost. */
+  year: {
+    title: 'Prossimi 12 mesi',
+    /** @param euros Rounded, already written. */
+    about: (euros: string) => `circa ${euros} €`,
+    /** @param months How many months of bills are missing. */
+    missing: (months: number) =>
+      months === 1 ? 'Serve un altro mese di bollette' : `Servono altri ${months} mesi di bollette`,
+    mixed: 'Due forniture insieme: niente stima',
+    /** @param count How many bills it comes from. */
+    from: (count: number, from: string, to: string) =>
+      `I consumi di ${count} ${count === 1 ? 'bolletta' : 'bollette'}, dal ${from} al ${to}, al prezzo dell’ultima.`
+  },
   noPeriod: 'Periodo non trovato',
   noUse: 'consumo non trovato',
   noTotal: 'totale non trovato',
