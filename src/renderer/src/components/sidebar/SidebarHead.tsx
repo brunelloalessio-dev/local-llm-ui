@@ -1,4 +1,5 @@
 import { KeptButton } from '../kept/KeptButton'
+import { LedgerButton } from '../ledger/LedgerButton'
 import { ListsButton } from '../lists/ListsButton'
 import { BookMarked, Clock, Search, X } from 'lucide-react'
 import { OPEN_PALETTE_EVENT } from '../palette/CommandPalette'
@@ -67,6 +68,7 @@ export function SidebarHead() {
               <WeekButton />
               <ListsButton />
               <KeptButton />
+              <LedgerButton />
               <button type="button" onClick={onPrompts} className={HEAD_ENTRY}>
                 <BookMarked size={16} strokeWidth={1.75} />
                 <span className="truncate">{all.prompts.title}</span>

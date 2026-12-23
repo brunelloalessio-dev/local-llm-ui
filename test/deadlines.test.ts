@@ -1,7 +1,7 @@
 // The deadlines found in the documents of the projects: few and right, never guessed.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { dayWords, documentDeadlines, reminderDay, warrantyEnd } from '../src/shared/deadlines'
+import { dayWords, documentDeadlines, reminderDay, warrantyOf } from '../src/shared/deadlines'
 
 const now = new Date(2026, 11, 22, 15)
 const found = (text: string, name = 'carta.pdf') =>
@@ -51,20 +51,11 @@ test('a contract with a notice gives the last day to cancel too', () => {
 })
 
 test('a warranty is counted from the purchase, when both are said once', () => {
-  assert.equal(
-    warrantyEnd('Data di acquisto: 03/05/2025. Garanzia 24 mesi.')?.toDateString(),
-    new Date(2027, 4, 3).toDateString()
-  )
-  assert.equal(
-    warrantyEnd('Acquistato il 31/08/2026, garanzia di 6 mesi')?.toDateString(),
-    new Date(2027, 1, 28).toDateString()
-  )
-  assert.equal(
-    warrantyEnd('Garanzia di 2 anni. Data acquisto 03/05/2025')?.toDateString(),
-    new Date(2027, 4, 3).toDateString()
-  )
-  assert.equal(warrantyEnd('Garanzia 24 mesi.'), null)
-  assert.equal(warrantyEnd('Data di acquisto: 03/05/2025. Garanzia 24 mesi. Estensione di garanzia 60 mesi.'), null)
+  assert.equal(warrantyOf('Data di acquisto: 03/05/2025. Garanzia 24 mesi.')?.end, '2027-05-03')
+  assert.equal(warrantyOf('Acquistato il 31/08/2026, garanzia di 6 mesi')?.end, '2027-02-28')
+  assert.equal(warrantyOf('Garanzia di 2 anni. Data acquisto 03/05/2025')?.end, '2027-05-03')
+  assert.equal(warrantyOf('Garanzia 24 mesi.'), null)
+  assert.equal(warrantyOf('Data di acquisto: 03/05/2025. Garanzia 24 mesi. Estensione di garanzia 60 mesi.'), null)
   assert.deepEqual(found('Lavatrice. Data di acquisto: 03/05/2025. Garanzia 24 mesi.'), [
     ['2027-05-03', 'warranty', null]
   ])

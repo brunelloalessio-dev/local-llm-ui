@@ -15,6 +15,7 @@ import { AutomationsOverlay } from './AutomationsOverlay'
 import { PromptsSheet } from '../components/prompts/PromptsSheet'
 import { ProjectOverlay } from './ProjectOverlay'
 import { DossierOverlay } from './DossierOverlay'
+import { LedgerOverlay } from './LedgerOverlay'
 import { ProjectDocumentsOverlay } from './ProjectDocumentsOverlay'
 import { SettingsOverlay } from './SettingsOverlay'
 import { useChanges, useOpenOverlays, useSheetActions, useSheetData } from './sheetState'
@@ -42,6 +43,7 @@ export function AppSheets() {
       <ProjectOverlay />
       <ProjectDocumentsOverlay />
       <DossierOverlay />
+      <LedgerOverlay />
       <WeekOverlay />
       <ListsOverlay />
       <CollectionOverlay />

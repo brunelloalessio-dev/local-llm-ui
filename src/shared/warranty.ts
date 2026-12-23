@@ -102,7 +102,7 @@ export function readReceipt(text: string, now: Date): { day: string; cents: numb
 }
 
 /**
- * The document of a purchase. ! The first line is what the deadlines read (`warrantyEnd`): the receipt under it may name
+ * The document of a purchase. ! The first line is what the deadlines read (`warrantyOf`): the receipt under it may name
  * other dates and lengths.
  *
  * @param purchase - as it was corrected

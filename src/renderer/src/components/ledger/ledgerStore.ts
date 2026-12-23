@@ -1,0 +1,33 @@
+/**
+ * Whether the ledger is open. The sidebar button and the sheet share it.
+ */
+import { useSyncExternalStore } from 'react'
+
+let open = false
+const listeners = new Set<() => void>()
+
+/** Tells the sheet to open or close. */
+function changed(): void {
+  for (const listener of listeners) listener()
+}
+
+/**
+ * Opens or closes the ledger.
+ *
+ * @param value - true to open
+ */
+export function showLedger(value: boolean): void {
+  open = value
+  changed()
+}
+
+/** @returns whether the sheet is open */
+export function useLedgerOpen(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    () => open
+  )
+}

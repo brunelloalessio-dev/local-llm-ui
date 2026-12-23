@@ -47,6 +47,7 @@ import { translate } from './en/translate'
 import { voiceReply } from './en/voiceReply'
 import { contract } from './en/contract'
 import { dossier } from './en/dossier'
+import { ledger } from './en/ledger'
 import { paper } from './en/paper'
 import { warranty } from './en/warranty'
 import { quick } from './en/quick'
@@ -187,6 +188,7 @@ export const en: Testi = {
   voiceReply,
   contract,
   dossier,
+  ledger,
   paper,
   warranty,
   pdfPassword,

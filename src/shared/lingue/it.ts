@@ -46,6 +46,7 @@ import { translate } from './it/translate'
 import { voiceReply } from './it/voiceReply'
 import { contract } from './it/contract'
 import { dossier } from './it/dossier'
+import { ledger } from './it/ledger'
 import { paper } from './it/paper'
 import { warranty } from './it/warranty'
 import { quick } from './it/quick'
@@ -186,6 +187,7 @@ export const it = {
   voiceReply,
   contract,
   dossier,
+  ledger,
   paper,
   warranty,
   pdfPassword,

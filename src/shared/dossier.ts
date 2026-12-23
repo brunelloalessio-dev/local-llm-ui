@@ -77,7 +77,7 @@ const VAGUE =
   /^(?:(?:data|giorno)(?: di)? )?(?:scadenza|totale|importo|pagamento|data|spesa|termine|fine|deadline|total|amount|payment|due date)(?: (?:pagamento|totale|copertura|contratto|pagato|da pagare))?$/i
 
 /** What a figure is about: the word of the model, or the name of its document. @example nameFor('Totale', 'gomme.txt') // 'Gomme' */
-const nameFor = (what: string, document: string): string => {
+export const nameFor = (what: string, document: string): string => {
   const name = what && !VAGUE.test(what.trim()) ? what : document.replace(/\.[a-z\d]{2,5}$/i, '').replace(/[_-]+/g, ' ')
   return name.charAt(0).toUpperCase() + name.slice(1)
 }

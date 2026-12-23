@@ -19,7 +19,7 @@ export function DossierSource({ source }: { source: Source }) {
       type="button"
       aria-label={words.openAt(said)}
       onClick={() => open(source)}
-      className="block max-w-full truncate text-xs underline decoration-white/30 underline-offset-4 hover:decoration-white"
+      className="block max-w-full truncate text-xs underline decoration-white/30 underline-offset-2 hover:decoration-white"
     >
       {said}
     </button>

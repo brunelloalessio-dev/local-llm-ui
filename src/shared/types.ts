@@ -8,6 +8,7 @@ import type { CardApi } from './cardApi'
 import type { DevicePermissions, PairingApi } from './devices'
 import type { DeadlinesApi } from './deadlines'
 import type { DossierApi } from './dossier'
+import type { LedgerApi } from './ledger'
 import type { FaceApi } from './faceToFace'
 import type { KeptThing } from './kept'
 import type { KeptApi } from './keptApi'
@@ -334,6 +335,7 @@ export type LumeApi = CardApi &
   VoiceNotesApi &
   DeadlinesApi &
   DossierApi &
+  LedgerApi &
   PairingApi &
   ProjectDocumentsApi &
   /** The week sheet. Only the computer's window has it: the phone is not given the week. */

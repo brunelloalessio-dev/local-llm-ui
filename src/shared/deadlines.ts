@@ -67,13 +67,13 @@ const PURCHASE =
   /\b(?:data (?:di |d['’])?acquisto|acquistat[oa] il|data (?:di )?consegna|consegnat[oa] il|purchased? (?:date|on))\s*:?\s*$/i
 
 /**
- * When a warranty ends, from the day of the purchase and how long it lasts.
+ * When something was bought and when its warranty ends.
  *
  * @param text - a receipt, an invoice, a warranty
- * @returns the last day, or null when the text does not say one purchase and one length
- * @example warrantyEnd('Data di acquisto: 03/05/2025. Garanzia 24 mesi.') // 3 May 2027
+ * @returns the two days, `yyyy-MM-dd`, or null when the text does not say one purchase and one length
+ * @example warrantyOf('Data di acquisto: 03/05/2025. Garanzia 24 mesi.') // { bought: '2025-05-03', end: '2027-05-03' }
  */
-export function warrantyEnd(text: string): Date | null {
+export function warrantyOf(text: string): { bought: string; end: string } | null {
   const lengths = new Set<number>()
   for (const form of WARRANTY)
     for (const [, count, unit] of text.matchAll(form))
@@ -81,11 +81,19 @@ export function warrantyEnd(text: string): Date | null {
   const bought = datesWritten(text).filter(({ at }) => PURCHASE.test(text.slice(Math.max(0, at - 40), at)))
   const days = new Set(bought.map(({ year, month, day }) => `${year}-${month}-${day}`))
   if (lengths.size !== 1 || days.size !== 1) return null
-  const [{ year, month, day }] = bought
-  const end = month + [...lengths][0]
-  // A day the last month does not have becomes its last one.
-  return new Date(year, end, Math.min(day, new Date(year, end + 1, 0).getDate()))
+  const day = dayOf(bought[0])
+  return day ? { bought: day, end: warrantyLastDay(day, [...lengths][0]) } : null
 }
+
+/**
+ * The warranty of a document. What Fioca wrote on top of a receipt says more than the receipt, which may name other
+ * lengths.
+ *
+ * @param text - the text of the document
+ * @returns the two days, or null
+ */
+export const documentWarranty = (text: string): { bought: string; end: string } | null =>
+  warrantyOf(text.split('\n\n')[0]) ?? warrantyOf(text)
 
 /**
  * The last day of a warranty.
@@ -174,9 +182,8 @@ export function documentDeadlines(paper: ProjectDocument, now: Date): Deadline[]
   const pageOf = (words: RegExp) => pieces.find(({ text }) => words.test(text))?.page ?? null
   const cancel = cancelDeadline(doc.text)
   if (cancel) add(keyOf(cancel.by), 'cancel', pageOf(/preavviso|disdetta|recesso|notice/i))
-  // What Fioca wrote on top of a receipt says more than the receipt, which may name other lengths.
-  const warranty = warrantyEnd(doc.text.split('\n\n')[0]) ?? warrantyEnd(doc.text)
-  if (warranty) add(keyOf(warranty), 'warranty', pageOf(/garanzia|warranty/i))
+  const warranty = documentWarranty(doc.text)
+  if (warranty) add(warranty.end, 'warranty', pageOf(/garanzia|warranty/i))
 
   const days = new Map<string, Deadline>()
   for (const item of found.sort((a, b) => WEIGHT.indexOf(a.kind) - WEIGHT.indexOf(b.kind))) {
