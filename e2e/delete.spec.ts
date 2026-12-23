@@ -20,3 +20,18 @@ test('a deleted chat comes back with undo, open as before', async ({ fioca }) =>
   await expect(answer).toBeVisible()
   await expect(window.getByText('Chat eliminata')).toBeHidden()
 })
+
+test.describe('in English', () => {
+  test.use({ extra: { language: 'en' } })
+
+  test('the bar after a deletion speaks English too', async ({ fioca }) => {
+    const { window } = fioca
+    const list = window.getByRole('navigation').filter({ hasText: SEEDED_TITLE })
+    await list.getByRole('button', { name: 'Chat actions' }).click()
+    await window.getByRole('menuitem', { name: 'Delete' }).click()
+    const bar = window.getByRole('status').filter({ hasText: 'Chat deleted' })
+    await expect(bar).toBeVisible()
+    await bar.getByRole('button', { name: 'Undo' }).click()
+    await expect(window.getByText('Una lente raccoglie la luce')).toBeVisible()
+  })
+})

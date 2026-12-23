@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useLanguage } from '../../language'
 import { useLatest } from '../../app/useLatest'
 import { useSidebarHidden } from './sidebarHiddenStore'
 
@@ -13,6 +14,7 @@ const DURATION = 8000
  * @returns the floating bar
  */
 export function DeletedChatBar({ onUndo, onExpire }: { onUndo: () => void; onExpire: () => void }) {
+  const words = useLanguage().testi.barra
   // A ref, so that a new onExpire on each render does not restart the countdown.
   const expire = useLatest(onExpire)
   // In the middle of the chat, which starts after the sidebar when there is one.
@@ -33,13 +35,13 @@ export function DeletedChatBar({ onUndo, onExpire }: { onUndo: () => void; onExp
         data-above-sheets
         className="pointer-events-auto flex items-center gap-3 rounded-full border border-white/20 bg-overlay py-1 pl-4 pr-1.5 text-sm text-white shadow-xl"
       >
-        <span>Chat eliminata</span>
+        <span>{words.eliminata}</span>
         <button
           type="button"
           onClick={onUndo}
           className="min-h-9 py-1 text-sm press rounded-full px-3 font-medium text-cream hover:bg-white/10"
         >
-          Annulla
+          {words.annullaElimina}
         </button>
       </div>
     </div>

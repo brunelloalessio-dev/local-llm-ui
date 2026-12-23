@@ -34,6 +34,8 @@ export const barra: Testi['barra'] = {
   unisciNiente: 'No other chat to add.',
   fuori: 'Out of projects',
   elimina: 'Delete',
+  eliminata: 'Chat deleted',
+  annullaElimina: 'Undo',
   cancellaTutto: 'Erase everything…',
   cancellaNota:
     'The chat goes at once and for good: from the list, the bin, the search by meaning and the copies on this computer. The copies you downloaded and those Fioca cannot open stay.',

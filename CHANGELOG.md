@@ -5,6 +5,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 ## Dopo la 3.10.0
 
 - **Avviso pagoPA dal codice QR:** fotografando un avviso, l’importo viene dal codice, esatto, e copi il codice avviso con un tasto. Fioca non paga niente. Solo se il computer che fa da server è un Mac; su Windows l’avviso si legge come prima.
+- In inglese non restano più in italiano «Chat eliminata · Annulla» e, nel browser, «Aggiorna Fioca».
 
 ## 3.10.0 — 2026-12-23
 

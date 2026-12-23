@@ -14,6 +14,11 @@ const LINE_RULES = [
     /^(?!.*\bbtn-(?:solid|outline|ghost|icon)\b)(?=.*(?:className|class)\b.*(?<=["'`\s{])btn(?=["'`\s}]))/,
     'un tasto btn senza colore: aggiungi btn-solid, btn-outline, btn-ghost o btn-icon'
   ],
+  [
+    // Words between tags, or a line that is a sentence. The name of the app is the same in every language.
+    />\s*(?!Fioca\s*<)[A-ZÀ-Ú][a-zà-ú’]+(?: [\wà-ú’]+)*[.…?!]?\s*<\/|^\s+(?!Fioca$)[A-ZÀ-Ú][a-zà-ú’]+(?: [\wà-ú’]+)+[.…?!]?$/,
+    'parole scritte nel componente: in inglese resterebbero in italiano, vanno in src/shared/lingue/'
+  ],
   [/\baria-modal\b/, 'una finestra scritta a mano: usa common/Modal (fuoco, Esc e lettori di schermo)'],
   [
     /(?=.*\brounded-full\b)(?=.*(?<![\w:-])py-[\d.]+)(?=.*(?<![\w:-])text-(?:micro|xs|code)\b)/,

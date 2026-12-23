@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLanguage } from '../../language'
 import { useLatest } from '../../app/useLatest'
 import { remoteSignature, refreshCopy } from '../../../../shared/pageCopy'
 
@@ -104,6 +105,7 @@ async function reload(signature?: string): Promise<void> {
  * @returns the update button, or nothing
  */
 export function PageUpdater({ busy }: { busy: boolean }) {
+  const label = useLanguage().testi.telefono.updatePage
   const [visible, setVisible] = useState(false)
   const busyRef = useLatest(busy)
 
@@ -172,7 +174,7 @@ export function PageUpdater({ busy }: { busy: boolean }) {
         onClick={() => void reload()}
         className="btn btn-solid btn-lg pointer-events-auto shadow-lg"
       >
-        Aggiorna Fioca
+        {label}
       </button>
     </div>
   )

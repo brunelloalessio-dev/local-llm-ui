@@ -7,6 +7,7 @@ export const chiEntra: Testi['chiEntra'] = {
 }
 
 export const telefono: Testi['telefono'] = {
+  updatePage: 'Update Fioca',
   giaInHome: 'Fioca is already on this device’s home screen.',
   chiPuoEntrare: 'Who can get in',
   stessaWifi: 'Connect your phone to the same Wi-Fi as the computer.',

@@ -5,6 +5,8 @@ export const chiEntra = {
 }
 
 export const telefono = {
+  /** In the browser, when the page is older than the computer. */
+  updatePage: 'Aggiorna Fioca',
   giaInHome: 'Fioca è già sulla schermata Home di questo dispositivo.',
   chiPuoEntrare: 'Chi può entrare',
   stessaWifi: 'Collega il telefono alla stessa Wi-Fi del computer.',
