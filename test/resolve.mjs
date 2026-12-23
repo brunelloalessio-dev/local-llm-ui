@@ -2,6 +2,10 @@
 import { registerHooks } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
+// ! Started by a git hook, the tests would find the repository of the hook in these, and work on that one instead of the
+// ! ones they make.
+for (const name of Object.keys(process.env)) if (/^GIT_(?!CONFIG_GLOBAL)/.test(name)) delete process.env[name]
+
 const fake = new URL('./fake-electron.mjs', import.meta.url).href
 
 registerHooks({

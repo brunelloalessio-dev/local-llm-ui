@@ -2,6 +2,9 @@
 # Stops a push that GitHub's «Controlli» would turn red: runs the same checks first.
 # To push anyway (for example to share work in progress): SKIP_CONTROLLA=1 git push
 [ -n "$SKIP_CONTROLLA" ] && exit 0
+# ! Git tells a hook which repository it is for, with GIT_DIR and others. From a worktree the tests that make their own
+# repositories would obey, and write their commits, branches and settings in this one.
+unset $(git rev-parse --local-env-vars)
 echo "pre-push: npm run controlla (SKIP_CONTROLLA=1 to skip)"
 npm run controlla --silent || {
   echo "pre-push: the checks failed, nothing was pushed."
