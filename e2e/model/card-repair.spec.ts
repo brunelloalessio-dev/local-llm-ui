@@ -39,7 +39,8 @@ function proxy(calls: Call[]) {
     incoming.on('end', () => {
       const body = Buffer.concat(parts)
       const chat = incoming.url === '/api/chat'
-      const repair = chat && Boolean(JSON.parse(body.toString()).format)
+      // Titles and suggestions follow a schema too: only the words of `cardPrompt` tell this request apart.
+      const repair = chat && body.includes('Ricevi i dati di una scheda')
       const started = Date.now()
       const onward = forward(
         { host: '127.0.0.1', port: 11434, path: incoming.url, method: incoming.method, headers: incoming.headers },
