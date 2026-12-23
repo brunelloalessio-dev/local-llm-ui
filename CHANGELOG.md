@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Da pubblicare
+## 3.7.0 — 2026-12-23
 
 - **Il foglio del mattino:** nella barra, **Stamattina** mette in una pagina impegni, scadenze, promemoria e cosa hanno scritto le automazioni; meteo e notizie solo se li accendi. Non dal telefono.
 - **Carte di oggi:** le schede di studio di tutte le chat in un mazzo al giorno, anche dal telefono; ogni carta torna più tardi quando la sai e domani quando no.
