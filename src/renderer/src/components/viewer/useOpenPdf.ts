@@ -10,7 +10,7 @@ import '../../textDocument'
  *
  * @param data - the bytes of the file
  * @param name - its name, for the question
- * @returns the open file, null until then, why it does not open, and whether it has a password
+ * @returns the open file, null until then, why it does not open, and whether it is protected
  */
 export function useOpenPdf(data: Uint8Array, name: string) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
@@ -27,7 +27,13 @@ export function useOpenPdf(data: Uint8Array, name: string) {
       return askPdfPassword(name, wrong)
     })
     loading.promise.then(
-      (loaded) => setPdf(loaded),
+      async (loaded) => {
+        // ! A file can be locked against changes and open without a word: its copy could not be written either.
+        const limits = await loaded.getPermissions().catch(() => null)
+        if (gone) return
+        if (limits) setSecret(true)
+        setPdf(loaded)
+      },
       (error) => !gone && setProblem(isLockedPdf(error) ? 'locked' : 'broken')
     )
     return () => {

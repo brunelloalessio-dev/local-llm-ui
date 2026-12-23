@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { followCanvas } from './followCanvas'
 import { TextLayer, type PDFDocumentProxy } from 'pdfjs-dist'
 
 /** The words laid over the page on screen: the boxes pdf.js made, in the order of the page's text. */
@@ -28,7 +29,7 @@ export function usePdfTextLayer(
     if (!pdf || !target || !drawn) return
     let gone = false
     let words: TextLayer | null = null
-    let resized: ResizeObserver | null = null
+    let unfollow: (() => void) | null = null
     /** Lays the box over the page as large as it is on the screen now. */
     const fit = (width: number) => {
       target.style.left = `${drawn.offsetLeft}px`
@@ -42,9 +43,7 @@ export function usePdfTextLayer(
         if (gone) return
         if (!content.items.some((item) => 'str' in item && item.str.trim())) return setPicture(page)
         const viewport = proxy.getViewport({ scale: 1 })
-        resized = new ResizeObserver(() => fit(viewport.width))
-        resized.observe(drawn)
-        fit(viewport.width)
+        unfollow = followCanvas(drawn, () => fit(viewport.width))
         words = new TextLayer({ textContentSource: content, container: target, viewport })
         // A page turned before the words were laid cancels it: not an error.
         await words.render()
@@ -53,7 +52,7 @@ export function usePdfTextLayer(
       .catch(() => undefined)
     return () => {
       gone = true
-      resized?.disconnect()
+      unfollow?.()
       words?.cancel()
       target.replaceChildren()
       setShown(null)

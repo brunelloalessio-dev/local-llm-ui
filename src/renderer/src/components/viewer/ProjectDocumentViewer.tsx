@@ -38,7 +38,7 @@ export function ProjectDocumentViewer({ place, onClose }: { place: ProjectDocume
   }, [read, projectId, name])
 
   return (
-    <ListenableDocument doc={text ? { name, text, cut: text.length >= PROJECT_DOCUMENT_CHARS } : null}>
+    <ListenableDocument doc={text ? { name, text, cut: text.length >= PROJECT_DOCUMENT_CHARS, page } : null}>
       <DocumentFind words={place.find}>
         <ViewerFrame title={name} onClose={onClose}>
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">

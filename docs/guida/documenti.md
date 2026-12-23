@@ -63,13 +63,23 @@ Un PDF che è una scansione, senza testo, si allega come foto delle sue pagine (
 Un'**email salvata** (`.eml`) viene scritta con mittente, destinatari, data, oggetto e testo; di un messaggio solo HTML resta il testo, e gli allegati dell'email non si leggono.
 
 - Se non entra intero (circa 39.000 caratteri con il contesto predefinito) il riquadro scrive **lo leggo a parti**: il modello prende appunti su ogni parte e risponde da quelli. Ci mette di più, e nei messaggi dopo ricorda gli appunti, non il testo.
-- **Guardare quello che hai allegato:** un clic su una foto la apre a tutta finestra (pizzico, rotellina con Ctrl, doppio clic, trascinamento); un clic su un documento apre il PDF pagina per pagina, oppure il testo che Fioca ha letto. **Mostra nella cartella** apre dove sta il file. Fioca ricorda solo dov’era: se lo sposti resta il testo. Vale per i file allegati dalla finestra del computer; dal telefono si vedono le foto e il testo.
+- **Guardare quello che hai allegato:** un clic su una foto la apre a tutta finestra (pizzico, rotellina con Ctrl, doppio clic, trascinamento); un clic su un documento apre il PDF pagina per pagina, oppure il testo che Fioca ha letto. **Mostra nella cartella** apre dove sta il file. Fioca ricorda solo dov’era: se lo sposti resta il testo. Vale per i file allegati dalla finestra del computer; dal telefono si vedono le foto e il testo, e le pagine di un PDF allegato da quel telefono finché la pagina di Fioca resta aperta.
 - **Cercare nel documento aperto:** ⌘F (Ctrl+F su Windows) o la lente, anche dal telefono. Maiuscole e accenti non contano. Invio va al risultato dopo, Maiusc+Invio a quello prima, Esc chiude la ricerca e lascia aperto il documento. Le pagine che sono solo un'immagine si cercano nel testo che Fioca ha letto, senza colore.
 - **PDF con la password:** Fioca la chiede quando lo alleghi, quando ne riapri le pagine e quando lo aggiungi a un progetto. La usa per aprire il file e la dimentica: non finisce nelle chat, sul disco né in quello che legge il modello. Dal telefono il PDF si apre nel telefono e la password resta lì. Di una scansione protetta, i progetti non leggono il testo: allegala alla chat.
 
 ### Chiedere su una frase
 
 Apri un PDF o un libro allegato a un messaggio, seleziona una frase e scrivi la domanda nel campo in basso: la finestrella si chiude e la domanda va in chat con la frase, il nome del file e la pagina (o il capitolo), così la risposta può citarla. Con il campo vuoto chiede di spiegarla. Di una pagina che è solo un'immagine Fioca dice che non c'è testo da selezionare. Non c'è nei documenti dei progetti.
+
+### Evidenziare un PDF
+
+Apri un PDF allegato e seleziona una frase: accanto a **Chiedi su questo…** ci sono tre colori (giallo, verde, rosa) e **Nota**. Un clic su un segno apre la sua nota o lo toglie. In cima, **Salva una copia** scrive un PDF nuovo con i segni, che anche altri programmi (Anteprima, Acrobat) mostrano e possono togliere; l'originale non si tocca. Si vedono anche le note che il PDF aveva già.
+
+I segni restano finché Fioca è aperta, anche se chiudi il documento: **se esci da Fioca senza salvare una copia, li perdi**. Dal telefono vale solo per un PDF allegato da quel telefono, finché la pagina resta aperta, e la copia viene scaricata.
+
+Limiti: non si segnano i PDF con la password, le pagine che sono solo un'immagine (non c'è niente da selezionare) e i documenti dei progetti (Fioca ne tiene solo il testo).
+
+Per farti leggere il documento c'è [**Ascolta**](voce.md#ascoltare-un-documento).
 
 ### Copia senza dati personali
 

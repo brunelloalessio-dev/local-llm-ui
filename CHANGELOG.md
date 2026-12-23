@@ -2,6 +2,12 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Da pubblicare
+
+- **Ascolta un documento:** **Ascolta** in cima a un PDF, un Word, un libro o un testo aperto lo legge frase per frase e poi riprende da dov'eri; anche dal telefono. Non per i fogli di calcolo.
+- **Evidenzia nel PDF:** tre colori e **Nota** sulla frase selezionata, poi **Salva una copia**; l'originale non cambia. I segni non salvati si perdono chiudendo Fioca. Non sui PDF con password né nei documenti dei progetti.
+- Una frase di un PDF selezionata su due righe non perde più lo spazio tra le due.
+
 ## 3.8.0 — 2026-12-23
 
 - **Scrivi con Fioca:** dal **+** o con ⌘K, un testo accanto alla chat; Fioca propone le modifiche dentro il testo e le accetti o rifiuti tu. Resta nella Raccolta e si salva in Word o PDF (solo dalla finestra del computer). Sul telefono si legge e si decide, non si scrive.

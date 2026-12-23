@@ -62,7 +62,9 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
 
   return (
     <MarkingContext value={marking}>
-      <ListenableDocument doc={spoken ? null : { name: doc.nome, text: doc.testo, cut: doc.tagliato }}>
+      <ListenableDocument
+        doc={spoken ? null : { name: doc.nome, text: doc.testo, cut: doc.tagliato, page: place.page }}
+      >
         <DocumentFind words={place.find}>
           <ViewerFrame title={doc.nome} onClose={onClose}>
             <div className="flex flex-wrap items-center gap-3 px-4 py-2 text-sm empty:hidden">

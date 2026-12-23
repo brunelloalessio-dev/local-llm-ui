@@ -63,13 +63,23 @@ With a single document and an empty box a button may appear, **Add up**, **Deadl
 A **saved e-mail** (`.eml`) is written out with sender, recipients, date, subject and text; for an HTML-only message the text is kept, and the e-mail's own attachments are not read.
 
 - If it does not fit whole (about 39,000 characters with the default context) the box says **read in parts**: the model takes notes on each part and answers from them. It takes longer, and in later messages it remembers the notes, not the text.
-- **Looking at what you attached:** click a photo to open it full window (pinch, Ctrl and wheel, double click, drag); click a document to turn the pages of a PDF, or to read the text Fioca took from it. **Show in folder** opens where the file is. Fioca only remembers where it was: move it and the text is what remains. It works for files attached from the computer's window; from the phone you see photos and text.
+- **Looking at what you attached:** click a photo to open it full window (pinch, Ctrl and wheel, double click, drag); click a document to turn the pages of a PDF, or to read the text Fioca took from it. **Show in folder** opens where the file is. Fioca only remembers where it was: move it and the text is what remains. It works for files attached from the computer's window; from the phone you see photos and text, and the pages of a PDF attached from that phone while the Fioca page stays open.
 - **Finding words in the open document:** ⌘F (Ctrl+F on Windows) or the lens, on the phone too. Capitals and accents do not matter. Enter goes to the next match, Shift+Enter to the one before, Esc closes the search and leaves the document open. Pages that are only a picture are searched in the text Fioca read, without colour.
 - **PDFs with a password:** Fioca asks for it when you attach the file, when you open its pages again and when you add it to a project. It uses it to open the file and forgets it: it does not end up in the chats, on the disk or in what the model reads. From the phone the PDF is opened on the phone and the password stays there. Projects cannot read a locked scan: attach it to the chat.
 
 ### Asking about a sentence
 
 Open a PDF or a book attached to a message, select a sentence and write your question in the field at the bottom: the viewer closes and the question goes into the chat with the sentence, the file name and the page (or the chapter), so the answer can cite it. With an empty field it asks to explain it. For a page that is only a picture Fioca says there is no text to select. Project documents do not have this.
+
+### Highlighting a PDF
+
+Open an attached PDF and select a sentence: beside **Ask about this…** there are three colours (yellow, green, pink) and **Note**. A click on a mark opens its note or removes it. At the top, **Save a copy** writes a new PDF with the marks, which other programs (Preview, Acrobat) show too and can remove; the original is not touched. Notes the PDF already had are shown as well.
+
+The marks stay while Fioca is open, also when you close the document: **if you quit Fioca without saving a copy, they are lost**. From the phone it works only for a PDF attached from that phone, while the page stays open, and the copy is downloaded.
+
+Limits: you cannot mark a PDF with a password, pages that are only a picture (there is nothing to select) or the documents of a project (Fioca keeps only their text).
+
+To have the document read to you there is [**Listen**](voice.md#listening-to-a-document).
 
 ### Copy without personal data
 

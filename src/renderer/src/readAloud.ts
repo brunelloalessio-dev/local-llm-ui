@@ -154,6 +154,12 @@ function voiceFor(language: Lingua): SpeechSynthesisVoice | undefined {
   return local || voices[0]
 }
 
+/** Whether the browser knows voices for a language, and all of them are on the internet. */
+function onlyOnline(language: Lingua): boolean {
+  const voices = window.speechSynthesis.getVoices().filter((item) => item.lang.toLowerCase().startsWith(language))
+  return voices.length > 0 && !voices.some((item) => item.localService)
+}
+
 /** What to read: its pieces, how fast, and who wants to know where the voice is. */
 export type SpokenPieces = {
   /** Names the reading, for `isReading`. */
@@ -162,10 +168,14 @@ export type SpokenPieces = {
   language: Lingua
   /** 1 when missing: the voice as it is. */
   speed?: number
+  /** Only with a voice of this device: some browsers send the words to a voice on the internet. */
+  localOnly?: boolean
   /** Hears which piece begins. */
   onPiece?: (index: number) => void
   /** The last piece was said. Not called when the reading is stopped, or replaced by another. */
   onEnd?: () => void
+  /** There is no voice that can read this. */
+  onSilent?: () => void
 }
 
 /**
@@ -343,7 +353,12 @@ function readWithPiper(asked: SpokenPieces, voice: NonNullable<typeof window.lum
  */
 function readWithBrowser(asked: SpokenPieces): void {
   const synth = window.speechSynthesis
-  if (!synth) return
+  if (!synth || (asked.localOnly && onlyOnline(asked.language))) {
+    // Piper was tried first, and whoever listens thinks it is speaking.
+    notify()
+    asked.onSilent?.()
+    return
+  }
   const said = asked.pieces.flatMap((piece, index) => splitForSpeech(piece).map((text) => ({ text, index })))
   if (said.length === 0) return
   const wasReading = activeId !== null

@@ -120,22 +120,32 @@ export function placeOfSentence(letters: string, sentence: Sentence): { start: n
   return best < 0 ? null : { start: best, end: best + wanted.length }
 }
 
+/** Some words selected in a document: their page or chapter, and how many letters come before them in that part. */
+export type SelectedWords = { text: string; page?: number; before?: number }
+
 /**
- * The sentence a selection starts in, to listen from there.
+ * The sentence a selection starts in, to listen from there: the place with the same words nearest to the selection, or
+ * without them (a selection that runs over a line with only signs) the sentence at that place.
  *
  * @param sentences - of the document
- * @param from - the words selected, and their page or chapter
- * @returns its place, or -1
+ * @param from - the words selected
+ * @returns its place, or -1 when nothing of that part can be read
  */
-export function sentenceWith(sentences: Sentence[], from: { text: string; page?: number }): number {
+export function sentenceWith(sentences: Sentence[], from: SelectedWords): number {
   const here = sentences.flatMap((one, index) => (from.page === undefined || one.page === from.page ? [index] : []))
-  // The letters of the whole page: a selection may run over the end of a sentence.
-  const at = here
-    .map((index) => bare(sentences[index].text))
-    .join('')
-    .indexOf(bare(from.text).slice(0, 40))
-  let passed = 0
-  return at < 0 ? -1 : (here.find((index) => (passed += bare(sentences[index].text).length) > at) ?? -1)
+  if (!here.length) return -1
+  // The letters of the whole part: a selection may run over the end of a sentence.
+  const letters = here.map((index) => bare(sentences[index].text))
+  const all = letters.join('')
+  const starts: number[] = []
+  letters.reduce((sum, { length }) => (starts.push(sum), sum + length), 0)
+  const wanted = bare(from.text).slice(0, 40)
+  const before = from.before ?? 0
+  let best = -1
+  for (let at = all.indexOf(wanted); wanted && at >= 0; at = all.indexOf(wanted, at + 1))
+    if (best < 0 || Math.abs(at - before) < Math.abs(best - before)) best = at
+  if (best >= 0) return here[starts.filter((start) => start <= best).length - 1]
+  return here[Math.max(0, here.filter((index) => sentences[index].before <= before).length - 1)]
 }
 
 /** How many minutes are left from a sentence on, at least one. */

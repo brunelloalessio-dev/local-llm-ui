@@ -26,7 +26,7 @@ Sul computer premi **Mostra il QR** e inquadralo con la fotocamera del telefono.
 
 ### Sul telefono
 
-Lo storico si apre dal menu in alto a sinistra o trascinando verso destra. **Condividi** apre il foglio di sistema, o copia il testo. Con l'iPhone in silenzioso **Leggi** non si sente. Se il computer è in stop o Fioca è chiusa compare una candela spenta con **Fioca non si raggiunge**; si ricollega da sola, e un messaggio non partito resta in attesa e parte appena può.
+Lo storico si apre dal menu in alto a sinistra o trascinando verso destra. **Condividi** apre il foglio di sistema, o copia il testo. Con l'iPhone in silenzioso **Leggi** e **Ascolta** non si sentono. Se il computer è in stop o Fioca è chiusa compare una candela spenta con **Fioca non si raggiunge**; si ricollega da sola, e un messaggio non partito resta in attesa e parte appena può.
 
 Compare anche aprendo l’icona a computer spento, se il telefono si è collegato negli ultimi 30 giorni. La chat segue il dito e si allontana mostrando il menu: basta un colpetto veloce, e un tocco sulla chat la riporta. Nel riquadro del messaggio un tasto solo apre modo, modello, Web, ragionamento e piano; «Leggi» e «Riscrivi» stanno in **Altro**.
 

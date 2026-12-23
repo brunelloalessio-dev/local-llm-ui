@@ -114,6 +114,12 @@ test('a PDF is listened to, the sentence is lit, and it starts again from there'
     await expect(viewer.getByText('2 di 2', { exact: true })).toBeVisible()
     await viewer.getByRole('button', { name: 'Pausa' }).click()
     await expect(viewer.getByRole('button', { name: 'Ascolta', exact: true })).toBeVisible()
+    // Turned away while still, the page comes back with the voice.
+    await viewer.getByRole('button', { name: 'Pagina precedente' }).click()
+    await expect(viewer.getByText('1 di 2', { exact: true })).toBeVisible()
+    await viewer.getByRole('button', { name: 'Ascolta', exact: true }).click()
+    await expect(viewer.getByText('2 di 2', { exact: true })).toBeVisible()
+    await viewer.getByRole('button', { name: 'Pausa' }).click()
 
     // Heard to the end, it begins again from the start.
     await viewer.getByRole('button', { name: 'Ascolta', exact: true }).click()
@@ -122,6 +128,18 @@ test('a PDF is listened to, the sentence is lit, and it starts again from there'
     await endPiece(window)
     await expect(viewer.getByRole('button', { name: 'Ascolta', exact: true })).toBeVisible()
     await expect(viewer.getByText(/^Pagina 1 di 2/)).toBeVisible()
+    // Over, there is nothing to resume.
+    await viewer.getByRole('button', { name: 'Chiudi l’ascolto' }).click()
+    await expect(viewer.getByRole('button', { name: 'Ascolta', exact: true })).toBeVisible()
+
+    // A voice on the internet never gets the document.
+    await window.evaluate(() =>
+      Object.assign(speechSynthesis, { getVoices: () => [{ lang: 'it-IT', localService: false }] })
+    )
+    const before = await window.evaluate(() => (window as unknown as Voice).said.length)
+    await viewer.getByRole('button', { name: 'Ascolta', exact: true }).click()
+    await expect(viewer.getByText('Qui non trovo una voce che possa leggere.')).toBeVisible()
+    expect(await window.evaluate(() => (window as unknown as Voice).said.length)).toBe(before)
   } finally {
     rmSync(folder, { recursive: true, force: true })
   }

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { QUOTE_MAX } from '../../../../shared/limits'
+import { bare } from '../../../../shared/listen'
 import { joinLines, partsOfPage, type SeenBox } from '../../../../shared/pdfMarks'
 
 /**
  * A sentence selected in the document, with its page or chapter when the text has them. `boxes` are its lines on the
- * page of a PDF that can be marked.
+ * page of a PDF that can be marked; `before` counts the letters that come first in its page, chapter or text.
  */
-export type Passage = { text: string; page?: number; chapter?: number; boxes?: SeenBox[] }
+export type Passage = { text: string; page?: number; chapter?: number; before: number; boxes?: SeenBox[] }
 
 /**
  * The lines a selection covers on the page of a PDF.
@@ -30,6 +31,16 @@ function wordsOn(selected: Range): string {
   const copy = selected.cloneContents()
   for (const end of copy.querySelectorAll('br')) end.replaceWith(' ')
   return copy.textContent ?? ''
+}
+
+/** How many letters come before a selection in its part of the document, spaces left out. */
+function lettersBefore(selected: Range, from: Element): number {
+  const part = from.closest('.pdf-words, [data-part]')
+  if (!part) return 0
+  const range = document.createRange()
+  range.setStart(part, 0)
+  range.setEnd(selected.startContainer, selected.startOffset)
+  return bare(range.toString()).length
 }
 
 /**
@@ -60,6 +71,7 @@ export function useSelectedPassage(): [Passage | null, () => void] {
       const boxes = sheet && linesOn(range, sheet)
       setPassage({
         text,
+        before: lettersBefore(range, from),
         ...(boxes?.length && { boxes }),
         ...(at?.page && { page: Number(at.page) }),
         ...(at?.chapter && { chapter: Number(at.chapter) })
@@ -82,5 +94,12 @@ export function useSelectedPassage(): [Passage | null, () => void] {
     }
   }, [])
 
-  return [passage, () => setPassage(null)]
+  return [
+    passage,
+    () => {
+      // ! The words let go too: the next click would find them still selected, and take them again.
+      window.getSelection()?.removeAllRanges()
+      setPassage(null)
+    }
+  ]
 }

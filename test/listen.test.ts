@@ -71,7 +71,20 @@ test('listening starts from the words selected, on their page', () => {
   assert.equal(sentenceWith(all, { text: 'frase lunga', page: 2 }), 3)
   // Over the end of a sentence: the one it starts in.
   assert.equal(sentenceWith(all, { text: 'così. Poi altro.', page: 1 }), 0)
-  assert.equal(sentenceWith(all, { text: 'non c’è' }), -1)
+  assert.equal(sentenceWith(all, { text: 'non c’è', page: 9 }), -1)
+})
+
+test('listening from a selection takes the nearest of the same words, and never gives up on a row of signs', () => {
+  // A contract without pages: «Il conduttore» opens three articles.
+  const text = 'Il conduttore paga.\nIl locatore ripara.\nIl conduttore avvisa.\n-----\nIl conduttore firma.'
+  const all = sentencesOf(text, 'it')
+  assert.equal(all.length, 4)
+  const third = bare(text.slice(0, text.lastIndexOf('Il conduttore'))).length
+  assert.equal(sentenceWith(all, { text: 'Il conduttore', before: third }), 3)
+  assert.equal(sentenceWith(all, { text: 'Il conduttore', before: 0 }), 0)
+  // Over the row of signs, which is not a sentence.
+  const signs = text.indexOf('avvisa')
+  assert.equal(sentenceWith(all, { text: text.slice(signs, signs + 20), before: bare(text.slice(0, signs)).length }), 2)
 })
 
 test('the language comes from the words of the document', () => {

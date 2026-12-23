@@ -2,7 +2,7 @@
 
 [Guide](../guide.md) › Voice, voice notes and meetings. [In italiano](../../guida/voce.md)
 
-**On this page:** [Dictating](#dictating) · [Having answers read aloud](#having-answers-read-aloud) · [Talk to Fioca](#talk-to-fioca) · [Voice notes and recordings](#voice-notes-and-recordings) · [Meetings](#meetings) · [Translator for two](#translator-for-two)
+**On this page:** [Dictating](#dictating) · [Having answers read aloud](#having-answers-read-aloud) · [Listening to a document](#listening-to-a-document) · [Talk to Fioca](#talk-to-fioca) · [Voice notes and recordings](#voice-notes-and-recordings) · [Meetings](#meetings) · [Translator for two](#translator-for-two)
 
 ## Dictating
 
@@ -14,6 +14,14 @@
 ## Having answers read aloud
 
 - **Read aloud** (which turns into **Stop**), on the last answer only. With the system's voice; on the computer, if you downloaded **Natural voice for «Read aloud»** in Settings › General (Piper, about 300 MB, once), with a more natural voice, still without the internet. **Remove** deletes it.
+
+## Listening to a document
+
+At the top of an open document (PDF, Word, book or text, also a project document in the computer's window) there is **Listen**. A bar appears below with **Previous sentence**, **Pause**, **Next sentence**, the speed (0.8× to 2×), the page and how long is left. The sentence being read is lit and the page turns by itself. With words selected there is **Listen from here**. Close and open it again and **Resume listening** starts from the same sentence, on that device.
+
+It works on Mac, Windows and the phone. On the computer, if you downloaded Piper (see above, in Settings › General), the voice is the natural one; otherwise, and on the phone, it is the device's voice.
+
+Limits: not for spreadsheets; meetings and voice notes keep their own recording. Of a very long document you hear only the part Fioca read.
 
 ## Talk to Fioca
 

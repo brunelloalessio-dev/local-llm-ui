@@ -1,5 +1,5 @@
 // Listening to the document on screen: where the voice is, and what the bar under it does.
-import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { SPEECH_PIECES_MAX } from '../../../../shared/limits'
 import {
   languageOfText,
@@ -9,6 +9,7 @@ import {
   sentencesOf,
   sentenceWith,
   withPlace,
+  type SelectedWords,
   type Sentence
 } from '../../../../shared/listen'
 import type { Lingua } from '../../../../shared/lingue/index'
@@ -71,11 +72,13 @@ type DocumentReading = {
   language: Lingua
   /** Hears each sentence as it begins; past the last one, the document is over. */
   goTo: (place: number) => void
+  /** No voice can read it. */
+  onSilent: () => void
 }
 
 /** Reads a document from a sentence on, some sentences at a time. */
 function readFrom(reading: DocumentReading, from: number): void {
-  const { id, all, speed, language, goTo } = reading
+  const { id, all, speed, language, goTo, onSilent } = reading
   const pieces = all.slice(from, from + SPEECH_PIECES_MAX).map(({ text }) => spokenWords(text))
   const next = from + pieces.length
   readPieces({
@@ -83,13 +86,46 @@ function readFrom(reading: DocumentReading, from: number): void {
     pieces,
     language,
     speed,
+    localOnly: true,
+    onSilent,
     onPiece: (index) => goTo(from + index),
     onEnd: () => (next < all.length ? readFrom(reading, next) : goTo(next))
   })
 }
 
-/** The document listened to: its name, the text Fioca read, and whether that is only a part of it. */
-export type HeardDocument = { name: string; text: string; cut?: boolean }
+/**
+ * The voice of one document: whether it is speaking, whether no voice can, and what makes it read.
+ *
+ * @param id - names its readings
+ * @returns `called` grows each time the voice is called: the page goes back to it, also when it was turned by hand
+ */
+function useVoice(id: string) {
+  const playing = useSyncExternalStore(onReadingChange, () => isReading(id))
+  const [silent, setSilent] = useState(false)
+  const [called, setCalled] = useState(0)
+  // Leaving the document stops its voice, never the one of an answer.
+  useEffect(
+    () => () => {
+      if (isReading(id)) stopReading()
+    },
+    [id]
+  )
+  const call = () => setCalled((times) => times + 1)
+  return {
+    playing,
+    silent,
+    called,
+    call,
+    speak: (reading: Omit<DocumentReading, 'id' | 'onSilent'>, from: number) => {
+      call()
+      setSilent(false)
+      readFrom({ ...reading, id, onSilent: () => setSilent(true) }, from)
+    }
+  }
+}
+
+/** The document listened to: its name, the text Fioca read, whether that is only a part of it, and the page it opens at. */
+export type HeardDocument = { name: string; text: string; cut?: boolean; page?: number | null }
 
 /**
  * The voice on a document. The place is kept at every sentence, so closing the viewer, or Fioca, loses nothing.
@@ -105,19 +141,11 @@ export function useListening(doc: HeardDocument | null) {
   const [sentences, setSentences] = useState<Sentence[]>([])
   const [at, setAt] = useState(0)
   const [speed, setSpeed] = useSpeed()
-  const [silent, setSilent] = useState(false)
-  const playing = useSyncExternalStore(onReadingChange, () => isReading(id))
-  const resumes = useMemo(() => keptPlace(key) !== undefined, [key])
+  const { playing, silent, called, call, speak } = useVoice(id)
+  // Read again each time the button is drawn: the place changes while the bar is open.
+  const resumes = !open && keptPlace(key) !== undefined
   /** The page on screen, to begin from there the first time. */
   const seen = useRef<number | undefined>(undefined)
-
-  // Leaving the document stops its voice, never the one of an answer.
-  useEffect(
-    () => () => {
-      if (isReading(id)) stopReading()
-    },
-    [id]
-  )
 
   if (!doc) return null
 
@@ -129,14 +157,8 @@ export function useListening(doc: HeardDocument | null) {
   }
 
   /** Reads from a sentence on. */
-  const read = (from: number, all: Sentence[], pace: number) => {
-    readFrom(
-      { id, all, speed: pace, language: languageOfText(doc.text, lingua), goTo: (place) => goTo(place, all) },
-      from
-    )
-    // Without any voice the reading does not even begin.
-    setSilent(!isReading(id))
-  }
+  const read = (from: number, all: Sentence[], pace: number) =>
+    speak({ all, speed: pace, language: languageOfText(doc.text, lingua), goTo: (place) => goTo(place, all) }, from)
 
   /** The sentences: made only once somebody listens, since a book has thousands. */
   const prepared = () => {
@@ -161,6 +183,7 @@ export function useListening(doc: HeardDocument | null) {
     speed,
     silent,
     resumes,
+    called,
     /** Its parts are chapters, not pages. */
     book: /\.epub$/i.test(doc.name),
     /** Only a part of the document was read. */
@@ -171,10 +194,10 @@ export function useListening(doc: HeardDocument | null) {
     begin: () => {
       const all = prepared()
       if (!all.length) return
-      start(firstPlace(all, keptPlace(key), seen.current), all)
+      start(firstPlace(all, keptPlace(key), seen.current ?? doc.page ?? undefined), all)
     },
     /** Begins from some words selected in the document. */
-    beginAt: (from: { text: string; page?: number }) => {
+    beginAt: (from: SelectedWords) => {
       const all = prepared()
       const place = sentenceWith(all, from)
       if (place >= 0) start(place, all)
@@ -184,6 +207,7 @@ export function useListening(doc: HeardDocument | null) {
     step: (by: 1 | -1) => {
       const place = Math.min(Math.max(at + by, 0), sentences.length - 1)
       goTo(place, sentences)
+      call()
       if (playing) read(place, sentences, speed)
     },
     /** The next speed: the sentence starts again with it. */

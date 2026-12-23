@@ -17,7 +17,7 @@ export const marks = {
   /** A note that was already in the file. @param text Its words. */
   inFile: (text: string) => `Nota nel file: ${text}`,
   closeNote: 'Chiudi la nota',
-  /** @param count How many marks. @param pages The pages with a note, already written. */
+  /** @param count How many marks. @param notes How many of them have a note. */
   count: (count: number, notes: number) =>
     [count === 1 ? '1 segno' : `${count} segni`, notes && (notes === 1 ? '1 nota' : `${notes} note`)]
       .filter(Boolean)
@@ -31,7 +31,7 @@ export const marks = {
   downloaded: 'Copia scaricata.',
   signed: 'Il PDF era firmato: nella copia la firma digitale non vale più.',
   failed: 'Non riesco a scrivere la copia.',
-  locked: 'Il PDF è protetto da password: qui non si può segnare.',
+  locked: 'Il PDF è protetto: si può leggere, ma non segnare.',
   /** The word added to the name of the copy. */
   suffix: 'segnato'
 }

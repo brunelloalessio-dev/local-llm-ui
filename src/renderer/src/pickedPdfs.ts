@@ -5,8 +5,8 @@ import type { Attachment } from '../../shared/types'
 
 const picked = new Map<string, File>()
 
-/** The same document in the message: its name, and its text without comparing all of it. */
-const keyOf = ({ nome: name, testo: text }: Attachment): string => [name, text.length, text.slice(0, 200)].join('\n')
+/** The same document in the message. ! All of its text: two forms can differ only in a figure near the end. */
+const keyOf = ({ nome: name, testo: text }: Attachment): string => `${name}\n${text}`
 
 /** Keeps the file a document was read from. The oldest goes when there are too many. */
 export function keepPicked(doc: Attachment, file: File): void {

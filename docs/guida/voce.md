@@ -2,7 +2,7 @@
 
 [Guida](../guida.md) › Voce, vocali e riunioni. [In English](../en/guide/voice.md)
 
-**In questa pagina:** [Dettare](#dettare) · [Farsi leggere le risposte](#farsi-leggere-le-risposte) · [Parla con Fioca](#parla-con-fioca) · [Vocali e registrazioni](#vocali-e-registrazioni) · [Riunioni](#riunioni) · [Traduttore a due](#traduttore-a-due)
+**In questa pagina:** [Dettare](#dettare) · [Farsi leggere le risposte](#farsi-leggere-le-risposte) · [Ascoltare un documento](#ascoltare-un-documento) · [Parla con Fioca](#parla-con-fioca) · [Vocali e registrazioni](#vocali-e-registrazioni) · [Riunioni](#riunioni) · [Traduttore a due](#traduttore-a-due)
 
 ## Dettare
 
@@ -14,6 +14,14 @@
 ## Farsi leggere le risposte
 
 - **Leggi** (diventa **Stop**) solo sull'ultima. Con la voce del sistema; sul computer, se in Impostazioni › Generali hai scaricato **Voce naturale per «Leggi»** (Piper, circa 300 MB, una volta sola), con una voce più naturale, sempre senza internet. **Togli** la cancella.
+
+## Ascoltare un documento
+
+In cima a un documento aperto (PDF, Word, libro o testo, anche un documento di un progetto nella finestra del computer) c'è **Ascolta**. In basso compare una barra con **Frase prima**, **Pausa**, **Frase dopo**, la velocità (da 0,8× a 2×), la pagina e quanto manca. La frase letta è illuminata e la pagina gira da sola. Con delle parole selezionate c'è **Ascolta da qui**. Se chiudi e riapri, **Riprendi l’ascolto** riparte dalla stessa frase, su quel dispositivo.
+
+Funziona su Mac, Windows e telefono. Sul computer, se hai scaricato Piper (vedi sopra, in Impostazioni › Generali), la voce è quella naturale; altrimenti, e sul telefono, è la voce del dispositivo.
+
+Limiti: non vale per i fogli di calcolo; riunioni e vocali hanno la loro registrazione. Di un documento molto lungo si ascolta solo la parte che Fioca ha letto.
 
 ## Parla con Fioca
 

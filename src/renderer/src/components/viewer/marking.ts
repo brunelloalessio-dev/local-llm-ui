@@ -57,15 +57,17 @@ export function useMarks(open: MarkedDocument | null) {
     if (!open) return
     const plain = marks.map(({ page, colour, boxes, note }) => ({ page, colour, boxes, ...(note && { note }) }))
     setSaved('saving')
+    /** ! A mark changed while the copy was written is not in it: «saved» would not be true. */
+    const ended = (result: MarkedCopy) => setSaved(result.problem || (kept.get(key) ?? NONE) === marks ? result : null)
     const { originals } = window.lume
     try {
-      if (originals) return setSaved(await originals.markedCopy(open.chatId, open.messageId, open.index, plain))
+      if (originals) return ended(await originals.markedCopy(open.chatId, open.messageId, open.index, plain))
       const { markedCopy } = await import('../../../../shared/pdfMarkWrite')
       const name = `${open.doc.nome.replace(/\.pdf$/i, '')}-${words.suffix}.pdf`
       saveFile(await markedCopy(open.data, plain), 'application/pdf', name)
-      setSaved({ savedAs: '' })
+      ended({ savedAs: '' })
     } catch {
-      setSaved({ problem: words.failed })
+      ended({ problem: words.failed })
     }
   }
 

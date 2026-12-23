@@ -3,6 +3,7 @@ import { StickyNote } from 'lucide-react'
 import type { SeenBox } from '../../../../shared/pdfMarks'
 import { useLanguage } from '../../language'
 import { Hint } from '../common/Hint'
+import { followCanvas } from './followCanvas'
 import { useMarking } from './marking'
 import type { FileNote } from './usePdfNotes'
 
@@ -31,14 +32,12 @@ export function PageMarks(props: { canvas: RefObject<HTMLCanvasElement | null>; 
   useEffect(() => {
     const [target, drawn] = [layer.current, canvas.current]
     if (!target || !drawn) return
-    const watch = new ResizeObserver(() => {
+    return followCanvas(drawn, () => {
       target.style.left = `${drawn.offsetLeft}px`
       target.style.top = `${drawn.offsetTop}px`
       target.style.width = `${drawn.clientWidth}px`
       target.style.height = `${drawn.clientHeight}px`
     })
-    watch.observe(drawn)
-    return () => watch.disconnect()
   }, [canvas])
 
   const here = marking?.marks.filter((mark) => mark.page === page) ?? []

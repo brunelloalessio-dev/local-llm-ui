@@ -26,7 +26,7 @@ On the computer press **Show the QR code** and point your phone's camera at it. 
 
 ### On the phone
 
-Open the chat list from the menu at the top left, or by swiping to the right. **Share** opens the system's share sheet, or copies the text. With the iPhone on silent you will not hear **Read aloud**. If the computer is asleep or Fioca is closed, you see a candle that has gone out with **Fioca cannot be reached**; it reconnects by itself, and a message that did not leave waits and goes as soon as it can.
+Open the chat list from the menu at the top left, or by swiping to the right. **Share** opens the system's share sheet, or copies the text. With the iPhone on silent you will not hear **Read aloud** or **Listen**. If the computer is asleep or Fioca is closed, you see a candle that has gone out with **Fioca cannot be reached**; it reconnects by itself, and a message that did not leave waits and goes as soon as it can.
 
 The candle also appears when you open the icon with the computer off, if the phone has connected in the last 30 days. The chat follows your finger and moves away to show the menu: a quick flick is enough, and a tap on the chat brings it back. In the message box one button opens mode, model, Web, reasoning and plan; **Read aloud** and **Rewrite** are under **More**.
 

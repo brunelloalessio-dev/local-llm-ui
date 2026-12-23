@@ -22,6 +22,6 @@ export const marks: Testi['marks'] = {
   downloaded: 'Copy downloaded.',
   signed: 'The PDF was signed: in the copy the digital signature is no longer valid.',
   failed: 'The copy could not be written.',
-  locked: 'The PDF is protected by a password: it cannot be marked here.',
+  locked: 'The PDF is protected: it can be read, but not marked.',
   suffix: 'marked'
 }

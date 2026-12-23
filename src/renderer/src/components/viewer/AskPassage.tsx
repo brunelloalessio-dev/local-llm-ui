@@ -60,7 +60,11 @@ export function AskPassage({ name, onClose }: { name: string; onClose: () => voi
                 className="btn-icon"
                 aria-label={listen.fromHere}
                 onClick={() => {
-                  listening.beginAt({ text: passage.text, page: passage.page ?? passage.chapter })
+                  listening.beginAt({
+                    text: passage.text,
+                    page: passage.page ?? passage.chapter,
+                    before: passage.before
+                  })
                   drop()
                 }}
               >

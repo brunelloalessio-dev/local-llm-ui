@@ -90,17 +90,17 @@ type SpokenPage = {
 
 /**
  * Lights the sentence on the page of a PDF, and turns the page with the voice. A page turned by hand stays: the next
- * one comes when the voice changes page.
+ * one comes when the voice changes page, or is called again.
  *
  * @param shown - the page on screen
  */
 export function useSpokenInPdf({ page, setPage, layer, ready }: SpokenPage): void {
   const sentence = useSpoken()
-  const look = useListeningHere()?.look
+  const { look, called } = useListeningHere() ?? {}
   const spoken = sentence?.page
   useEffect(() => {
     if (spoken) setPage(spoken)
-  }, [spoken, setPage])
+  }, [spoken, called, setPage])
   useEffect(() => look?.(page), [look, page])
   useEffect(() => {
     if (!sentence || !ready || sentence.page !== page || !layer.current) return
