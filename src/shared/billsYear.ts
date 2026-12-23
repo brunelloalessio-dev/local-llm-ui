@@ -24,7 +24,9 @@ const SHARED = 5
 /** How old the last bill may be, in days. */
 const OLD = 270
 
+/** A day as a count of days, to add and subtract. */
 const dayNumber = (key: string): number => Math.round(Date.parse(key) / DAY)
+/** The day of such a count, as `yyyy-MM-dd`. */
 const dayKey = (day: number): string => new Date(day * DAY).toISOString().slice(0, 10)
 
 /**

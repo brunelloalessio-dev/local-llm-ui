@@ -2,6 +2,7 @@
  * The deadlines written in the documents of the projects, for the week sheet: found by the program, without a model.
  * ! One less is better than one made up: a date counts only when a word of deadline leads to it. Logic only.
  */
+import { localDay } from './dayKey'
 import { cancelDeadline } from './cancelBy'
 import { DEADLINES_AHEAD_MONTHS } from './limits'
 import { datesWritten, type FoundDate } from './monthClose'
@@ -41,14 +42,10 @@ const HOUR = /(?:alle |dalle )?ore \d{1,2}(?:[.:]\d{2})?/gi
 /** A heading of a sheet's column that holds deadlines. */
 const COLUMN = /(?<!\p{L})(?:scaden\p{L}*|entro|rinnovo|due (?:date|by|on)|expir\p{L}*|deadlines?)(?!\p{L})/iu
 
-const pad = (value: number): string => String(value).padStart(2, '0')
-/** A date as `yyyy-MM-dd`. */
-const keyOf = (date: Date): string => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-
 /** The day of a written date, or null when the calendar has no such day (30 February). */
 function dayOf({ year, month, day }: FoundDate): string | null {
   const date = new Date(year, month, day)
-  return date.getMonth() === month ? keyOf(date) : null
+  return date.getMonth() === month ? localDay(date) : null
 }
 
 /** The name of a paper as a person would say it: no folder, no ending, no underscores. */
@@ -105,7 +102,7 @@ export const documentWarranty = (text: string): { bought: string; end: string } 
 export function warrantyLastDay(day: string, months: number): string {
   const [year, month, date] = day.split('-').map(Number)
   const end = month - 1 + months
-  return keyOf(new Date(year, end, Math.min(date, new Date(year, end + 1, 0).getDate())))
+  return localDay(new Date(year, end, Math.min(date, new Date(year, end + 1, 0).getDate())))
 }
 
 /** The dates of one piece that a word of deadline leads to. */
@@ -161,8 +158,8 @@ export const PAPER_WORDS = 'Testo della foto:'
  */
 export function documentDeadlines(paper: ProjectDocument, now: Date): Deadline[] {
   const doc = { ...paper, text: paper.text.split(`\n\n${PAPER_WORDS}\n`)[0] }
-  const today = keyOf(now)
-  const last = keyOf(new Date(now.getFullYear(), now.getMonth() + DEADLINES_AHEAD_MONTHS, now.getDate()))
+  const today = localDay(now)
+  const last = localDay(new Date(now.getFullYear(), now.getMonth() + DEADLINES_AHEAD_MONTHS, now.getDate()))
   const name = paperName(doc.name)
   const found: Deadline[] = []
   /** Adds a day, if it exists and is neither past nor too far. */
@@ -181,7 +178,7 @@ export function documentDeadlines(paper: ProjectDocument, now: Date): Deadline[]
   /** The page of the first piece that says something. */
   const pageOf = (words: RegExp) => pieces.find(({ text }) => words.test(text))?.page ?? null
   const cancel = cancelDeadline(doc.text)
-  if (cancel) add(keyOf(cancel.by), 'cancel', pageOf(/preavviso|disdetta|recesso|notice/i))
+  if (cancel) add(localDay(cancel.by), 'cancel', pageOf(/preavviso|disdetta|recesso|notice/i))
   const warranty = documentWarranty(doc.text)
   if (warranty) add(warranty.end, 'warranty', pageOf(/garanzia|warranty/i))
 
@@ -204,8 +201,8 @@ export function documentDeadlines(paper: ProjectDocument, now: Date): Deadline[]
 export function reminderDay(day: string, before: number, now: Date): string | null {
   const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day)
   if (!parts) return null
-  const key = keyOf(new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]) - before))
-  return key >= keyOf(now) ? key : null
+  const key = localDay(new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]) - before))
+  return key >= localDay(now) ? key : null
 }
 
 /**

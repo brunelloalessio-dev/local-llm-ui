@@ -27,6 +27,7 @@ export type FactPerson = OnPage<{ name: string; phone: string; email: string }>
 /** What is known of one document. Empty lists: it was read, and says nothing of this. */
 export type DocumentFacts = { kind: FactKind; days: FactDay[]; sums: FactSum[]; people: FactPerson[] }
 
+/** The page of a figure, or null when the paper has no pages. */
 const pageOf = (value: unknown): number | null =>
   Number.isInteger(value) && (value as number) > 0 ? (value as number) : null
 

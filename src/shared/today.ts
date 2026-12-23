@@ -2,6 +2,7 @@
  * The lines of «Today» under a new chat: today's appointments and reminders, and the answers the
  * automations wrote today. Built without a model.
  */
+import { localDay } from './dayKey'
 import type { Conversation } from './types'
 import type { WeekItem } from './week'
 
@@ -12,10 +13,6 @@ export type TodayResult = { id: string; title: string }
 export type TodayLine =
   { kind: 'event' | 'reminder'; time: string; title: string } | { kind: 'result'; id: string; title: string }
 
-/** A day as `yyyy-MM-dd`, in the clock of this computer. */
-const dayKey = (date: Date): string =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-
 /**
  * The automation chats written today that ended well, newest first.
  *
@@ -25,10 +22,10 @@ const dayKey = (date: Date): string =>
  * @returns their ids and titles
  */
 export function todayResults(conversations: Conversation[], now: Date, writing = ''): TodayResult[] {
-  const today = dayKey(now)
+  const today = localDay(now)
   return conversations
     .filter((chat) => {
-      if (!chat.automationId || chat.id === writing || dayKey(new Date(chat.createdAt)) !== today) return false
+      if (!chat.automationId || chat.id === writing || localDay(new Date(chat.createdAt)) !== today) return false
       const last = chat.messages.at(-1)
       return last?.role === 'assistant' && !last.error && Boolean(last.content)
     })
@@ -45,7 +42,7 @@ export function todayResults(conversations: Conversation[], now: Date, writing =
  * @returns the lines
  */
 export function todayLines(items: WeekItem[], results: TodayResult[], now: Date): TodayLine[] {
-  const today = dayKey(now)
+  const today = localDay(now)
   const mine = items.filter((item) => item.day === today)
   const lines = (kind: WeekItem['kind']): TodayLine[] =>
     mine.filter((item) => item.kind === kind).map(({ time, title }) => ({ kind, time, title }))

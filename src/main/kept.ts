@@ -13,6 +13,7 @@ import { persist } from './storage/disk'
 import { data } from './storage/state'
 import { getConversation } from './store'
 
+/** Everything kept in the collection. */
 const all = (): KeptThing[] => data.kept ?? []
 
 /** Saves the collection. */

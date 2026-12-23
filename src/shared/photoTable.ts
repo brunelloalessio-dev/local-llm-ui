@@ -76,6 +76,7 @@ export function numbersIn(text: string): string[] {
   })
 }
 
+/** The words of a text of three letters or more, without accents or capitals. */
 const wordsIn = (text: string): string[] => fold(text).match(/\p{L}{3,}/gu) ?? []
 
 /** The lines of the photo put in rows, from the top, each from the left: a photo is never quite straight. */

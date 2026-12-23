@@ -3,6 +3,7 @@
  * the record button writes (`Riunione …` or `Meeting …`). The list points at that message: it does
  * not keep a second copy of the recording.
  */
+import { localDay, twoDigits } from './dayKey'
 import { attachmentsOf } from './attachments'
 import { isVoiceNoteName } from './voiceNotes'
 import { MEETING_PREVIEW, MEETINGS_LIST_MAX } from './limits'
@@ -39,8 +40,7 @@ type Chat = {
  * @example meetingStamp(new Date(2026, 11, 16, 15, 4)) // '2026-12-16 15.04'
  */
 export function meetingStamp(now: Date): string {
-  const pad = (value: number): string => String(value).padStart(2, '0')
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}.${pad(now.getMinutes())}`
+  return `${localDay(now)} ${twoDigits(now.getHours())}.${twoDigits(now.getMinutes())}`
 }
 
 /**

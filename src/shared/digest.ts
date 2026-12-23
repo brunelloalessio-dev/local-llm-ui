@@ -1,4 +1,5 @@
 /** The digest request, and the rules of an appointment: when it is due and how often it is retried. */
+import { localDay } from './dayKey'
 import { TESTI, type Testi } from './lingue/index'
 
 /** The last run of an appointment: its day, the attempts, whether it worked and when. */
@@ -21,17 +22,6 @@ export const VALID_TIME = /^([01]\d|2[0-3]):[0-5]\d$/
  */
 export function digestPrompt(withSources: boolean, texts: Testi['automations'] = TESTI.it.automations): string {
   return texts.digestRequest(withSources)
-}
-
-/**
- * The date in the computer's time zone.
- *
- * @example localDay(new Date(2026, 11, 8)) // '2026-12-08'
- */
-export function localDay(when = new Date()): string {
-  /** Two digits, with a leading zero. */
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}`
 }
 
 /**

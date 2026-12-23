@@ -2,6 +2,7 @@
  * Reads the bills of light and gas: period, use, total and fixed part, each with the page it is on. The program reads
  * them, without a model. ! A figure that is not there, or is there in two ways, stays empty: never a guess.
  */
+import { dayKeyOf } from './dayKey'
 import { textPages } from './documentCitations'
 import { readAmount } from './expenses'
 import { BILL_FIRM_MAX } from './limits'
@@ -146,9 +147,7 @@ const useAfter =
     return amount === null || light !== (kind === 'light') ? null : { amount, unit: light ? 'kWh' : 'Smc' }
   }
 
-const pad = (value: number): string => String(value).padStart(2, '0')
-const keyOf = (year: number, month: number, day: number): string => `${year}-${pad(month + 1)}-${pad(day)}`
-const dateKey = ({ year, month, day }: FoundDate): string => keyOf(year, month, day)
+const dateKey = ({ year, month, day }: FoundDate): string => dayKeyOf(year, month, day)
 
 const MONTHS = Object.keys(MONTH_INDEX).join('|')
 /** «dicembre 2025 - gennaio 2026», «gennaio/febbraio 2026», «marzo 2026». */
@@ -178,7 +177,9 @@ function monthSpans(text: string): { from: string; to: string }[] {
     const endYear = Number(secondYear ?? firstYear)
     if (!endYear || (second && !secondYear)) return []
     const startYear = Number(firstYear ?? (start > end ? endYear - 1 : endYear))
-    return [{ from: keyOf(startYear, start, 1), to: keyOf(endYear, end, new Date(endYear, end + 1, 0).getDate()) }]
+    return [
+      { from: dayKeyOf(startYear, start, 1), to: dayKeyOf(endYear, end, new Date(endYear, end + 1, 0).getDate()) }
+    ]
   })
 }
 

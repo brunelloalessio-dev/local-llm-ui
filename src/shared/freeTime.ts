@@ -1,3 +1,4 @@
+import { localDay } from './dayKey'
 import type { CalendarEvent } from './calendar'
 import { CALENDAR_FREE_FROM, CALENDAR_FREE_MIN_MINUTES, CALENDAR_FREE_UNTIL } from './limits'
 
@@ -210,10 +211,7 @@ function entryOf(busy: Map<number, Busy>, offset: number): Busy {
  * @returns the date
  */
 function dayKey(now: Date, offset: number): string {
-  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${date.getFullYear()}-${month}-${day}`
+  return localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset))
 }
 
 /**

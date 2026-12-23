@@ -1,7 +1,8 @@
 import { DayPicker } from 'react-day-picker'
 import { enUS } from 'react-day-picker/locale/en-US'
 import { it } from 'react-day-picker/locale/it'
-import { dateOfDay, localDay } from '../../../../shared/digest'
+import { localDay } from '../../../../shared/dayKey'
+import { dateOfDay } from '../../../../shared/digest'
 import { useLanguage } from '../../language'
 import { MonthButton } from './MonthButton'
 

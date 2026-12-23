@@ -3,6 +3,7 @@
  * documents, days, spending, people, letters and chats. The program puts it together without a model, and every figure
  * says which document it comes from. Logic only.
  */
+import { localDay } from './dayKey'
 import { parseContact } from './contact'
 import type { Deadline, DeadlineKind } from './deadlines'
 import type { DocumentFacts, FactKind } from './documentFacts'
@@ -62,9 +63,6 @@ export type Dossier = {
 /** The kinds of papers that say until when something is good, the best first. */
 const COVERS = ['policy', 'contract'] as const
 const ORDER: (FactKind | 'unread')[] = ['policy', 'contract', 'bill', 'receipt', 'letter', 'other', 'unread']
-
-const pad = (value: number): string => String(value).padStart(2, '0')
-const keyOf = (date: Date): string => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 
 /** Days of a policy that do not say until when it is good, and those that do. */
 const NOT_COVER =
@@ -135,7 +133,7 @@ function fromChats(chats: Conversation[]): { people: DossierPerson[]; letters: D
  * @returns the page
  */
 export function dossierOf(data: DossierData, chats: Conversation[], now: Date): Dossier {
-  const today = keyOf(now)
+  const today = localDay(now)
   const days = daysOf(data)
   const kindOf = new Map(data.documents.map(({ name, facts }) => [name, facts?.kind ?? ('unread' as const)]))
   // A last day to cancel, or to pay, is not how long a policy is good.

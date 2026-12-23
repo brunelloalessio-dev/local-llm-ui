@@ -17,7 +17,8 @@ import {
   type Automation,
   type DueRun
 } from '../shared/automations'
-import { localDay, hasAttemptsLeft } from '../shared/digest'
+import { localDay } from '../shared/dayKey'
+import { hasAttemptsLeft } from '../shared/digest'
 import { automationModel, baseNotebook } from '../shared/notebooks'
 import type { Attachment, Conversation } from '../shared/types'
 import { DOCUMENT_MAX } from '../shared/documentParts'

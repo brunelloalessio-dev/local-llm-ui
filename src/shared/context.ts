@@ -4,7 +4,7 @@ import type { Conversation, OllamaMessage } from './types'
 const CHARS_PER_TOKEN = 3.5
 /**
  * System instructions and tools, while the model has not counted yet. Measured with gemma4 on 17/12/2026
- * (`piano/prompt-modello.md` §0, trial of the tool list): 7,286 tokens, not the 900 once guessed.
+ * (`piano/archivio/prompt-modello.md` §0, trial of the tool list): 7,286 tokens, not the 900 once guessed.
  */
 const BASE_TOKENS = 7300
 /** Above this share it is worth compacting. */

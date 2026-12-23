@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { dateOfDay, localDay } from '../../../../shared/digest'
+import { localDay } from '../../../../shared/dayKey'
+import { dateOfDay } from '../../../../shared/digest'
 import { DayCalendar } from '../common/DayCalendar'
 import { useNow } from '../common/useNow'
 import { useAutomationSheetState } from './automationSheet'

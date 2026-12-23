@@ -3,6 +3,7 @@
  * contract and its page (23/12/2026). The model reads with a schema; the program looks for its words in the document,
  * and says «non c’è» only when the whole of it was read. Logic only.
  */
+import { localDay } from './dayKey'
 import { cancelDeadline } from './cancelBy'
 import { CONTRACT_QUOTE_MAX, CONTRACT_ROWS_EACH, CONTRACT_SAYS_MAX, DOCUMENT_NAME_MAX } from './limits'
 import { quoteFinder } from './quoteCheck'
@@ -120,7 +121,6 @@ export function contractCheck(
   const once = rows.filter((one, index) => rows.findIndex((other) => same(one, other)) === index)
   const cancel = cancelDeadline(document.text)
   const by = cancel && cancel.by >= new Date(now.getFullYear(), now.getMonth(), now.getDate()) ? cancel.by : null
-  const pad = (value: number) => String(value).padStart(2, '0')
   return {
     document: document.name,
     ...(document.project && { project: document.project }),
@@ -128,7 +128,7 @@ export function contractCheck(
     ...((document.cut || /Il documento continua oltre le prime \d+ pagine/.test(document.text)) && {
       partial: true as const
     }),
-    ...(by && { cancelBy: `${by.getFullYear()}-${pad(by.getMonth() + 1)}-${pad(by.getDate())}` }),
+    ...(by && { cancelBy: localDay(by) }),
     rows: KINDS.flatMap((kind) => once.filter((one) => one.kind === kind).slice(0, CONTRACT_ROWS_EACH))
   }
 }

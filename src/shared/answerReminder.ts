@@ -2,6 +2,7 @@
  * «Ricordamelo» under an answer (23/12/2026): what to be reminded of, and for which day. The program looks for the day
  * in the answer, without a model, and the person sees both before anything is written. Logic only.
  */
+import { dayKeyOf, localDay } from './dayKey'
 import { withoutDrawn } from './drawnBlocks'
 import { EVENT_TITLE_MAX, REMINDER_BEFORE_MAX } from './limits'
 import { datesWritten, MONTH_INDEX } from './monthClose'
@@ -24,8 +25,7 @@ const MONTH_FIRST = new RegExp(
   'giu'
 )
 
-const pad = (value: number): string => String(value).padStart(2, '0')
-const keyOf = (year: number, month: number, day: number): string => realDay(`${year}-${pad(month + 1)}-${pad(day)}`)
+const keyOf = (year: number, month: number, day: number): string => realDay(dayKeyOf(year, month, day))
 
 /** Every day named in a text, in order. One without its year is the next to come. */
 function daysIn(text: string, today: string): { day: string; at: number }[] {
@@ -82,7 +82,7 @@ function sentenceAt(line: string, at: number): string {
  * @example reminderIn('Il bollo si paga entro il 31 gennaio.', 'Auto', new Date(2026, 11, 23)).day // '2027-01-31'
  */
 export function reminderIn(content: string, chat: string, now: Date): AnswerReminder {
-  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  const today = localDay(now)
   const text = withoutDrawn(content).replace(/```[\s\S]*?(?:```|$)/g, '')
   for (const raw of text.split('\n')) {
     const line = plain(raw)

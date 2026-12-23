@@ -18,6 +18,7 @@ const text = { type: 'string' }
 const number = { type: 'number' }
 /** A number that may not be there: asked as a plain number, the model would make one up. */
 const maybe = { type: ['number', 'null'] }
+/** The schema of a list, with the fewest things it may hold. */
 const list = (items: object, minItems?: number) => ({ type: 'array', items, ...(minItems ? { minItems } : {}) })
 /** An object with these fields, all to be written: a field left out is what goes wrong. */
 const shape = (properties: Record<string, object>) => ({

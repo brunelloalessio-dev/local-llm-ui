@@ -49,7 +49,8 @@ test('nothing outside the engine can be reached', async () => {
 })
 
 test('a script that eats memory stops with an error, not the computer', async () => {
-  const result = await runJavaScript('const a = []; while (true) a.push("x".repeat(1e6))', 10_000)
+  // Typed arrays fill the memory in a moment; long strings took nine seconds.
+  const result = await runJavaScript('const a = []; while (true) a.push(new Uint8Array(1e7).fill(1))', 10_000)
   assert.equal(result.exitCode === 1 || result.timedOut, true)
 })
 

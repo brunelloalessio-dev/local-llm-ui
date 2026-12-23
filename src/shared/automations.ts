@@ -2,7 +2,8 @@
 
 import { automations as ITALIAN } from './lingue/it/automations'
 import { LINGUE, TESTI, type Testi } from './lingue/index'
-import { isDue, localDay, VALID_TIME, atTime, hasAttemptsLeft, digestPrompt, type RunOutcome } from './digest'
+import { localDay } from './dayKey'
+import { isDue, VALID_TIME, atTime, hasAttemptsLeft, digestPrompt, type RunOutcome } from './digest'
 import { MODES, type Mode } from './types'
 import {
   AUTOMATION_NOTES_MAX,

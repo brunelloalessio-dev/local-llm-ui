@@ -3,6 +3,7 @@
  * from the papers kept in every project. The program adds up what was already read of them, without a model. Logic only.
  * ! The total is the sum of the lines on screen. What stays out of it is listed below, each with its reason.
  */
+import { localDay } from './dayKey'
 import type { DocumentFacts, FactKind } from './documentFacts'
 import { nameFor } from './dossier'
 import { centsText } from './expenses'
@@ -59,8 +60,7 @@ export type LedgerThing = Pick<LedgerLine, 'projectId' | 'project' | 'document' 
 /** The same payment may be on a bill, by its last day, and on its receipt: how many days apart. A month is another bill. */
 const SAME_PAYMENT_DAYS = 20
 
-const pad = (value: number): string => String(value).padStart(2, '0')
-const keyOf = (date: Date): string => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+/** How many days there are between two days. */
 const apart = (a: string, b: string): number => Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000
 
 /** Whether two names say the same thing: «Luce» and «Bolletta della luce», not «Luce» and «Acqua». */
@@ -90,7 +90,7 @@ function samePayment(a: LedgerLine, b: LedgerLine): boolean {
  * @returns the lines; those with `out` are not to be added up
  */
 export function ledgerLines(documents: LedgerDocument[], now: Date): LedgerLine[] {
-  const today = keyOf(now)
+  const today = localDay(now)
   const lines: LedgerLine[] = []
   for (const { projectId, project, name, facts } of documents) {
     const seen = new Set<string>()

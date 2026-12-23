@@ -1,3 +1,4 @@
+import { localDay } from './dayKey'
 import type { Conversation } from './types'
 
 /** The numbers of «Your year with Fioca». Only counts: no text of any chat. */
@@ -21,8 +22,7 @@ export type YearSummary = {
 
 /** @returns the local day of a moment, as YYYY-MM-DD */
 function dayKey(at: number): string {
-  const date = new Date(at)
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  return localDay(new Date(at))
 }
 
 /**

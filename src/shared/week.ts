@@ -2,6 +2,7 @@
  * This week, Monday to Sunday, for the sheet that lists the Mac's events and reminders.
  * Pure dates: the reading itself stays on the computer.
  */
+import { localDay } from './dayKey'
 import type { CalendarEvent } from './calendar'
 import type { ReminderItem } from './reminders'
 
@@ -50,9 +51,7 @@ export function weekSpan(now: Date): { first: number; last: number; keys: string
   const keys = Array.from({ length: 7 }, (_, index) => {
     const day = new Date(today)
     day.setDate(today.getDate() + monday + index)
-    const month = String(day.getMonth() + 1).padStart(2, '0')
-    const date = String(day.getDate()).padStart(2, '0')
-    return `${day.getFullYear()}-${month}-${date}`
+    return localDay(day)
   })
   return { first: monday, last: monday + 6, keys }
 }
@@ -70,11 +69,7 @@ function timeOf(stamp: string): string {
 /** The day before a `yyyy-MM-dd`, used when a timed event ends at midnight. */
 function dayBefore(key: string): string {
   const [year, month, day] = key.split('-').map(Number)
-  const date = new Date(year, month - 1, day)
-  date.setDate(date.getDate() - 1)
-  const nextMonth = String(date.getMonth() + 1).padStart(2, '0')
-  const nextDay = String(date.getDate()).padStart(2, '0')
-  return `${date.getFullYear()}-${nextMonth}-${nextDay}`
+  return localDay(new Date(year, month - 1, day - 1))
 }
 
 /**

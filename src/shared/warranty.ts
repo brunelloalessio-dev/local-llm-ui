@@ -2,6 +2,7 @@
  * The warranty of something bought, from its receipt: what it was, the day and the total, to correct on a card. With the
  * click it becomes a document of a project, and its end is among the deadlines. The program reads, without a model.
  */
+import { dayKeyOf } from './dayKey'
 import { moneyIn } from './bills'
 import { doubtsFrom, type Doubts } from './doubleReading'
 import { centsText } from './expenses'
@@ -68,11 +69,10 @@ const THING_END =
 export const thingBought = (message: string): string =>
   oneLine(THING.exec(message)?.[1]?.replace(/$/, ' ').replace(THING_END, ''), WARRANTY_NAME_MAX)
 
-const pad = (value: number): string => String(value).padStart(2, '0')
 /** The key of a day; empty when the calendar has none like it, or it is still to come. */
 function dayKey(year: number, month: number, day: number, now: Date): string {
   const date = new Date(year, month, day)
-  return date.getMonth() === month && date <= now && year >= 1990 ? `${year}-${pad(month + 1)}-${pad(day)}` : ''
+  return date.getMonth() === month && date <= now && year >= 1990 ? dayKeyOf(year, month, day) : ''
 }
 
 const TOTAL = [
@@ -115,7 +115,9 @@ export function warrantyText({ what, day, cents, months }: Purchase, receipt: st
   return [head, receipt.trim() && `Scontrino:\n${receipt.trim()}`].filter(Boolean).join('\n\n')
 }
 
+/** Whether a value is a sum in cents a receipt can have. */
 const isCents = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0
+/** Whether a value is a length of a warranty, in months. */
 const isMonths = (value: unknown): value is number =>
   Number.isInteger(value) && (value as number) >= 1 && (value as number) <= WARRANTY_MONTHS_MAX
 

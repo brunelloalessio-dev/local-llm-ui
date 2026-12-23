@@ -13,6 +13,7 @@ import { boundedText, isObject, oneLine, realDay } from './validate'
 import { readReceipt } from './warranty'
 
 const text = { type: 'string' }
+/** The schema of a list of objects whose fields are all texts. */
 const list = (...fields: string[]) => ({
   type: 'array',
   items: { type: 'object', properties: Object.fromEntries(fields.map((field) => [field, text])), required: fields }

@@ -44,10 +44,12 @@ const YEAR_ROOM = 25
 /** Under this part of what a day costs, nothing really changed. */
 const SAME = 0.03
 
+/** How many days a bill covers, both ends in. */
 const daysOf = ({ from, to }: { from: string; to: string }): number => (Date.parse(to) - Date.parse(from)) / DAY + 1
 
 /** A bill with all that a comparison needs. */
 type Whole = Bill & Required<Pick<Bill, 'period' | 'use' | 'total'>>
+/** Whether a bill says its period, its use and its total, and is not a settlement. */
 const isWhole = (bill: Bill): bill is Whole =>
   Boolean(bill.period && bill.use && bill.use.amount > 0 && bill.total && !bill.settled)
 
@@ -128,7 +130,9 @@ export function compareBills(bills: BillGroup['bills'], now = new Date()): Bills
 export const unitPrice = ({ total, use, settled }: Bill): number | null =>
   total && use && use.amount > 0 && !settled ? total.cents / 100 / use.amount : null
 
+/** A number with a comma and a fixed number of decimals. */
 const decimals = (value: number, digits: number): string => value.toFixed(digits).replace('.', ',')
+/** `yyyy-MM-dd` as `dd/MM/yyyy`; empty stays empty. */
 const dayText = (key = ''): string => key.split('-').reverse().join('/')
 
 /** The words of the grid: the supplies, the headings, and what marks a settlement. */
