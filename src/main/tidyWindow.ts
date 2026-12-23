@@ -46,6 +46,7 @@ import { computerLanguage, computerTexts } from './language'
 import { askOnce } from './ollama'
 import { getSettings } from './store'
 import {
+  forgetJournal,
   freeFile,
   moveOne,
   pendingMoves,
@@ -355,7 +356,10 @@ async function move(ids: unknown): Promise<TidyState & { result?: TidyMoved }> {
         if (error instanceof TwiceError) twice += 1
       }
     // Nothing moved: the tidying to take back is still the one before.
-    if (!done.size && !twice && before) writeJournal(before)
+    if (!done.size && !twice) {
+      if (before) writeJournal(before)
+      else await forgetJournal()
+    }
     items = items.filter(({ id }) => !done.has(id))
     files = files.filter(({ id }) => !done.has(id))
     return {

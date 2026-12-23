@@ -6,8 +6,10 @@
  * its libraries are written. The files of who set it up by hand are never touched.
  */
 import { createHash } from 'node:crypto'
-import { createWriteStream, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { Readable, Transform } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 import { ipcMain } from 'electron'
 import { openZip } from '../shared/office/zip'
 import { isText } from '../shared/validate'
@@ -20,7 +22,7 @@ import {
   type WhisperState
 } from '../shared/whisperInstall'
 import { computerTexts } from './language'
-import { whisperFolder, whisperReady } from './whisperText'
+import { whisperBusy, whisperFolder, whisperReady, whisperStarts } from './whisperText'
 
 /** Longest wait for a file: the model is 190 MB, and a line may be slow. */
 const DOWNLOAD_TIMEOUT_MS = 45 * 60_000
@@ -43,7 +45,8 @@ function ownFiles(): string[] {
 /** @returns whether the program and a model are there, and how the download goes */
 export function whisperState(): WhisperState {
   const part = Math.min(1, arrived / (WHISPER_PROGRAM.bytes + WHISPER_MODEL.bytes))
-  return { installed: whisperReady(), installing, part, ...(lastError && { error: lastError }) }
+  const removable = ownFiles().length > 0
+  return { installed: whisperReady(), removable, installing, part, ...(lastError && { error: lastError }) }
 }
 
 /**
@@ -58,22 +61,26 @@ export async function downloadChecked({ url, bytes, sha256 }: WhisperFile, to: s
   const answer = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) })
   if (!answer.ok || !answer.body) throw new Error(`${answer.status}`)
   const hash = createHash('sha256')
-  const file = createWriteStream(part)
   let size = 0
-  try {
-    for await (const piece of answer.body) {
+  const watch = new Transform({
+    transform(piece: Buffer, _encoding, next) {
       size += piece.length
-      // ! Another file, longer than it should be, must not fill the disk.
-      if (size > bytes) throw new Error('size')
-      hash.update(piece)
       arrived += piece.length
-      if (!file.write(piece)) await new Promise((next) => file.once('drain', next))
+      hash.update(piece)
+      // ! Another file, longer than it should be, must not fill the disk.
+      next(size > bytes ? new Error('size') : null, piece)
     }
-    await new Promise<void>((done, fail) => file.end((error?: Error | null) => (error ? fail(error) : done())))
+  })
+  try {
+    // Whatever goes wrong on either side, a full disk too, ends here.
+    await pipeline(
+      Readable.fromWeb(answer.body as Parameters<typeof Readable.fromWeb>[0]),
+      watch,
+      createWriteStream(part)
+    )
     if (size !== bytes || hash.digest('hex') !== sha256) throw new Error('fingerprint')
     renameSync(part, to)
   } catch (error) {
-    file.destroy()
     rmSync(part, { force: true })
     throw error
   }
@@ -81,15 +88,17 @@ export async function downloadChecked({ url, bytes, sha256 }: WhisperFile, to: s
 
 /** Takes the program and its libraries out of the zip. @returns their names */
 async function unpack(zip: string, folder: string): Promise<string[]> {
+  const own = new Set(ownFiles())
   const read = openZip(new Uint8Array(readFileSync(zip)))
   const names: string[] = []
   for (const entry of read.names) {
     const name = keptEntry(entry)
-    if (!name) continue
+    // ! A file somebody put there by hand stays theirs: it is neither written over nor taken away later.
+    if (!name || (existsSync(join(folder, name)) && !own.has(name))) continue
     writeFileSync(join(folder, name), await read.bytes(entry))
     names.push(name)
   }
-  if (!names.includes('whisper-cli.exe')) throw new Error('zip')
+  if (!existsSync(join(folder, 'whisper-cli.exe'))) throw new Error('zip')
   return names
 }
 
@@ -105,9 +114,13 @@ export async function installWhisper(): Promise<WhisperState> {
     mkdirSync(folder, { recursive: true })
     await downloadChecked(WHISPER_PROGRAM, zip)
     const names = await unpack(zip, folder)
+    const model = join(folder, WHISPER_MODEL.name)
+    const missing = !existsSync(model) || ownFiles().includes(WHISPER_MODEL.name)
     // The list first: a download stopped halfway can still be taken away.
-    writeFileSync(join(folder, WHISPER_LIST), JSON.stringify([...names, WHISPER_MODEL.name]))
-    await downloadChecked(WHISPER_MODEL, join(folder, WHISPER_MODEL.name))
+    writeFileSync(join(folder, WHISPER_LIST), JSON.stringify([...names, ...(missing ? [WHISPER_MODEL.name] : [])]))
+    if (missing) await downloadChecked(WHISPER_MODEL, model)
+    // ! Some computers lack a library of Windows the program needs: «ready» would not be true.
+    if (!(await whisperStarts())) lastError = computerTexts().whisper.wontStart
   } catch {
     lastError = computerTexts().whisper.failed
   } finally {
@@ -119,10 +132,19 @@ export async function installWhisper(): Promise<WhisperState> {
 
 /** Removes only what the button downloaded. @returns the state after it */
 export function removeWhisper(): WhisperState {
-  if (installing) return whisperState()
+  // ! While it reads, Windows holds its files: half of them would go and half would stay.
+  if (installing || whisperBusy()) {
+    lastError = computerTexts().whisper.busy
+    return whisperState()
+  }
   const folder = whisperFolder()
-  for (const name of [...ownFiles(), WHISPER_LIST]) rmSync(join(folder, name), { force: true })
   lastError = ''
+  try {
+    for (const name of [...ownFiles(), WHISPER_LIST]) rmSync(join(folder, name), { force: true })
+  } catch {
+    // The list is the last to go: pressed again, it takes the rest.
+    lastError = computerTexts().whisper.busy
+  }
   return whisperState()
 }
 

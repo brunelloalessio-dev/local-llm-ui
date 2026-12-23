@@ -11,7 +11,9 @@ import { encodeWav } from '../shared/wav'
 
 /** What runs in the hidden window: the samples of the sound in one channel, as 16-bit numbers in base64. */
 const DECODE = `async (encoded, rate) => {
-  const bytes = Uint8Array.from(atob(encoded), (letter) => letter.charCodeAt(0))
+  const letters = atob(encoded)
+  const bytes = new Uint8Array(letters.length)
+  for (let at = 0; at < bytes.length; at += 1) bytes[at] = letters.charCodeAt(at)
   const sound = await new OfflineAudioContext(1, 1, rate).decodeAudioData(bytes.buffer)
   const channels = Array.from({ length: sound.numberOfChannels }, (_, index) => sound.getChannelData(index))
   const samples = new Int16Array(sound.length)
@@ -33,7 +35,8 @@ const DECODE = `async (encoded, rate) => {
  * @returns the WAV file, or null when it cannot be played
  */
 export async function wavOf(bytes: Uint8Array): Promise<Uint8Array | null> {
-  const apart = session.fromPartition(`sound-${Date.now()}`, { cache: false })
+  // One name for all: Electron keeps every session until it closes.
+  const apart = session.fromPartition('sound', { cache: false })
   apart.webRequest.onBeforeRequest((details, answer) => answer({ cancel: !details.url.startsWith('data:') }))
   const window = new BrowserWindow({
     show: false,

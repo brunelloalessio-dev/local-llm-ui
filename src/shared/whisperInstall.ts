@@ -34,8 +34,8 @@ export function keptEntry(entry: string): string | null {
   return /^(?:whisper-cli\.exe|whisper\.dll|ggml(?:-[a-z0-9]+)*\.dll)$/.test(name) ? name : null
 }
 
-/** Whether it can be installed here, is there, or is coming; `part` is how much arrived, from 0 to 1. */
-export type WhisperState = { installed: boolean; installing: boolean; part: number; error?: string }
+/** Whether it is there, was put there by the button (so it can be removed), or is coming; `part` is how much arrived, from 0 to 1. */
+export type WhisperState = { installed: boolean; removable: boolean; installing: boolean; part: number; error?: string }
 
 /** Only the window, and only on Windows. */
 export type WhisperApi = {

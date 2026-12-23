@@ -78,7 +78,7 @@ test('removing it takes away only what the button put there, and a list made up 
       join(place, WHISPER_LIST),
       JSON.stringify(['whisper-cli.exe', 'ggml-small-q5_1.bin', '../dati-finti.txt', 4])
     )
-    assert.equal(whisperState().installed, true)
+    assert.deepEqual([whisperState().installed, whisperState().removable], [true, true])
     assert.equal(removeWhisper().installed, false)
     assert.deepEqual(readdirSync(place), ['ggml-mio.bin'])
     assert.equal(existsSync(outside), true)
@@ -87,3 +87,24 @@ test('removing it takes away only what the button put there, and a list made up 
     rmSync(outside, { force: true })
   }
 })
+
+test('set up by hand, there is nothing for the button to take away', () => {
+  const place = whisperFolder()
+  mkdirSync(place, { recursive: true })
+  try {
+    for (const name of ['whisper-cli.exe', 'ggml-small-q5_1.bin']) writeFileSync(join(place, name), 'mio')
+    assert.equal(whisperState().removable, false)
+    removeWhisper()
+    assert.deepEqual(readdirSync(place).sort(), ['ggml-small-q5_1.bin', 'whisper-cli.exe'])
+  } finally {
+    rmSync(place, { recursive: true, force: true })
+  }
+})
+
+test(
+  'a file that cannot be written ends the download with an error, instead of waiting for ever',
+  { timeout: 10_000 },
+  async () => {
+    await assert.rejects(downloadChecked(file('/good'), join(folder, 'not-there', 'program')))
+  }
+)

@@ -22,7 +22,7 @@ export function whisperFiles(names: string[]): { program: string; model: string 
 }
 
 /**
- * The arguments for one file. whisper.cpp reads WAV (16 kHz) without help; other formats need ffmpeg.
+ * The arguments for one file. whisper.cpp reads WAV (16 kHz); any other sound is turned into it before (`main/soundWav.ts`).
  *
  * @param model - path of the model
  * @param file - path of the recording

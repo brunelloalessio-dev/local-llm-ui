@@ -65,10 +65,14 @@ test('a photo asks what it is, a document its summary', async () => {
 })
 
 test('an answer that takes long does not leave the phone waiting', async () => {
-  const slow = () => new Promise<AskResult>((resolve) => setTimeout(() => resolve(answer('tardi')), 200))
+  // ! It ends when the test says so, not after some time: left behind, it would keep the next test out as «busy».
+  let finish = () => {}
+  const slow = () => new Promise<AskResult>((resolve) => (finish = () => resolve(answer('tardi'))))
   const result = await receiveSent(PHOTO, { look: async () => ({ images: ['x'] }), ask: slow, wait: 10 })
   assert.ok(result.ok)
   assert.match(result.answer, /tra poco trovi la risposta/)
+  finish()
+  await new Promise((resolve) => setImmediate(resolve))
 })
 
 test('a voice note that goes wrong after the wait says so in Fioca, where the phone was sent', async () => {
@@ -76,8 +80,10 @@ test('a voice note that goes wrong after the wait says so in Fioca, where the ph
   const result = await receiveSent(VOICE, { listen, wait: 10 })
   assert.ok(result.ok)
   assert.match(result.answer, /ancora ascoltando/)
-  await new Promise((resolve) => setTimeout(resolve, 100))
-  assert.match(getState().conversations[0].messages[1].content, /Non sono riuscito a leggere/)
+  const said = () => getState().conversations[0].messages[1].content
+  for (let turn = 0; turn < 100 && !/Non sono riuscito/.test(said()); turn += 1)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+  assert.match(said(), /Non sono riuscito a leggere/)
 })
 
 test('one photo at a time, and never to a project whose model is elsewhere', async () => {

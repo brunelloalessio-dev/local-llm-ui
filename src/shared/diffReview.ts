@@ -7,7 +7,13 @@ import { DOUBT_TEXT_MAX, DOUBTS_EACH } from './limits'
 import { isObject, oneLine } from './validate'
 
 /** A doubt about a line: the file, the row of its diff as it is written there, and what may be wrong. */
-export type DiffDoubt = { path: string; row: string; text: string }
+export type DiffDoubt = {
+  path: string
+  row: string
+  text: string
+  /** The row it was written about, once lines above moved it: it tells two equal doubts apart. */
+  born?: string
+}
 
 /** What reading the changes again gives: the doubts, the files that could not be read, or why nothing was. */
 export type DiffReview = { doubts: DiffDoubt[]; unread?: string[]; error?: string }
@@ -139,8 +145,10 @@ export function doubtsRead(raw: string, { path, diff }: CodingChange): DiffDoubt
  * @param files - the changes as they are now
  * @returns the ones whose line is still in the change
  */
-export const doubtsStanding = (doubts: DiffDoubt[], files: CodingChange[]): DiffDoubt[] =>
-  doubts.flatMap((doubt): DiffDoubt[] => {
+export const doubtsStanding = (doubts: DiffDoubt[], files: CodingChange[]): DiffDoubt[] => {
+  // Two equal lines with a doubt each: one corrected must not send its doubt on the other.
+  const taken = new Set<string>()
+  return doubts.flatMap((doubt): DiffDoubt[] => {
     const [, mark, number, code] = ROW.exec(doubt.row) ?? []
     const rows = (files.find((file) => file.path === doubt.path)?.diff ?? '').split('\n').flatMap((row) => {
       const parts = ROW.exec(row)
@@ -149,9 +157,11 @@ export const doubtsStanding = (doubts: DiffDoubt[], files: CodingChange[]): Diff
         : []
     })
     const [nearest] = rows.sort((a, b) => a.away - b.away)
-    if (!nearest) return []
-    return [nearest.row === doubt.row ? doubt : { ...doubt, row: nearest.row }]
+    if (!nearest || taken.has(`${doubt.path} ${nearest.row}`)) return []
+    taken.add(`${doubt.path} ${nearest.row}`)
+    return [nearest.row === doubt.row ? doubt : { ...doubt, row: nearest.row, born: doubt.born ?? doubt.row }]
   })
+}
 
 /** The number and the words of a row, for the message that asks to correct it. */
 export function lineOfRow(row: string): { number: number; code: string } {

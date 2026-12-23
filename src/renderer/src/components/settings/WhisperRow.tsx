@@ -26,18 +26,21 @@ export function WhisperRow() {
   return (
     <>
       <SettingRow name={t.name} note={note}>
-        <button
-          type="button"
-          disabled={installing}
-          onClick={() => {
-            if (state.installed) return void whisper.remove().then(setState)
-            setState({ ...state, installing: true, part: 0, error: undefined })
-            void whisper.install().then(setState)
-          }}
-          className="btn btn-outline disabled:opacity-50"
-        >
-          {state.installed ? t.remove : t.install}
-        </button>
+        {/* Set up by hand, there is nothing the button may take away. */}
+        {(!state.installed || state.removable) && (
+          <button
+            type="button"
+            disabled={installing}
+            onClick={() => {
+              if (state.installed) return void whisper.remove().then(setState)
+              setState({ ...state, installing: true, part: 0, error: undefined })
+              void whisper.install().then(setState)
+            }}
+            className="btn btn-outline disabled:opacity-50"
+          >
+            {state.installed ? t.remove : t.install}
+          </button>
+        )}
       </SettingRow>
       {state.error && <p className="-mt-2 px-4 pb-3 text-xs text-red-300">{state.error}</p>}
     </>

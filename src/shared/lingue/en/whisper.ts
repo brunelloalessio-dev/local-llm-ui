@@ -8,6 +8,9 @@ export const whisper: Testi['whisper'] = {
   installing: (percent) => `Downloading… ${percent}%`,
   ready: 'Ready: voice notes and meetings become text on this computer.',
   remove: 'Remove',
+  busy: 'It is reading a recording: try again when it is done.',
+  wontStart:
+    'Downloaded, but it does not start on this computer. Usually “Microsoft Visual C++ Redistributable” (x64) is missing: it is on Microsoft’s site.',
   failed:
     'It could not be downloaded, or the file that arrived is not the right one. Check the connection and try again.'
 }

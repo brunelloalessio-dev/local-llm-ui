@@ -53,6 +53,14 @@ test('correcting a line above moves the other doubts with their line', () => {
   assert.match(moved.row, /^\+4\t {2}return items\.reduce/)
 })
 
+test('two equal lines keep a doubt each, and correcting one does not send its doubt on the other', () => {
+  const twice = { path: 'a.js', diff: lineDiff('', 'go()\nconst a = 1\ngo()\n'), added: 3, removed: 0 }
+  const doubts = [1, 3].map((number) => ({ path: 'a.js', row: `+${number}\tgo()`, text: 'Manca await.' }))
+  assert.equal(doubtsStanding(doubts, [twice]).length, 2)
+  const one = { ...twice, diff: lineDiff('', 'await go()\nconst a = 1\ngo()\n') }
+  assert.equal(doubtsStanding(doubts, [one]).length, 1)
+})
+
 test('a line only moved to the side takes the doubt on the one that is there now', () => {
   const shifted = { path: 'a.js', diff: lineDiff('if (a) go()\n', '  if (a) go()\n'), added: 1, removed: 1 }
   assert.equal(doubtsRead(answer({ ...good, riga: 1, codice: 'if (a) go()' }), shifted)?.[0].row[0], '+')

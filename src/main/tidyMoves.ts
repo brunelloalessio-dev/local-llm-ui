@@ -116,13 +116,21 @@ async function settle(path: string): Promise<void> {
 async function putInPlace(part: string, to: string, steps: MoveSteps): Promise<void> {
   try {
     await steps.link(part, to)
-    await unlink(part)
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw error
     // A disk without links: the name is taken with an empty file first, which fails if it is there already.
     await (await open(to, 'wx')).close()
-    await rename(part, to)
+    try {
+      await rename(part, to)
+    } catch (failed) {
+      // The empty file is ours: made a moment ago, and nothing was put in it.
+      if (statOf(to)?.size === 0n) await unlink(to).catch(() => undefined)
+      throw failed
+    }
+    return
   }
+  // The copy has its real name: a second one that stays behind is hidden, and harms nobody.
+  await unlink(part).catch(() => undefined)
 }
 
 /**

@@ -9,8 +9,9 @@ type Kept = DiffReview & { dropped?: boolean }
 /** The last reading of each chat. */
 const kept = new Map<string, Kept>()
 
-/** Whether two are the same doubt: its row may have a new number. */
-const sameDoubt = (one: DiffDoubt, other: DiffDoubt) => one.path === other.path && one.text === other.text
+/** Whether two are the same doubt: its row may have a new number, but not other words than those it was born with. */
+const sameDoubt = (one: DiffDoubt, other: DiffDoubt) =>
+  one.path === other.path && (one.born ?? one.row) === (other.born ?? other.row)
 
 /**
  * The doubts about the changes on screen.
@@ -40,9 +41,9 @@ export function useDoubts(conversationId: string, files: CodingChange[]) {
         .catch((error: unknown): DiffReview => ({ doubts: [], error: error instanceof Error ? error.message : '' }))
       setReading(false)
       // One that failed says why, and leaves what was found before.
-      keep(
-        next.error && !next.doubts.length ? { ...next, doubts: review?.doubts ?? [], dropped: review?.dropped } : next
-      )
+      // ! Asked again now: a doubt may have been taken away while the model was reading.
+      const before = kept.get(conversationId)
+      keep(next.error && !next.doubts.length ? { ...before, ...next, doubts: before?.doubts ?? [] } : next)
     },
     /** Takes a doubt away. */
     drop: (doubt: DiffDoubt) =>
