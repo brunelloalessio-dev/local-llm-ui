@@ -83,6 +83,7 @@ const CARDS = [
   'calendarEvent',
   'choice',
   'codeRun',
+  'contract',
   'listProposal',
   'paper',
   'patch',

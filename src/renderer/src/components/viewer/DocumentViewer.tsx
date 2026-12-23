@@ -14,8 +14,8 @@ import { SearchedText } from './SearchedText'
 import { SpokenText } from './SpokenText'
 import { ViewerFrame } from './ViewerFrame'
 
-/** Which attachment of which message. */
-export type AttachmentPlace = { messageId: string; index: number; doc: Attachment; page?: number }
+/** Which attachment of which message; `find` is what to look for once it is open. */
+export type AttachmentPlace = { messageId: string; index: number; doc: Attachment; page?: number; find?: string }
 
 /**
  * One document of a message: the pages of a PDF still on the computer, otherwise the text Fioca read, by
@@ -50,7 +50,7 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
   }
 
   return (
-    <DocumentFind>
+    <DocumentFind words={place.find}>
       <ViewerFrame title={doc.nome} onClose={onClose}>
         <div className="flex flex-wrap items-center gap-3 px-4 py-2 text-sm empty:hidden">
           <OpenAsSheet doc={doc} onOpen={onClose} />

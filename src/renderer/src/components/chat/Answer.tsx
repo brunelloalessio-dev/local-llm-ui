@@ -15,6 +15,7 @@ import { StudyCardsCard } from './StudyCardsCard'
 import { BillsCard } from './BillsCard'
 import { BranchNote } from './BranchNote'
 import { CodingGo } from '../coding/CodingGo'
+import { ContractCard } from './ContractCard'
 import { ContinueReply } from './ContinueReply'
 import { ErrorCard } from './ErrorCard'
 import { FeedbackReasons } from './FeedbackReasons'
@@ -88,6 +89,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.bills && <BillsCard found={message.bills} />}
         {!streaming && <WarrantyCard />}
         {!streaming && message.paper && <PaperBlock card={message.paper} />}
+        {!streaming && message.contract && <ContractCard check={message.contract} />}
         {!streaming && message.recurring && <RecurringCard found={message.recurring} />}
         {!streaming && message.sheetCharts?.map((chart, index) => <SheetChartCard key={index} chart={chart} />)}
         {!streaming && message.studyCards && <StudyCardsCard message={message} />}

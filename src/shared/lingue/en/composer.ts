@@ -134,6 +134,7 @@ export const casella: Testi['casella'] = {
       request:
         'What deadlines, renewals and notice periods are in this document? Give me the dates. If there is a notice period, work out the last day to cancel and propose the reminder.'
     },
+    contract: { button: 'Check the contract', request: 'Check this contract.' },
     todo: { button: 'What do I do?', request: 'What do I have to do after reading this document, and by when?' },
     reply: { button: 'Reply', request: 'Reply to this mail.' },
     quotes: { button: 'Compare the quotes', request: 'Compare these quotes.' },

@@ -21,8 +21,13 @@ export function DocumentActionChip() {
   const action =
     first && documents.length === 1 ? documentActionOf(first.nome, first.testo) : quotes ? ('quotes' as const) : null
   if (!action || draft.trim()) return null
-  // A voice note is summed up, or answered.
-  const offered = action === 'voice' ? (['voice', 'voiceReply'] as const) : [action]
+  // A voice note is summed up, or answered; a contract is checked, or only its dates are wanted.
+  const offered =
+    action === 'voice'
+      ? (['voice', 'voiceReply'] as const)
+      : action === 'dates'
+        ? (['contract', 'dates'] as const)
+        : [action]
   return (
     <div className="flex flex-wrap gap-2 px-3 pt-2">
       {offered.map((name) => (

@@ -9,7 +9,7 @@ import { BillOpenContext } from './billOpen'
 import { BillRow } from './BillRow'
 import { GridActions } from './GridActions'
 import { LetterDraft } from './LetterDraft'
-import { useBillOpen } from './useBillOpen'
+import { useDocumentOpen } from './useDocumentOpen'
 
 /**
  * The bills of light and gas side by side (22/12/2026): for each supply what went up, the price or the use, then a line
@@ -21,7 +21,7 @@ import { useBillOpen } from './useBillOpen'
 export function BillsCard({ found }: { found: BillsFound }) {
   const { lingua, testi } = useLanguage()
   const words = testi.bills
-  const viewer = useBillOpen()
+  const viewer = useDocumentOpen()
   const euros = (value: number, sign: 'always' | 'never') =>
     value.toLocaleString(testi.recurring.locale, {
       minimumFractionDigits: 2,

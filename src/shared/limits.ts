@@ -718,3 +718,10 @@ export const PAPER_TEXT_MAX = 6000
 export const PAPER_TIMEOUT_MS = 90_000
 /** Lines read on one photo of a paper: a page full of small print has fewer. */
 export const PAPER_LINES_MAX = 600
+/** A contract that is checked: rows of each kind, longest line and quote of one, and time to read a part of it. */
+export const CONTRACT_ROWS_EACH = 4
+export const CONTRACT_SAYS_MAX = 240
+export const CONTRACT_QUOTE_MAX = 400
+export const CONTRACT_TIMEOUT_MS = 180_000
+/** The fewest copied words that prove something is in a document: two are anywhere. */
+export const QUOTE_WORDS_MIN = 3

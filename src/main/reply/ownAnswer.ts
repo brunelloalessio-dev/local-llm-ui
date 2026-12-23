@@ -1,0 +1,14 @@
+// The answers Fioca puts together by itself, asking the model only to read: what a paper is, what a contract says.
+import type { StreamResult } from '../ollama'
+import { answerContract } from './contractStep'
+import type { Live } from './live'
+import { answerPaper } from './paperStep'
+
+/**
+ * Tries each of them.
+ *
+ * @param live - the reply
+ * @returns the first that answers, already on the draft; null when the model has to answer as usual
+ */
+export const ownAnswer = async (live: Live): Promise<StreamResult | null> =>
+  (await answerPaper(live)) ?? (await answerContract(live))

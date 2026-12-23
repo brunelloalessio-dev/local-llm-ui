@@ -141,6 +141,7 @@ export const casella = {
       request:
         'Quali scadenze, rinnovi e termini di disdetta ci sono in questo documento? Dammi le date. Se c’è un preavviso di disdetta, calcola l’ultimo giorno utile e proponi il promemoria.'
     },
+    contract: { button: 'Controlla il contratto', request: 'Controlla questo contratto.' },
     todo: { button: 'Cosa devo fare?', request: 'Cosa devo fare dopo aver letto questo documento, ed entro quando?' },
     reply: { button: 'Rispondi', request: 'Rispondi a questa mail.' },
     quotes: { button: 'Confronta i preventivi', request: 'Confronta questi preventivi.' },
