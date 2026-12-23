@@ -26,6 +26,10 @@ Scrivi «ho comprato la lavatrice» con la foto dello scontrino, anche dal telef
 
 Se in un progetto hai messo scontrini, fatture o ricevute e chiedi «raccogli le spese per il 730», il modello legge i documenti e scrive solo le righe (data, voce, importo, categoria): Fioca disegna la tabella e fa lei i totali per categoria e il totale generale. È solo una raccolta: non dice cosa si detrae e le voci vanno controllate. I tasti in alto a destra copiano la tabella per un foglio di calcolo o la scaricano: CSV, oppure Excel con una scheda per categoria.
 
+### Il fascicolo di auto, caldaia, affitto
+
+Scadenze, spese e documenti di una cosa di casa stanno in una pagina: il [Fascicolo](progetti.md#fascicolo) del suo progetto.
+
 ## Lettere, mail e contatti
 
 ### Scrivere una lettera

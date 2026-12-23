@@ -62,6 +62,12 @@ Con Ollama su questo computer e il modello piccolo `embeddinggemma` già scarica
 - Dal telefono si vede l'elenco e si può chiedere; aggiungere e togliere si fa dal computer.
 - Eliminando il progetto si cancellano anche i suoi documenti.
 
+### Fascicolo
+
+Dai puntini del progetto, **Fascicolo** mette in una pagina una cosa di casa (auto, caldaia, affitto, gatto). In alto: fino a quando vale l'assicurazione, quanto hai speso quest'anno e la prossima scadenza. Sotto: documenti per tipo, date, spese, contatti, lettere scritte e chat. Ogni numero apre il suo documento. Si stampa.
+
+I documenti nuovi si leggono una volta sola con **Leggi N documenti nuovi**, col modello del progetto, solo se è su questo computer. Contano solo le spese con una data, fino a oggi. Dal telefono si vedono solo i nomi dei documenti, i contatti e le lettere delle chat, e le chat.
+
 ## Cosa ricorda Fioca
 
 Se da una risposta esce un fatto stabile su di te, compare **Tenere in nota?**: **Tieni** lo aggiunge a quelle cose da ricordare (del progetto, se la chat è in un progetto), **No** lo scarta. Niente viene scritto da solo.

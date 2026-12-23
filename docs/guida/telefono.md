@@ -32,6 +32,10 @@ Compare anche aprendo l’icona a computer spento, se il telefono si è collegat
 
 Dal telefono si cambiano quasi tutte le impostazioni. Solo dal computer: Python, indirizzo del modello, tipo di server, chiave, giorni delle chat, apertura all'accensione e **Rimetti una copia**.
 
+### Fotografare una carta
+
+Il tasto con la macchina fotografica, accanto al **+**, apre la fotocamera: Fioca dice [che carta è](documenti.md#fotografa-una-carta). Serve un modello che resta sul computer, e per **Ricordamelo** il codice d'accesso.
+
 ## Chi può entrare
 
 Di partenza chiunque sia sulla tua Wi-Fi può aprire Fioca, e quindi leggere le chat. In Impostazioni:

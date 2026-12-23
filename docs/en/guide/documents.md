@@ -18,6 +18,21 @@ After a question such as «where do I click to…» on a photographed window, un
 
 - The model looks at a **photo** in that message. It stays visible in the chat, but the model does not see it again in later messages.
 
+### Photograph a paper
+
+The camera button, beside the **+**, is for the papers that arrive. On the phone it opens the camera; in the computer's window you pick photos already taken (up to 4). Fioca says what the paper is.
+
+- For a **letter** or a **bill** it writes what it says, the amount, by when and what to do. The date sits next to the piece of photo it comes from: check it and correct it. Below are **Remind me**, **Put in the project** and **Reply**.
+- A **receipt** opens the [receipt and warranty card](home.md#receipts-and-warranties), a **business card** the [contact card](home.md#saving-a-contact).
+
+Nothing is saved or added without your click. Amount and date are read twice, on receipts too: if the two readings differ the number is amber, and you tap the right one.
+
+Limits: it needs a model that stays on this computer. For fines and official acts Fioca says what is written, it gives no legal advice. For reminders turn on **Propose events and reminders** in Settings; from the phone **Remind me** needs the access code. On Windows there is no crop: the top of the photo is shown instead.
+
+### Check the contract
+
+Under an attached contract, beside **Deadlines**, there is **Check the contract**: length, renewal, cancelling, penalties and other costs, each with the contract's own sentence and its page. A tap opens the document there. What is missing is marked “not there”; words Fioca cannot find in the document are flagged. If the document is too long and only part of it was read, it says so. For a contract among the documents of a project, in a chat of that project write “Controlla il contratto” (check the contract) and its name. It is not legal advice.
+
 ### What is read
 
 A **document** is a PDF, a Word (`.docx`) or Excel (`.xlsx`) file, or a text file, up to 20 MB: 150,000 characters are read and, of a PDF, the first 120 pages.

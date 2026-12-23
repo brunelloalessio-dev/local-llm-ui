@@ -2,6 +2,14 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Fotografa una carta:** con la macchina fotografica accanto al **+**, Fioca dice cos'è: di una lettera o una bolletta cosa dice, entro quando e cosa fare. Solo con un modello che resta sul computer; nessun parere legale.
+- **Numeri letti due volte:** su scontrini, bollette e lettere fotografate importo e data si leggono due volte. Se non tornano il numero è ambra e tocchi quello giusto.
+- **Controlla il contratto:** durata, rinnovo, disdetta, penali e altri costi, con le parole del contratto e la pagina; quello che manca è «non c’è». Non è un parere legale.
+- **Fascicolo:** dal menu di un progetto, una pagina con scadenza dell'assicurazione, speso nell'anno, prossima scadenza e documenti; si stampa. Dal telefono niente scadenze né spese.
+- **Grafici dal foglio, sempre dai numeri veri:** con fogli corti il modello a volte faceva i conti da sé; ora Fioca lo rifà dalle righe del foglio.
+
 ## 3.4.0 — 2026-12-23
 
 - **Trascina i file fuori:** molti tasti che scaricano un file ora si trascinano anche in una cartella o in una mail. Solo nella finestra del computer (Mac e Windows), non dal telefono.

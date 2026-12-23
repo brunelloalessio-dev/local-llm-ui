@@ -28,6 +28,10 @@ Write “I bought the washing machine” with the photo of the receipt, from the
 
 If a project holds receipts, invoices or bills and you ask “collect the expenses for my tax return”, the model reads the documents and writes only the rows (date, item, amount, category): Fioca draws the table and adds the totals per category and overall itself. It is only a list: it does not say what is deductible and the rows should be checked. The buttons at the top right copy the table for a spreadsheet or download it: CSV, or Excel with one sheet per category.
 
+### The dossier of the car, boiler, rent
+
+Deadlines, spending and documents of one thing of the house are on one page: the [Dossier](projects.md#dossier) of its project.
+
 ## Letters, mail and contacts
 
 ### Writing a letter

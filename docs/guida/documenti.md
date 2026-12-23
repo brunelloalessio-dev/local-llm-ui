@@ -18,6 +18,21 @@ Dopo una domanda come «dove clicco per…» su una finestra fotografata, sotto 
 
 - La **foto** la guarda il modello in quel messaggio. Resta visibile in chat, ma nei messaggi dopo non la rivede.
 
+### Fotografa una carta
+
+Il tasto con la macchina fotografica, accanto al **+**, serve per le carte che arrivano. Sul telefono apre la fotocamera; nella finestra del computer scegli foto già fatte (fino a 4). Fioca dice che cos'è.
+
+- Di una **lettera** o una **bolletta** scrive cosa dice, l'importo, entro quando e cosa fare. La data sta accanto al pezzo di foto da cui viene: controllala e correggila. Sotto ci sono **Ricordamelo**, **Metti nel progetto** e **Rispondi**.
+- Uno **scontrino** apre la [scheda di scontrino e garanzia](casa.md#scontrini-e-garanzie), un **biglietto da visita** quella del [contatto](casa.md#salvare-un-contatto).
+
+Niente viene salvato o aggiunto senza un tuo clic. Importo e data si leggono due volte, anche sugli scontrini: se le due letture non tornano il numero è ambra, e tocchi quello giusto.
+
+Limiti: serve un modello che resta su questo computer. Di multe e atti Fioca dice cosa c'è scritto, non dà pareri legali. Per i promemoria accendi **Proponi eventi e promemoria** nelle Impostazioni; dal telefono **Ricordamelo** vuole il codice d'accesso. Su Windows il ritaglio non c'è: si vede la parte alta della foto.
+
+### Controlla il contratto
+
+Sotto un contratto allegato, accanto a **Scadenze**, c'è **Controlla il contratto**: durata, rinnovo, disdetta, penali e altri costi, ognuno con la frase del contratto e la sua pagina. Un tocco apre il documento lì. Quello che manca è segnato «non c’è»; le parole che Fioca non ritrova nel documento sono segnalate. Se il documento è troppo lungo e ne ha letto solo una parte, lo dice. Per un contratto tra i documenti di un progetto, in una chat di quel progetto scrivi «Controlla il contratto» e il suo nome. Non è un parere legale.
+
 ### Che cosa si legge
 
 Il **documento** è un PDF, un file Word (`.docx`) o Excel (`.xlsx`) o un file di testo, fino a 20 MB: si leggono 150.000 caratteri e, di un PDF, le prime 120 pagine.

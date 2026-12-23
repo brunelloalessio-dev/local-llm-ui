@@ -64,6 +64,12 @@ With Ollama on this computer and the small `embeddinggemma` model already downlo
 - From the phone you see the list and can ask; adding and removing happens on the computer.
 - Deleting the project deletes its documents too.
 
+### Dossier
+
+From the project's dots, **Dossier** puts one thing of the house (car, boiler, rent, cat) on one page. On top: until when the insurance is good, how much you spent this year and the next deadline. Below: documents by type, dates, spending, contacts, letters written and chats. Every figure opens its document. It prints.
+
+New documents are read once with **Read N new documents**, by the model of the project, only if it is on this computer. Only spending with a date counts, up to today. From the phone you see only the names of the documents, the contacts and letters from chats, and the chats.
+
 ## What Fioca remembers
 
 If an answer brings up a lasting fact about you, **Keep as a note?** appears: **Keep** adds it to those things to remember (the project's, if the chat is in a project), **No** discards it. Nothing is written without your say.

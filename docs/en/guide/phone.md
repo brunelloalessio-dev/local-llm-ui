@@ -32,6 +32,10 @@ The candle also appears when you open the icon with the computer off, if the pho
 
 From the phone you can change almost all the settings. Only on the computer: Python, model address, type of server, key, how many days chats are kept, opening at startup, and **Restore a copy**.
 
+### Photographing a paper
+
+The camera button, beside the **+**, opens the camera: Fioca says [what the paper is](documents.md#photograph-a-paper). It needs a model that stays on the computer, and **Remind me** needs the access code.
+
 ## Who can get in
 
 Out of the box, anyone on your Wi-Fi can open Fioca, and so read your chats. In the settings:
