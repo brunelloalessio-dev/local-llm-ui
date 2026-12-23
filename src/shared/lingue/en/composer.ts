@@ -189,7 +189,7 @@ export const allegati: Testi['allegati'] = {
   },
   riassumiAudio: 'Summarize this recording, with the decisions and what has to be done.',
   audioIlleggibile:
-    'This audio file can’t be read here. On a Mac it needs the speech model (System Settings › Keyboard › Dictation); on Windows whisper.cpp, explained in the guide.',
+    'This audio file can’t be read here. On a Mac it needs the speech model (System Settings › Keyboard › Dictation); on Windows turn on “Voice notes and meetings to text” in Settings › General.',
   protectedBook: 'This book is protected: Fioca only reads ePubs that are not.',
   officeUnreadable: 'This file can’t be read. It may have a password or be damaged.',
   oldOffice: 'Old .doc and .xls files are read on the computer only: save it as .docx or .xlsx.',

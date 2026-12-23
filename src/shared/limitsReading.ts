@@ -55,3 +55,6 @@ export const DOUBT_TEXT_MAX = 300
 export const DOUBT_FILE_MAX = 8000
 export const DOUBT_DIFF_MAX = 14_000
 export const DOUBT_TIMEOUT_MS = 180_000
+/** Sound for whisper.cpp: samples a second, and longest time to open a recording before it is given up. */
+export const WHISPER_RATE = 16_000
+export const VOICE_DECODE_MS = 120_000

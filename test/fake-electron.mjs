@@ -71,3 +71,6 @@ export const safeStorage = {
 
 // No notifications in the tests.
 export const Notification = { isSupported: () => false }
+
+/** Sessions: only named, never used without a window. */
+export const session = { fromPartition: () => ({ webRequest: { onBeforeRequest() {} } }) }

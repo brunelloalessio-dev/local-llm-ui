@@ -233,6 +233,14 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     },
     close: (projectId, name, chapter, how) => ipcRenderer.invoke('review:close', projectId, name, chapter, how)
   },
+  whisper:
+    process.platform === 'win32'
+      ? {
+          state: () => ipcRenderer.invoke('whisper:state'),
+          install: () => ipcRenderer.invoke('whisper:install'),
+          remove: () => ipcRenderer.invoke('whisper:remove')
+        }
+      : undefined,
   tidy: {
     state: () => ipcRenderer.invoke('tidy:state'),
     pick: (which) => ipcRenderer.invoke('tidy:pick', which),

@@ -23,6 +23,7 @@ import { mail } from './en/mail'
 import { bookReview } from './en/bookReview'
 import { birthdays } from './en/birthdays'
 import { tidy } from './en/tidy'
+import { whisper } from './en/whisper'
 import { fill } from './en/fill'
 import { listen } from './en/listen'
 import { marks } from './en/marks'
@@ -117,6 +118,7 @@ export const en: Testi = {
   bookReview,
   birthdays,
   tidy,
+  whisper,
   fill,
   listen,
   marks,

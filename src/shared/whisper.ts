@@ -1,6 +1,7 @@
 /**
  * Transcription of audio with whisper.cpp, for computers without Apple's speech recognition (Windows, older Macs).
- * Fioca downloads nothing: the person puts the program and one model in a folder, and this says what to run.
+ * The program and one model are in a folder, put there by the button of the Settings on Windows or by hand, and this
+ * says what to run.
  * Logic only, with no Electron.
  */
 

@@ -11,6 +11,7 @@ import type { BookReviewApi } from './bookReview'
 import type { DossierApi } from './dossier'
 import type { FillApi } from './fillTemplate'
 import type { TidyApi } from './tidy'
+import type { WhisperApi } from './whisperInstall'
 import type { LedgerApi } from './ledger'
 import type { MorningApi } from './morning'
 import type { FaceApi } from './faceToFace'
@@ -347,6 +348,7 @@ export type LumeApi = CardApi &
   DossierApi &
   FillApi &
   TidyApi &
+  WhisperApi &
   LedgerApi &
   MorningApi &
   PairingApi &

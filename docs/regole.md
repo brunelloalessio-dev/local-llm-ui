@@ -55,6 +55,12 @@ Deciso il 22/12/2026: un altro computer di casa usa e gestisce questa Fioca («s
 
 **Piper, la voce naturale di «Leggi» (deciso il 14/12/2026):** è un programma GPL-3.0 (`piper-tts`, versione fissata in `main/piper.ts`): **mai incluso** nell'app né nell'installer, si scarica solo col tasto in Impostazioni › Generali, in un ambiente Python suo (`userData/piper`), con le voci pubbliche «paola» (CC0) e «ljspeech» (pubblico dominio). Per questo non va contro la regola delle licenze permissive, che vale per le librerie dentro Fioca. Solo dalla finestra (IPC `voce`, mai `operations.ts`); il telefono usa la voce del browser, e la voce del sistema resta il ripiego. La vecchia versione MIT non ha un programma che funzioni sui Mac con chip Apple.
 
+## Vocali e riunioni su Windows
+
+**whisper.cpp (23/12/2026):** programma e modello sono MIT, ma **non stanno nell'installer** (200 MB): li scarica il tasto in Impostazioni › Generali, solo su Windows e solo dalla finestra (`main/whisperInstall.ts`, IPC `whisper:*`, mai `operations.ts`). Indirizzi fissi (una build, un commit) e impronta SHA-256 di ciascuno: un file diverso si butta. Dello zip si scrivono solo `whisper-cli.exe` e le sue librerie. «Togli» leva solo ciò che ha messo il tasto (`fioca-files.json`): chi l'ha preparato a mano resta com'è. Per cambiare versione si cambiano insieme indirizzo, grandezza e impronta, e si guarda «Vocali su Windows» su GitHub, che la prova davvero.
+
+**Da `.opus` a WAV:** `main/soundWav.ts`, in una finestra mai mostrata, senza Node, senza rete e con una sessione sua: il suono arriva da un telefono o da un bot.
+
 ## Fotografa una finestra
 
 - Una foto sola, di **una** finestra, scelta da chi usa Fioca con un click ogni volta. Mai lo schermo intero, mai di continuo o in sottofondo, e niente resta sul disco oltre alla foto nel messaggio.
@@ -80,8 +86,8 @@ Deciso il 22/12/2026: un altro computer di casa usa e gestisce questa Fioca («s
 
 Deciso il 23/12/2026: è l'unico posto, fuori dal Coding, in cui Fioca **sposta file veri**.
 
-- **Solo dalla finestra** (`main/tidyWindow.ts`, IPC `tidy:*`, mai `operations.ts`): al telefono non va nemmeno il nome di un file. Solo le due cartelle scelte con la finestra di sistema; radice del disco, cartella personale, cartelle del sistema, delle app e di Fioca si rifiutano.
-- **Mai cancellare, mai sovrascrivere.** Installer vecchi e copie doppie vanno in «Da buttare», dentro la cartella smistata. Un nome occupato prende un numero.
+- **Solo dalla finestra** (`main/tidyWindow.ts`, IPC `tidy:*`, mai `operations.ts`): al telefono non va nemmeno il nome di un file. Solo le due cartelle scelte con la finestra di sistema; radice del disco, cartella personale, cartelle del sistema, delle app e di Fioca si rifiutano (iCloud Drive e OneDrive del Mac no, anche se stanno in Libreria).
+- **Mai cancellare, mai sovrascrivere.** Installer vecchi e copie doppie (stessi byte **e** nome da copia, come «conto (1)») vanno in «Da buttare», dentro la cartella smistata; quella cartella non si offre mai al modello. Un nome occupato prende un numero.
 - Il modello, **solo uno che resta qui**, propone nome e cartella (solo tra quelle dell'elenco); il programma decide cosa credere (`shared/tidy.ts`): numeri, mese e parole devono essere nel file, l'estensione resta sempre quella. Il resto è senza spunta. La pagina rimanda solo **quali** file, mai dove.
 - Ogni posto si ricontrolla un attimo prima, collegamenti compresi (`coding/confine.ts`); un file cambiato dopo la lettura resta dov'è.
 - **Il registro si scrive prima di spostare** (`userData/tidy-last.json`, in chiaro: sono nomi di file di quel computer); senza registro non si sposta niente. In `tidyMoves.ts` un file prende il nome nuovo come secondo collegamento e solo dopo perde il vecchio; su un altro disco si copia, si confronta e poi si toglie. Chi tocca quel file rifà la prova che uccide il programma a metà (`test/tidyMoves.test.ts`).
