@@ -12,6 +12,7 @@ import {
   SHEET_COLUMNS_MAX,
   SHEET_ROWS_MAX
 } from './limits'
+import { placesFrom } from './sheetMarks'
 import { isObject, isText, oneLine } from './validate'
 
 export const KEPT_KINDS = ['sheet', 'table', 'chart'] as const
@@ -28,6 +29,8 @@ export type KeptThing = {
   chatId?: string
   /** The cells as written, formulas included, of a sheet or a table. Row 1 is the heading. */
   grid?: string[][]
+  /** The row and column of the cells read badly on a photo, still to check. */
+  doubts?: [number, number][]
   /** The data of a chart, as the model wrote it. */
   chart?: string
 }
@@ -70,7 +73,7 @@ export const fitsKept = (grid: string[][]): boolean => sizeOf(grid) <= KEPT_CHAR
  */
 export function keptContent(
   value: Record<string, unknown>
-): Pick<KeptThing, 'kind' | 'grid' | 'chart'> | { error: KeepProblem } {
+): Pick<KeptThing, 'kind' | 'grid' | 'doubts' | 'chart'> | { error: KeepProblem } {
   const kind = KEPT_KINDS.find((known) => known === value.kind)
   if (kind === 'chart') {
     const good = isText(value.chart) && value.chart.length <= CHART_SOURCE_MAX && parseChart(value.chart)
@@ -78,7 +81,8 @@ export function keptContent(
   }
   const grid = kind && gridFrom(value.grid)
   if (!kind || !grid) return { error: 'wrong' }
-  return fitsKept(grid) ? { kind, grid } : { error: 'big' }
+  const doubts = placesFrom(value.doubts, grid)
+  return fitsKept(grid) ? { kind, grid, ...(doubts.length > 0 && { doubts }) } : { error: 'big' }
 }
 
 /**

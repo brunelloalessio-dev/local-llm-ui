@@ -6,6 +6,7 @@
 import type { DocumentFacts, FactKind } from './documentFacts'
 import { nameFor } from './dossier'
 import { centsText } from './expenses'
+import { fold } from './memorySearch'
 
 /** A document of any project, as much as the ledger needs of it. ! Its text does not travel. */
 export type LedgerDocument = {
@@ -62,11 +63,24 @@ const pad = (value: number): string => String(value).padStart(2, '0')
 const keyOf = (date: Date): string => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 const apart = (a: string, b: string): number => Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000
 
-/** Whether two sums of different papers are the same money. */
-const samePayment = (a: LedgerLine, b: LedgerLine): boolean =>
-  a.cents === b.cents &&
-  `${a.projectId} ${a.document}` !== `${b.projectId} ${b.document}` &&
-  (a.day === b.day || ((a.category === 'bills' || b.category === 'bills') && apart(a.day, b.day) <= SAME_PAYMENT_DAYS))
+/** Whether two names say the same thing: «Luce» and «Bolletta della luce», not «Luce» and «Acqua». */
+const alike = (a: string, b: string): boolean => {
+  const words = (text: string) =>
+    (fold(text).match(/\p{L}{3,}/gu) ?? []).filter((word) => !/^(?:bollett[ae]|fattura|della|del|bill)$/.test(word))
+  const others = new Set(words(b))
+  return words(a).some((word) => others.has(word))
+}
+
+/** Whether two sums are the same money. What is not counted for it is shown, with the reason. */
+function samePayment(a: LedgerLine, b: LedgerLine): boolean {
+  if (a.cents !== b.cents) return false
+  if (a.day === b.day) return true
+  if (apart(a.day, b.day) > SAME_PAYMENT_DAYS) return false
+  // A bill or a policy with its receipt; or the same bill kept twice, once by its date and once by its last day.
+  const receipts = [a, b].filter(({ category }) => category === 'shopping').length
+  const dues = [a, b].filter(({ category }) => category === 'bills' || category === 'insurance').length
+  return (receipts === 1 && dues === 1) || (dues === 2 && a.category === b.category && alike(a.what, b.what))
+}
 
 /**
  * Every sum of every document, the latest first.
@@ -81,8 +95,8 @@ export function ledgerLines(documents: LedgerDocument[], now: Date): LedgerLine[
   for (const { projectId, project, name, facts } of documents) {
     const seen = new Set<string>()
     for (const { what, cents, day, page } of facts?.sums ?? []) {
-      // The same sum named twice by one paper is one.
-      const key = `${cents} ${day}`
+      // The same line written twice by one paper is one.
+      const key = `${cents} ${day} ${what.toLowerCase()}`
       if (seen.has(key)) continue
       seen.add(key)
       const line = { projectId, project, document: name, page, what: nameFor(what, name), cents, day }

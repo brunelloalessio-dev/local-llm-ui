@@ -43,7 +43,8 @@ export function useCollection() {
   const open = async (id: string) => {
     const thing = await window.lume.apriTenuta(id).catch(() => undefined)
     setProblem(thing === undefined ? words.failed : thing ? '' : words.gone)
-    if (thing?.kind === 'sheet' && thing.grid) openKeptSheet(thing.id, thing.name, thing.grid)
+    if (thing?.kind === 'sheet' && thing.grid)
+      openKeptSheet(thing.id, thing.name, { grid: thing.grid, doubts: thing.doubts })
     else if (thing) setShown(thing)
   }
   const first = useRef(open)

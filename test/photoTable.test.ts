@@ -36,6 +36,8 @@ test('numbers are the same however they are written, and a lost comma is another
   assert.deepEqual(numbersIn('3 kg a 1.204,50 €'), ['3', '1204.50'])
   assert.deepEqual([numbersIn('1204.50'), numbersIn('12,5'), numbersIn('1250')], [['1204.50'], ['12.5'], ['1250']])
   assert.deepEqual(numbersIn('-12,00'), ['-12.00'])
+  // «1,250» kg is not «1250», nor «1.250»: which one it is, only the person knows.
+  assert.equal(new Set([...numbersIn('1,250'), ...numbersIn('1.250'), ...numbersIn('1250')]).size, 3)
   assert.deepEqual(numbersIn('8:30-12:00'), ['8:30', '12:00'])
 })
 
@@ -64,7 +66,16 @@ test('a number the Mac does not read is in doubt, and so is a cell left empty be
   assert.deepEqual(checkedTable(read(changed(3, 1, '')), photo(ROWS)).doubts, [[3, 1]])
 })
 
+test('a comma lost before three figures, and a dash in place of a number, are in doubt', () => {
+  const there = changed(1, 2, '1,789')
+  assert.deepEqual(checkedTable(read(changed(1, 2, '1789')), photo(there)).doubts, [[1, 2]])
+  assert.deepEqual(checkedTable(read(changed(1, 2, '-')), photo(ROWS)).doubts, [[1, 2]])
+})
+
 test('a line of the photo that is not in the table is said', () => {
+  assert.equal(checkedTable(read(ROWS.slice(0, 3)), photo(ROWS)).missing, true)
+  const dated = [['Turni', 'dal 12/03/2026', ''], ...ROWS]
+  assert.equal(checkedTable(read(ROWS), photo(dated)).missing, undefined)
   const short = ROWS.filter((_, r) => r !== 2)
   assert.equal(checkedTable(read(short), photo(ROWS)).missing, true)
   assert.equal(checkedTable(read(ROWS), photo(ROWS)).missing, undefined)

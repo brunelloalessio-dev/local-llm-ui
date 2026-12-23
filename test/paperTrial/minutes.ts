@@ -64,7 +64,7 @@ for (const { name, text, tasks, traps } of MEETINGS) {
     AbortSignal.timeout(MINUTES_TIMEOUT_MS),
     MINUTES_SCHEMA
   ).catch(() => '')
-  const part = minutesPart(raw, text, quoteFinder(text), meetingDay(name, new Date()))
+  const part = minutesPart(raw, text, quoteFinder(text), meetingDay(name, text, new Date()))
   console.log(`\n${name} (${((Date.now() - started) / 1000).toFixed(1)} s)`)
   if (!part) {
     console.log('  UNREAD')

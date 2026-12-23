@@ -54,7 +54,7 @@ Under an answer about a document (attached, or searched among the project docume
 
 ## The answers
 
-Under every answer there is **Copy**, (on the last one) **Rebuild** and **Rewrite**, and an **More** menu.
+Under every answer there is **Copy**, (on the last one) **Rebuild** and **Rewrite**, [**Remind me**](calendar.md#reminders) (on the phone inside **More**) and a **More** menu.
 
 In **More** the frequent things are in sight (**Read aloud**, Read aloud; the bookmark; **Check again**, Check again) and the rest is in three groups: **Share and export** (the answer as .md, .pdf or .docx; the whole chat as .md, .html, .pdf or .docx; the Word file has plain headings, lists and code; PDF and Word only from the computer), **Rate the answer** and **This chat** (what was decided, continue from here, **Branch**, Branch).
 

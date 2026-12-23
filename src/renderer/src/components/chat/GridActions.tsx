@@ -1,5 +1,6 @@
 import { useContext } from 'react'
 import { gridWorkbook } from '../../../../shared/office/gridWorkbook'
+import { marksOf } from '../../../../shared/sheetMarks'
 import { useLanguage } from '../../language'
 import { DragHint } from '../common/DragHint'
 import { saveFile } from '../common/saveFile'
@@ -10,7 +11,8 @@ import { OpenChatContext } from './conversation'
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
 /**
- * What can be done with the table of a card: open it as a sheet, save it for Excel, keep it in the collection.
+ * What can be done with the table of a card: open it as a sheet, save it for Excel, keep it in the collection. One with
+ * cells to check is kept as a sheet, where they stay in amber.
  *
  * @param props.name the name of the sheet and of the file
  * @param props.cells gives the cells, heading first
@@ -28,6 +30,8 @@ export function GridActions({
 }) {
   const { recurring: words, kept: keepWords } = useLanguage().testi
   const chatId = useContext(OpenChatContext)?.conversation?.id
+  /** The Excel file, with the cells to check in amber there too. */
+  const workbook = () => gridWorkbook(name, cells(), marksOf(cells(), doubts))
   const { can, kept, closed, problem, keep } = useKeep()
   return (
     <>
@@ -35,12 +39,8 @@ export function GridActions({
         <button type="button" className="btn btn-solid" onClick={() => openSheet(name, cells(), { chatId, doubts })}>
           {words.sheet}
         </button>
-        <DragHint name={`${name}.xlsx`} content={() => gridWorkbook(name, cells())}>
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={() => saveFile(gridWorkbook(name, cells()), XLSX, `${name}.xlsx`)}
-          >
+        <DragHint name={`${name}.xlsx`} content={workbook}>
+          <button type="button" className="btn btn-outline" onClick={() => saveFile(workbook(), XLSX, `${name}.xlsx`)}>
             {words.excel}
           </button>
         </DragHint>
@@ -49,7 +49,7 @@ export function GridActions({
             type="button"
             className="btn btn-outline"
             disabled={closed}
-            onClick={() => void keep({ kind: 'table', name, grid: cells() })}
+            onClick={() => void keep({ kind: doubts?.length ? 'sheet' : 'table', name, grid: cells(), doubts })}
           >
             {kept ? keepWords.done : keepWords.keep}
           </button>

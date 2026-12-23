@@ -6,6 +6,27 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '3.6.0',
+      lines: [
+        {
+          icon: 'bell',
+          text: 'Under every answer there is Remind me: it finds the date in the text and proposes the reminder.'
+        },
+        {
+          icon: 'scan',
+          text: 'Photograph a table, handwritten too: it becomes a sheet, with the cells to check in amber.'
+        },
+        {
+          icon: 'services',
+          text: 'In the sidebar, Spending and purchases: the year from the papers of your projects, and what you bought.'
+        },
+        {
+          icon: 'steps',
+          text: 'After a meeting, decisions and tasks to tick; on the bills, what a year will cost you.'
+        }
+      ]
+    },
+    {
       v: '3.5.0',
       lines: [
         {

@@ -83,3 +83,23 @@ test('a share locked with dollars, and wide amounts, are written right too', () 
   // «1.100.000,00» is twelve characters.
   assert.ok(sheet['!cols']![1].width! >= 13)
 })
+
+test('a cell still to check is on amber in the file, and keeps its value and its format', () => {
+  const grid = [
+    ['Cosa', 'Quando', 'Euro'],
+    ['Luca', '16/12/2026', '136,00'],
+    ['Sara', '', '=C2*2']
+  ]
+  const marks = grid.map((row, r) => row.map(() => (r > 0 ? '?' : '')))
+  const book = XLSX.read(gridWorkbook('Foto', grid, marks), {
+    type: 'array',
+    cellNF: true,
+    cellStyles: true,
+    cellFormula: true
+  })
+  const sheet = book.Sheets.Foto
+  assert.deepEqual([sheet.A2.v, sheet.C2.v, sheet.C3.f, sheet.B2.z], ['Luca', 136, 'C2*2', 'dd/mm/yyyy'])
+  assert.equal(sheet.C2.s?.fgColor?.rgb, 'FFE0A3')
+  assert.equal(sheet.A2.s?.fgColor?.rgb, 'FFE0A3')
+  assert.notEqual(sheet.A1.s?.fgColor?.rgb, 'FFE0A3')
+})

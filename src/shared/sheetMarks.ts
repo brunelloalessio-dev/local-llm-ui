@@ -19,6 +19,22 @@ export function marksOf(grid: string[][], places: [number, number][] = []): stri
   return places.length ? marks : undefined
 }
 
+/** The places of the marks, to save them. @param marks - the marks @returns the row and column of each */
+export const placesOf = (marks: string[][] | undefined): [number, number][] =>
+  (marks ?? []).flatMap((row, r) => row.flatMap((mark, c): [number, number][] => (mark ? [[r, c]] : [])))
+
+/**
+ * Checks the places of some cells.
+ *
+ * @param value - not trusted
+ * @param grid - the cells they are of
+ * @returns those that are in it
+ */
+export const placesFrom = (value: unknown, grid: string[][]): [number, number][] =>
+  (Array.isArray(value) ? value : []).flatMap((place): [number, number][] =>
+    Array.isArray(place) && grid[place[0]]?.[place[1]] !== undefined ? [[Number(place[0]), Number(place[1])]] : []
+  )
+
 /** @param marks - the marks @returns how many cells are left to check */
 export const marksLeft = (marks: string[][] | undefined): number => marks?.flat().filter(Boolean).length ?? 0
 

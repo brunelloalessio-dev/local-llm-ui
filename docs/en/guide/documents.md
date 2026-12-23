@@ -24,6 +24,7 @@ The camera button, beside the **+**, is for the papers that arrive. On the phone
 
 - For a **letter** or a **bill** it writes what it says, the amount, by when and what to do. The date sits next to the piece of photo it comes from: check it and correct it. Below are **Remind me**, **Put in the project** and **Reply**.
 - A **receipt** opens the [receipt and warranty card](home.md#receipts-and-warranties), a **business card** the [contact card](home.md#saving-a-contact).
+- A **table**, printed or handwritten, becomes a card; with **Open as sheet** you correct it. It also works by attaching the photo and asking “Turn this photo into a table”. Numbers are read twice: those that do not match are amber until you correct them or press **It is right**.
 
 Nothing is saved or added without your click. Amount and date are read twice, on receipts too: if the two readings differ the number is amber, and you tap the right one.
 

@@ -34,7 +34,7 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
   const { grid } = cells
   const [chosen, setChosen] = useState<{ row: number; column: number } | null>(null)
   const [copied, setCopied] = useState(false)
-  const keeping = useKeptSheet(sheet, grid)
+  const keeping = useKeptSheet(sheet, cells.now)
   const doubtful = Boolean(chosen && cells.marks?.[chosen.row]?.[chosen.column])
   const left = marksLeft(cells.marks)
   const raw = chosen ? (grid[chosen.row]?.[chosen.column] ?? '') : ''
@@ -54,7 +54,7 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
   /** Saves the sheet as an Excel file, formulas included. */
   const download = () => {
     const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    saveFile(gridWorkbook(sheet.name, grid), type, fileName)
+    saveFile(gridWorkbook(sheet.name, grid, cells.marks), type, fileName)
   }
 
   /** What the cells show, with the results of the formulas. */
@@ -98,7 +98,7 @@ export function SheetEditor({ sheet, onClose }: { sheet: OpenSheet; onClose: () 
               {testi.kept.keep}
             </button>
           )}
-          <DragHint name={fileName} content={() => gridWorkbook(sheet.name, grid)}>
+          <DragHint name={fileName} content={() => gridWorkbook(sheet.name, grid, cells.marks)}>
             <button type="button" onClick={download} className="btn btn-outline">
               {words.download}
             </button>

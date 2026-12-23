@@ -54,7 +54,7 @@ Sotto una risposta su un documento (allegato, o cercato tra i documenti del prog
 
 ## Le risposte
 
-Sotto ogni risposta ci sono **Copia**, (sull’ultima) **Rifai** e **Riscrivi**, e un menu **Altro**.
+Sotto ogni risposta ci sono **Copia**, (sull’ultima) **Rifai** e **Riscrivi**, [**Ricordamelo**](calendario.md#promemoria) (sul telefono dentro **Altro**) e un menu **Altro**.
 
 In **Altro** le cose frequenti sono subito in vista (**Leggi**, il segnalibro, **Ricontrolla**) e il resto sta in tre gruppi: **Condividi ed esporta** (la risposta in .md, .pdf o .docx; tutta la chat in .md, .html, .pdf o .docx; il Word ha titoli, elenchi e codice semplici; PDF e Word solo dal computer), **Vota la risposta** e **Questa chat** (**Cosa ho deciso finora**, **Continua da qui**, **Dirama**).
 

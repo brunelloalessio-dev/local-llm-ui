@@ -13,14 +13,16 @@ export function BillsYear({ year }: { year: YearAhead }) {
   const words = testi.bills.year
   const locale = testi.recurring.locale
   const line = 'flex flex-wrap items-baseline justify-between gap-x-3 border-t border-white/10 py-2'
-  if (!('cents' in year))
+  const day = (key: string) => new Date(`${key}T00:00:00Z`).toLocaleDateString(locale, { timeZone: 'UTC' })
+  if (!('cents' in year)) {
+    const why = 'missing' in year ? words.missing(year.missing) : 'old' in year ? words.old(day(year.old)) : words.mixed
     return (
       <p className={`mt-2 ${line}`}>
         <span>{words.title}</span>
-        <span className="text-xs text-white/70">{'missing' in year ? words.missing(year.missing) : words.mixed}</span>
+        <span className="text-xs text-white/70">{why}</span>
       </p>
     )
-  const day = (key: string) => new Date(`${key}T00:00:00Z`).toLocaleDateString(locale, { timeZone: 'UTC' })
+  }
   return (
     <details className="mt-2">
       <summary className={`cursor-pointer ${line}`}>

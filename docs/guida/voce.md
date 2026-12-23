@@ -49,6 +49,10 @@ Con la cifratura accesa anche la registrazione è cifrata. Fioca la cancella qua
 
 - **Riascoltare un punto della riunione:** nella chat apri la trascrizione e clicca una frase: la registrazione parte da lì, e un altro clic la ferma. Vale nella finestra del Mac, per le riunioni registrate dalla 3.0 in poi. Su Windows la trascrizione non ha i tempi: si riascolta tutta da **Riunioni**. Per i vocali serve l'interruttore descritto sopra.
 
+### Decisioni e compiti
+
+Dopo una registrazione, o allegando un verbale (tasto **Decisioni e compiti**), sotto il riassunto c'è una scheda con le decisioni e i compiti, con chi li fa ed entro quando. Spunta quelli che vuoi e premi **Metti in lista** o **Ricordamelo** (solo quelli con un giorno, con **Proponi eventi e promemoria** acceso; dal telefono serve il codice d'accesso). Un compito le cui parole non sono nel testo viene scartato. Controlla comunque: qualcosa può mancare.
+
 ## Traduttore a due
 
 Dal menu **⋯** in alto (o da ⌘K) **Traduttore a due** apre lo schermo diviso in due metà, una per persona. Scegli la lingua di ognuno; chi parla scrive nella sua metà e l'altro legge la traduzione in grande nella propria. Sul telefono, appoggiato sul tavolo, la metà di fronte è capovolta per chi ti sta davanti; sul computer parte diritta, e la freccia al centro la gira. Le lingue sono italiano, inglese, francese, spagnolo, tedesco, portoghese, romeno, albanese, ucraino, arabo e cinese: quanto traduce bene dipende dal modello. Funziona solo con un modello che resta sul computer, e chiudendo non resta niente.

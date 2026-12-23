@@ -47,6 +47,19 @@ test('a wrong cell is in amber on the card and in the sheet, until it is correct
   await expect(card.getByRole('cell', { name: '11, da controllare' })).toBeVisible()
   if (process.env.SHOT) await card.screenshot({ path: `${process.env.SHOT}/photo-table.png` })
 
+  // Kept as it is, it is still in amber when it is opened again from the collection.
+  await card.getByRole('button', { name: 'Tieni' }).click()
+  await expect(card.getByRole('button', { name: 'Tenuta' })).toBeVisible()
+  await window.getByRole('button', { name: 'Raccolta', exact: true }).click()
+  await window
+    .getByRole('dialog')
+    .getByRole('button', { name: /^(Apri )?«?Turni di marzo/ })
+    .first()
+    .click()
+  await expect(window.locator('.sheet-doubt')).toHaveText('11')
+  await window.getByRole('dialog', { name: 'Foglio' }).getByRole('button', { name: 'Chiudi' }).click()
+  await window.keyboard.press('Escape')
+
   await card.getByRole('button', { name: 'Apri nel foglio' }).click()
   const sheet = window.getByRole('dialog', { name: 'Foglio' })
   const cell = sheet.getByRole('gridcell', { name: '11', exact: true })

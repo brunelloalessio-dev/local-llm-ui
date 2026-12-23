@@ -3,7 +3,7 @@ import { columnIndex } from '../sheetParse'
 import { isPercent } from '../sheetNumber'
 import { plainValue, type FormulaError } from '../sheetValue'
 import { sheetName } from './expensesWorkbook'
-import { AMOUNT_STYLE, DATE_STYLE, letter, PERCENT_STYLE, textCell, workbookBytes, xml } from './workbook'
+import { AMBER_STYLES, AMOUNT_STYLE, DATE_STYLE, letter, PERCENT_STYLE, textCell, workbookBytes, xml } from './workbook'
 
 /** The errors as a file stores them. */
 const STORED_ERRORS: Record<FormulaError, string> = {
@@ -68,6 +68,21 @@ function cellXml(grid: string[][], row: number, column: number): string {
   return `<c r="${at}"${style ? ` s="${style}"` : ''}><v>${value.number}</v></c>`
 }
 
+/**
+ * A cell put on amber, whatever its style: it was read badly on a photo and is still to check.
+ *
+ * @param cell - its `<c>` element, or nothing when it is empty
+ * @param at - its name, such as `B3`
+ * @returns the element
+ */
+const onAmber = (cell: string, at: string): string =>
+  cell
+    ? cell.replace(
+        /^<c r="[A-Z]+\d+"(?: s="(\d)")?/,
+        (_, style) => `<c r="${at}" s="${Number(style ?? 0) + AMBER_STYLES}"`
+      )
+    : `<c r="${at}" s="${AMBER_STYLES}"/>`
+
 /** The characters of a day: 25/12/2026. */
 const DAY_CHARS = 10
 /** The narrowest and widest a column is made, in characters. */
@@ -113,11 +128,13 @@ function columnsXml(grid: string[][]): string {
  *
  * @param name - the name of the sheet
  * @param grid - the cells as written, row 1 being the heading
+ * @param marks - a sheet as big, with something written where a cell is still to check
  * @returns the bytes of the file
  */
-export function gridWorkbook(name: string, grid: string[][]): Uint8Array {
+export function gridWorkbook(name: string, grid: string[][], marks?: string[][]): Uint8Array {
   const rows = grid.map(
-    (cells, row) => `<row r="${row + 1}">${cells.map((_, column) => cellXml(grid, row, column)).join('')}</row>`
+    (cells, row) =>
+      `<row r="${row + 1}">${cells.map((_, column) => (marks?.[row]?.[column] ? onAmber(cellXml(grid, row, column), `${letter(column)}${row + 1}`) : cellXml(grid, row, column))).join('')}</row>`
   )
   const sheet =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +

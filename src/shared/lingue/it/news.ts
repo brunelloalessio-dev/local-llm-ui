@@ -7,6 +7,27 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '3.6.0',
+      lines: [
+        {
+          icon: 'bell',
+          text: 'Sotto ogni risposta c’è Ricordamelo: trova la data nel testo e propone il promemoria.'
+        },
+        {
+          icon: 'scan',
+          text: 'Fotografa una tabella, anche scritta a mano: diventa un foglio, con le celle da controllare in ambra.'
+        },
+        {
+          icon: 'services',
+          text: 'Nella barra, Spese e acquisti: l’anno dalle carte dei tuoi progetti, e le cose comprate con la garanzia.'
+        },
+        {
+          icon: 'steps',
+          text: 'Dopo una riunione, decisioni e compiti da spuntare; sulle bollette, quanto spenderai in un anno.'
+        }
+      ]
+    },
+    {
       v: '3.5.0',
       lines: [
         {

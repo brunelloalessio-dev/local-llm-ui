@@ -38,6 +38,8 @@ If you ask for more than one (“dentist and gym”), up to 5 share the same car
 
 The same switch (now **Propose events and reminders**) covers “remind me to call Marco tomorrow at 3”. The card has an empty circle instead of the day; with **Add** the reminder goes into the Mac’s Reminders app, in the default list or the one picked from the menu, with an alert at the time given (it also shows on an iPhone using iCloud). The Mac asks for a second permission, Reminders. Fioca does not change or delete the ones already there.
 
+**Remind me** is also under every answer (on the phone inside **More**). Fioca looks in the answer for the first date still to come and proposes a reminder: you can change the words, the day and how many days before. If it finds no date, you pick it. Nothing is written until you press **Add**. It needs **Propose events and reminders** turned on in **Settings › Calendar** (on Windows **Propose events**, and a calendar file opens). From the phone it needs the access code.
+
 ### Reading reminders
 
 With the **Read reminders** switch (off to begin with, only on the computer) you can ask “do I have reminders today?”, “what is late?” or “what do I have this week?”. The Mac asks for the Reminders permission the first time. Fioca only reads: it does not tick off or change anything. It does not work with an online model; with web search on it asks first (see below).

@@ -5,6 +5,7 @@ import { partSize, splitIntoParts } from '../../shared/documentParts'
 import { MINUTES_TIMEOUT_MS } from '../../shared/limits'
 import {
   asksMinutes,
+  carriedMinutes,
   joinedMinutes,
   meetingDay,
   minutesForModel,
@@ -23,7 +24,7 @@ import type { Live } from './live'
 /** Reads the text part by part. @returns what each says, or null when one could not be read: a task would be lost */
 async function readParts(live: Live, settings: Settings, name: string, text: string): Promise<MinutesPart[] | null> {
   const { controller, emit, conversation, request } = live
-  const [find, day] = [quoteFinder(text), meetingDay(name, new Date())]
+  const [find, day] = [quoteFinder(text), meetingDay(name, text, new Date())]
   const parts = splitIntoParts(text, partSize(live.budget))
   const words = computerTexts().activity
   const found: MinutesPart[] = []
@@ -56,9 +57,9 @@ export async function answerMinutes(live: Live): Promise<StreamResult | null> {
   if (!settings || request.mode !== 'chat' || request.unattended || conversation.automatic || request.telegram)
     return null
   if (!asksMinutes(request.text)) return null
+  const { minutes } = cardsOfBefore(conversation.id, request.text, photosOf(request)[0])
   if (request.rewrite) {
     // «Più corto» is for the words: the card stays, with what was already added.
-    const { minutes } = cardsOfBefore(conversation.id, request.text, photosOf(request)[0])
     if (minutes) draft.minutes = minutes
     return null
   }
@@ -68,7 +69,8 @@ export async function answerMinutes(live: Live): Promise<StreamResult | null> {
   if (attached.length !== 1 || !doc.testo.trim()) return null
   const parts = await readParts(live, settings, doc.nome, doc.testo)
   if (!parts || controller.signal.aborted) return null
-  const { summary, card } = joinedMinutes(doc.nome, parts)
+  const { summary, card: read } = joinedMinutes(doc.nome, parts)
+  const card = carriedMinutes(read, minutes)
   const words = computerTexts().minutes
   const nothing = !card.decisions.length && !card.tasks.length
   if (!summary && nothing) return null

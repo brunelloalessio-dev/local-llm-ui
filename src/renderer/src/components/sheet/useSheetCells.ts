@@ -5,7 +5,7 @@ import { marksAfter, marksOf, reshaped } from '../../../../shared/sheetMarks'
 import type { Line } from '../../../../shared/sheetShape'
 
 /** The cells, and the marks of those read badly on a photo, if there are any. */
-type Cells = { grid: string[][]; marks?: string[][] }
+export type Cells = { grid: string[][]; marks?: string[][] }
 /** The cells now, those before each change, and those taken back. `writing` is the cell a word is being typed in. */
 type History = { past: Cells[]; now: Cells; future: Cells[]; writing?: string }
 type Action = { type: 'change'; to: (now: Cells) => Cells; writing?: string } | { type: 'undo' } | { type: 'redo' }
@@ -58,6 +58,8 @@ export function useSheetCells(start: string[][], doubts?: [number, number][]) {
   }, [])
 
   return {
+    /** The cells and the marks together: the same object until something changes. */
+    now: state.now,
     grid: state.now.grid,
     marks: state.now.marks,
     canUndo: state.past.length > 0,

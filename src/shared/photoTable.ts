@@ -6,6 +6,7 @@
 import { SHEET_CELL_MAX, SHEET_COLUMNS_MAX, SHEET_ROWS_MAX, TABLE_NAME_MAX } from './limits'
 import { fold } from './memorySearch'
 import type { PaperLine } from './paperLines'
+import { placesFrom } from './sheetMarks'
 import { isObject, oneLine } from './validate'
 
 /** The card under the answer: the cells, heading first, and the places (row, column) of those to check. */
@@ -60,6 +61,7 @@ export function tableRead(data: Record<string, unknown> | null): Pick<PhotoTable
 
 /**
  * A number however it is written: «1.204,50» and «1204.50» are the same, «1250» and «12,50» are not.
+ * ! «1.250» may be a thousand and more, «1,250» one and a bit: with nothing else to tell, each is only like itself.
  *
  * @example numbersIn('3 kg a 12,50 €') // ['3', '12.50']
  */
@@ -69,6 +71,7 @@ export function numbersIn(text: string): string[] {
     const sign = /^[-−]/.test(written) ? '-' : ''
     const plain = written.replace(/^[-−]/, '')
     const whole = /^(\d{1,3}(?:[.,]\d{3})+)([.,]\d{1,2})?$/.exec(plain)
+    if (/^\d{1,3}[.,]\d{3}$/.test(plain)) return sign + plain
     return sign + (whole ? whole[1].replace(/\D/g, '') + (whole[2] ?? '').replace(',', '.') : plain.replace(/,/g, '.'))
   })
 }
@@ -170,8 +173,8 @@ export function checkedTable(table: Pick<PhotoTable, 'title' | 'rows'>, pages: P
     let at = 0
     return row.flatMap((cell, c): [number, number][] => {
       const mine = wrong.slice(at, (at += own[c].length))
-      // An empty cell is in doubt when the photo has more numbers on that line than the table.
-      const lost = !cell && there.length > own.flat().length
+      // An empty cell, or a dash, is in doubt when the photo has more numbers on that line than the table.
+      const lost = !own[c].length && !wordsIn(cell).length && there.length > own.flat().length
       const words = own[c].length ? [] : wordsIn(cell)
       const odd = words.length > 0 && !words.some((word) => everyWord.has(word))
       return mine.some(Boolean) || lost || odd ? [[r, c]] : []
@@ -180,7 +183,12 @@ export function checkedTable(table: Pick<PhotoTable, 'title' | 'rows'>, pages: P
   const used = new Set(places)
   const inside = places.filter((place) => place >= 0)
   const [first, last] = [Math.min(...inside), Math.max(...inside)]
-  const missing = seen.some((line, at) => at > first && at < last && !used.has(at) && numbersIn(line).length > 0)
+  // Above and under the table there may be other words with a number or a day: only a line with as many as a row counts.
+  const usual = table.rows.map((row) => row.flatMap(numbersIn).length).sort((a, b) => a - b)[table.rows.length >> 1]
+  const like = (line: string) => numbersIn(line.replace(/\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}/g, ' ')).length
+  const missing = seen.some(
+    (line, at) => !used.has(at) && like(line) >= (at > first && at < last ? 1 : Math.max(2, usual))
+  )
   return { ...table, doubts, ...(missing && { missing: true as const }) }
 }
 
@@ -231,13 +239,10 @@ export const tableForModel = ({ title, rows, doubts }: PhotoTable): string =>
 export function photoTableFrom(value: unknown): PhotoTable | undefined {
   const rows = isObject(value) ? squared(value.rows) : null
   if (!isObject(value) || !rows || rows.length !== (value.rows as unknown[]).length) return undefined
-  const doubts = (Array.isArray(value.doubts) ? value.doubts : []).flatMap((place): [number, number][] =>
-    Array.isArray(place) && rows[place[0]]?.[place[1]] !== undefined ? [[Number(place[0]), Number(place[1])]] : []
-  )
   return {
     title: oneLine(value.title, TABLE_NAME_MAX),
     rows,
-    doubts,
+    doubts: placesFrom(value.doubts, rows),
     ...(value.missing === true && { missing: true as const })
   }
 }

@@ -24,6 +24,7 @@ Il tasto con la macchina fotografica, accanto al **+**, serve per le carte che a
 
 - Di una **lettera** o una **bolletta** scrive cosa dice, l'importo, entro quando e cosa fare. La data sta accanto al pezzo di foto da cui viene: controllala e correggila. Sotto ci sono **Ricordamelo**, **Metti nel progetto** e **Rispondi**.
 - Uno **scontrino** apre la [scheda di scontrino e garanzia](casa.md#scontrini-e-garanzie), un **biglietto da visita** quella del [contatto](casa.md#salvare-un-contatto).
+- Una **tabella**, stampata o scritta a mano, diventa una scheda; con **Apri nel foglio** la correggi. Vale anche allegando la foto e chiedendo «Trasforma questa foto in una tabella». I numeri si leggono due volte: quelli che non tornano sono ambra finché non li correggi o premi **È giusta**.
 
 Niente viene salvato o aggiunto senza un tuo clic. Importo e data si leggono due volte, anche sugli scontrini: se le due letture non tornano il numero è ambra, e tocchi quello giusto.
 

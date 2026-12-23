@@ -20,6 +20,8 @@ test('a day without its year is the next one to come', () => {
   assert.equal(read('It is due on January 31st.').day, '2027-01-31')
   assert.equal(read('It is due on March 5, 2028, at noon.').day, '2028-03-05')
   assert.equal(read('Il 29 febbraio.').day, '2028-02-29')
+  assert.equal(read('Scade il 31 gennaio del 2028.').day, '2028-01-31')
+  assert.equal(read('Due by 31 January, 2028.').day, '2028-01-31')
 })
 
 test('without a day to come it takes the title of the chat, and the day is left to the person', () => {

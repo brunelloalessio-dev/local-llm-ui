@@ -6,6 +6,7 @@ import { en } from '../src/shared/lingue/en'
 import { it } from '../src/shared/lingue/it'
 import {
   asksMinutes,
+  carriedMinutes,
   dayMeant,
   joinedMinutes,
   meetingDay,
@@ -77,8 +78,18 @@ test('the days are counted from the meeting, by the program', () => {
   assert.equal(dayMeant('entro il 15 gennaio', DAY), '2027-01-15')
   for (const vague of ['', 'presto', 'appena possibile', 'prima di Natale o dopo'])
     assert.equal(dayMeant(vague, DAY), '', vague)
-  assert.equal(meetingDay('Riunione 2026-12-16 15.04.wav', new Date()).toDateString(), DAY.toDateString())
-  assert.equal(meetingDay('verbale.docx', DAY), DAY)
+  const day = (name: string, text: string) => meetingDay(name, text, new Date(2026, 11, 23))?.toDateString()
+  assert.equal(day('Riunione 2026-12-16 15.04.wav', ''), DAY.toDateString())
+  assert.equal(
+    day('verbale.pdf', 'Verbale della riunione del 10 novembre 2026.'),
+    new Date(2026, 10, 10).toDateString()
+  )
+  // The day of a task is not that of the meeting, and nobody meets in the future.
+  assert.equal(day('verbale.pdf', 'Marta paga entro il 10 novembre 2026.'), undefined)
+  assert.equal(day('verbale.pdf', 'Ci vediamo il 10 gennaio 2027.'), undefined)
+  // Not knowing when it was, «venerdì» is no day; a day written whole is.
+  assert.equal(dayMeant('entro venerdì', null, DAY), '')
+  assert.equal(dayMeant('entro il 15 gennaio', null, DAY), '2027-01-15')
 })
 
 test('what cannot be read is said, and two parts do not repeat a task', () => {
@@ -101,6 +112,35 @@ test('what cannot be read is said, and two parts do not repeat a task', () => {
   assert.deepEqual(receivedMinutes({ tasks: [0], before: 1 }, card), { tasks: [0], before: 1 })
   for (const wrong of [null, { tasks: [9], list: true }, { tasks: [0] }, { tasks: [0], before: -1 }])
     assert.equal(receivedMinutes(wrong, card), null)
+})
+
+test('one sentence may give two tasks, and a figure of the model gives way to the words of the text', () => {
+  const text = 'Paolo manda il verbale e Anna prenota la sala. Bisogna pagare 50 euro al custode.'
+  const quote = 'Paolo manda il verbale e Anna prenota la sala'
+  const part = read(
+    {
+      riassunto: '',
+      decisioni: [],
+      compiti: [
+        task('Mandare il verbale', quote),
+        task('Prenotare la sala', quote),
+        task('Pagare 500 euro al custode', 'Bisogna pagare 50 euro al custode')
+      ]
+    },
+    text
+  )!
+  const { card } = joinedMinutes('verbale', [part])
+  assert.deepEqual(
+    card.tasks.map(({ what }) => what),
+    ['Mandare il verbale', 'Prenotare la sala', 'Bisogna pagare 50 euro al custode']
+  )
+  // Read again, what was already added stays added.
+  const used = { ...card, tasks: card.tasks.map((one, at) => (at === 1 ? { ...one, reminded: '2027-01-10' } : one)) }
+  assert.deepEqual(
+    carriedMinutes(card, used).tasks.map(({ reminded }) => reminded),
+    [undefined, '2027-01-10', undefined]
+  )
+  assert.equal(carriedMinutes({ ...card, tasks: card.tasks.slice(0, 1) }, used).tasks.length, 2)
 })
 
 test('the requests of the buttons are recognised in both languages, and a fine is not a meeting', () => {

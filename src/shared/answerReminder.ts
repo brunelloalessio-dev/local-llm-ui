@@ -14,9 +14,9 @@ export type AnswerReminder = { title: string; day: string }
 export type ReminderAsked = AnswerReminder & { before: number }
 
 const MONTHS = Object.keys(MONTH_INDEX).join('|')
-/** «31 gennaio» and «January 31», with or without a year. */
-const NO_YEAR = new RegExp(
-  `(?<![\\d/.])(\\d{1,2})(?:\\s?[°º]|st|nd|rd|th)?\\s+(?:of\\s+)?(${MONTHS})(?!\\p{L})(?!\\s+\\d{4})`,
+/** «31 gennaio» and «January 31», with or without a year: «31 gennaio del 2028» has one. */
+const DAY_FIRST = new RegExp(
+  `(?<![\\d/.])(\\d{1,2})(?:\\s?[°º]|st|nd|rd|th)?\\s+(?:of\\s+)?(${MONTHS})(?!\\p{L})(?:,?\\s+(?:del\\s+|of\\s+)?(\\d{4})(?!\\d))?`,
   'giu'
 )
 const MONTH_FIRST = new RegExp(
@@ -42,9 +42,13 @@ function daysIn(text: string, today: string): { day: string; at: number }[] {
     at: match.index,
     end: match.index + match[0].length
   }))
-  const bare = [...text.matchAll(NO_YEAR)]
-    // «31 gennaio 5» would be read from both sides: the day before the month wins.
-    .map((match) => ({ day: coming(monthOf(match[2]), Number(match[1])), at: match.index }))
+  // «31 gennaio 5» would be read from both sides: the day before the month wins.
+  const bare = [...text.matchAll(DAY_FIRST)].map((match) => ({
+    day: match[3]
+      ? keyOf(Number(match[3]), monthOf(match[2]), Number(match[1]))
+      : coming(monthOf(match[2]), Number(match[1])),
+    at: match.index
+  }))
   const taken = [...whole, ...bare]
   return [...taken, ...first.filter(({ at, end }) => !taken.some((one) => one.at < end && one.at + 24 > at))]
     .filter(({ day }) => day)

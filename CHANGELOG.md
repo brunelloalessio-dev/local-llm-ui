@@ -2,6 +2,14 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Da pubblicare
+
+- **Ricordamelo sotto ogni risposta** (sul telefono in **Altro**): Fioca propone un promemoria con la prima data ancora da venire; lo correggi, ed entra solo con **Aggiungi**.
+- **Prossimi 12 mesi:** il confronto di luce e gas dice quanto dovrebbe costare il prossimo anno, e da quali bollette lo ricava.
+- **Da foto a tabella:** la foto di una tabella, stampata o a mano, diventa una scheda e un foglio da correggere; i numeri dubbi sono in ambra. Solo con un modello che resta sul computer.
+- **Spese e acquisti:** nella barra, la spesa dell'anno dalle carte di tutti i progetti e le cose comprate con la garanzia. Non dal telefono.
+- **Dalla riunione ai compiti:** sotto il riassunto, decisioni e compiti da spuntare e mettere in lista o nei promemoria.
+
 ## 3.5.0 — 2026-12-23
 
 - **Fotografa una carta:** con la macchina fotografica accanto al **+**, Fioca dice cos'è: di una lettera o una bolletta cosa dice, entro quando e cosa fare. Solo con un modello che resta sul computer; nessun parere legale.

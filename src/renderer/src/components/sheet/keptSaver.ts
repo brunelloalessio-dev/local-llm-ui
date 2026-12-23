@@ -19,9 +19,9 @@ const RETRY_MS = 4000
  * @param options.retry - waited before trying again
  * @returns `change` takes the newest cells, `flush` sends them without waiting
  */
-export function keptSaver(
-  start: string[][],
-  send: (grid: string[][]) => Promise<SaveResult>,
+export function keptSaver<Cells>(
+  start: Cells,
+  send: (cells: Cells) => Promise<SaveResult>,
   options: { onProblem: (problem: boolean) => void; pause?: number; retry?: number }
 ) {
   const { onProblem, pause = PAUSE_MS, retry = RETRY_MS } = options
@@ -45,23 +45,23 @@ export function keptSaver(
   async function push(): Promise<void> {
     clearTimeout(timer)
     if (sending || wanted === settled) return
-    const grid = wanted
+    const cells = wanted
     sending = true
-    const result = await send(grid).catch(() => null)
+    const result = await send(cells).catch(() => null)
     sending = false
     say(!result?.ok)
     if (result) {
       // Refused is an answer too: the same cells would be refused again.
-      settled = grid
+      settled = cells
       tries = 0
       if (wanted !== settled) await push()
     } else if ((tries += 1) < KEPT_TRIES_MAX) wait(retry)
   }
 
   return {
-    change: (grid: string[][]) => {
-      if (grid === wanted) return
-      wanted = grid
+    change: (cells: Cells) => {
+      if (cells === wanted) return
+      wanted = cells
       tries = 0
       wait(pause)
     },

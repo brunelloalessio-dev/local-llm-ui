@@ -29,6 +29,8 @@ export const bills = {
     /** @param months How many months of bills are missing. */
     missing: (months: number) =>
       months === 1 ? 'Serve un altro mese di bollette' : `Servono altri ${months} mesi di bollette`,
+    /** @param day The end of the last bill. */
+    old: (day: string) => `L’ultima bolletta è del ${day}: troppo vecchia`,
     mixed: 'Due forniture insieme: niente stima',
     /** @param count How many bills it comes from. */
     from: (count: number, from: string, to: string) =>

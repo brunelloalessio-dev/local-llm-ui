@@ -51,6 +51,10 @@ In the button’s menu, **Meetings** lists the ones already made, even after cha
 
 - **Hearing a point of the meeting again:** in the chat open the transcript and click a sentence: the recording starts from there, and another click stops it. It works in the Mac's window, for meetings recorded from 3.0 on. On Windows the transcript has no times: the whole recording plays from **Meetings**. Voice notes have it only with the switch above.
 
+### Decisions and tasks
+
+After a recording, or by attaching the minutes (**Decisions and tasks** button), a card under the summary shows the decisions and the tasks, with who does them and by when. Tick the ones you want and press **Put in the list** or **Remind me** (only those with a day, with **Propose events and reminders** turned on; from the phone it needs the access code). A task whose words are not in the text is discarded. Check anyway: something may be missing.
+
 ## Translator for two
 
 From the **⋯** menu at the top (or from ⌘K) **Translator for two** opens the screen split in two halves, one for each person. Choose the language of each; whoever speaks writes in their half, and the other reads the translation, large, in their own. On the phone, lying on the table, the far half is upside down for whoever sits in front; on the computer it starts upright, and the arrow in the middle turns it.

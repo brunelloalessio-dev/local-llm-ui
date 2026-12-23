@@ -171,7 +171,7 @@ export const OPERATIONS = {
   leggiRaccolta: { metodo: 'GET', percorso: '/api/raccolta', corpo: nothing },
   apriTenuta: { metodo: 'POST', percorso: '/api/raccolta/apri', corpo: fields('id') },
   tieni: { metodo: 'POST', percorso: '/api/raccolta/tieni', corpo: asBody },
-  salvaTenuta: { metodo: 'POST', percorso: '/api/raccolta/salva', corpo: fields('id', 'grid') },
+  salvaTenuta: { metodo: 'POST', percorso: '/api/raccolta/salva', corpo: fields('id', 'grid', 'doubts') },
   rinominaTenuta: { metodo: 'POST', percorso: '/api/raccolta/rinomina', corpo: fields('id', 'name') },
   togliTenuta: { metodo: 'POST', percorso: '/api/raccolta/togli', corpo: fields('id') },
   riordina: { metodo: 'POST', percorso: '/api/riordina', corpo: fields('kind', 'ids', 'listId') },

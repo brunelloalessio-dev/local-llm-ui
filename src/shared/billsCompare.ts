@@ -103,9 +103,10 @@ function changeIn(bills: Bill[]): BillChange | undefined {
  * The bills by supply, from the oldest, with what changed.
  *
  * @param bills - as they were read
+ * @param now - today, for the year ahead
  * @returns the groups, or null when there are not two bills
  */
-export function compareBills(bills: BillGroup['bills']): BillsFound | null {
+export function compareBills(bills: BillGroup['bills'], now = new Date()): BillsFound | null {
   // The same bill attached and in the project is one.
   const seen = new Set<string>()
   const each = bills.filter(({ kind, period, total, document }) => {
@@ -117,7 +118,7 @@ export function compareBills(bills: BillGroup['bills']): BillsFound | null {
   const groups = (['light', 'gas'] as const).flatMap((kind): BillGroup[] => {
     const own = each.filter((bill) => bill.kind === kind).sort((a, b) => end(a).localeCompare(end(b)))
     if (!own.length) return []
-    const [change, year] = [changeIn(own), yearAhead(own)]
+    const [change, year] = [changeIn(own), yearAhead(own, now)]
     return [{ kind, bills: own.slice(-BILLS_MAX), ...(change && { change }), ...(year && { year }) }]
   })
   return { groups }
@@ -179,7 +180,9 @@ const yearForModel = (year: YearAhead): string =>
     ? `Stima dei prossimi 12 mesi, con i consumi dell’ultimo anno al prezzo dell’ultima bolletta: circa ${roundEuros(year.cents)} euro.`
     : 'missing' in year
       ? `Per stimare un anno servono altri ${year.missing} mesi di bollette: non fare stime.`
-      : 'Ci sono bollette di due forniture negli stessi mesi: non fare stime.'
+      : 'old' in year
+        ? 'Le bollette sono vecchie: non fare stime dei prossimi mesi.'
+        : 'Ci sono bollette di due forniture negli stessi mesi: non fare stime.'
 
 /**
  * What the model reads of the comparison, to explain it. In Italian, as all that goes to the model.
@@ -273,14 +276,15 @@ function billFrom(value: unknown, kind: BillKind): BillGroup['bills'][number] | 
  * Checks a saved card. What changed is worked out again from its bills.
  *
  * @param value - what the file held
+ * @param now - today, for the year ahead
  * @returns it, or undefined when something is wrong
  */
-export function billsFrom(value: unknown): BillsFound | undefined {
+export function billsFrom(value: unknown, now = new Date()): BillsFound | undefined {
   if (!isObject(value) || !Array.isArray(value.groups) || value.groups.length > 2) return undefined
   const bills = value.groups.flatMap((group) => {
     if (!isObject(group) || !Array.isArray(group.bills) || group.bills.length > BILLS_MAX) return [null]
     const kind = group.kind === 'gas' ? 'gas' : 'light'
     return group.bills.map((bill) => billFrom(bill, kind))
   })
-  return bills.includes(null) ? undefined : (compareBills(bills as BillGroup['bills']) ?? undefined)
+  return bills.includes(null) ? undefined : (compareBills(bills as BillGroup['bills'], now) ?? undefined)
 }

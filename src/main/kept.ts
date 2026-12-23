@@ -6,6 +6,7 @@ import { randomUUID } from 'crypto'
 import { isDeepStrictEqual } from 'util'
 import { fitsKept, gridFrom, keptContent, type KeepProblem, type KeptEntry, type KeptThing } from '../shared/kept'
 import { KEPT_MAX, KEPT_NAME_MAX } from '../shared/limits'
+import { placesFrom } from '../shared/sheetMarks'
 import { oneLine } from '../shared/validate'
 import { computerTexts } from './language'
 import { persist } from './storage/disk'
@@ -71,12 +72,20 @@ export function keepThing(value: Record<string, unknown>): { id: string } | { er
  *
  * @param id - the sheet, not trusted
  * @param cells - its cells, not trusted
+ * @param places - those still to check, not trusted
  * @returns false when it is gone, or the cells are not good
  */
-export function saveKeptSheet(id: unknown, cells: unknown): boolean {
+export function saveKeptSheet(id: unknown, cells: unknown, places?: unknown): boolean {
   const grid = gridFrom(cells)
   if (!grid || !fitsKept(grid) || keptThing(id)?.kind !== 'sheet') return false
-  setKept(all().map((thing) => (thing.id === id ? { ...thing, grid, at: Date.now() } : thing)))
+  const doubts = placesFrom(places, grid)
+  setKept(
+    all().map((thing) => {
+      if (thing.id !== id) return thing
+      const { doubts: _before, ...rest } = thing
+      return { ...rest, grid, ...(doubts.length > 0 && { doubts }), at: Date.now() }
+    })
+  )
   return true
 }
 

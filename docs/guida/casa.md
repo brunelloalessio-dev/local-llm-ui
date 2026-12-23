@@ -10,6 +10,8 @@
 
 Metti le bollette tra i documenti di un progetto (o allegane due o più) e scrivi «confronta le bollette». Una riga per bolletta con periodo, consumo, totale, euro per kWh o Smc e quota fissa, e sopra cosa è cambiato: il prezzo, il consumo o la quota fissa. Le legge e le confronta Fioca, al giorno, con la bolletta di un anno prima se c'è, altrimenti con quella precedente. Un dato che non trova lo dice e non lo indovina; una bolletta con conguaglio resta fuori dal confronto. Un clic su un numero apre il documento alla sua pagina (nella finestra). Con **Web** acceso i documenti del progetto non si leggono. Sotto la scheda, **Scrivi al fornitore (luce)** o **(gas)** apre una lettera che chiede chiarimenti: numeri, date e codice cliente o di fornitura vengono dalla scheda, non li riscrive il modello. Correggila prima di usarla.
 
+Sulla stessa scheda, **Prossimi 12 mesi** dice circa quanto dovrebbe costare il prossimo anno: i consumi dell'ultimo anno al prezzo dell'ultima bolletta. Si apre e mostra da quali bollette viene. È una stima. Con meno di un anno di bollette dice quanti mesi mancano.
+
 ### Spese che tornano
 
 Allega l'estratto conto della banca in CSV o Excel e premi **Spese che tornano**, o chiedi «che abbonamenti ho?». Fioca trova gli addebiti che si ripetono ogni mese, 2, 3 o 6 mesi, o ogni anno, e sulla scheda dice quanto costano in un anno, quando è arrivato l'ultimo e cosa è aumentato. I conti li fa Fioca, il modello spiega. Per una spesa mensile servono almeno tre addebiti, per una annuale due: con un estratto corto ne trova meno. Riconosce le colonne dare e avere, un importo col segno, e le righe della banca sopra la tabella. **Apri nel foglio**, **Excel** e **Tieni** portano fuori la tabella.
@@ -25,6 +27,10 @@ Scrivi «ho comprato la lavatrice» con la foto dello scontrino, anche dal telef
 ### Spese per il 730
 
 Se in un progetto hai messo scontrini, fatture o ricevute e chiedi «raccogli le spese per il 730», il modello legge i documenti e scrive solo le righe (data, voce, importo, categoria): Fioca disegna la tabella e fa lei i totali per categoria e il totale generale. È solo una raccolta: non dice cosa si detrae e le voci vanno controllate. I tasti in alto a destra copiano la tabella per un foglio di calcolo o la scaricano: CSV, oppure Excel con una scheda per categoria.
+
+### Spese e acquisti
+
+**Spese e acquisti**, nella barra, raccoglie la spesa dell'anno dalle carte che tieni in tutti i progetti, per mese e per categoria: un clic su una riga apre il suo documento. Quello che non ha data, è ancora da pagare o è già contato sta a parte e non si somma. **Le mie cose** elenca le cose comprate, con il prezzo e la fine della garanzia. I documenti mai letti si leggono solo col tasto. C'è solo nella finestra del computer che fa da server, non dal telefono.
 
 ### Il fascicolo di auto, caldaia, affitto
 

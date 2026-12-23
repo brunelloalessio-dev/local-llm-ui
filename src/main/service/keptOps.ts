@@ -25,7 +25,7 @@ export function keptOps(): Partial<Record<OperationName, Handler>> {
       return 'id' in kept ? { ok: true, id: kept.id } : { ok: false, errore: computerTexts().kept.problems[kept.error] }
     },
     salvaTenuta: (body) => {
-      const ok = saveKeptSheet(body.id, body.grid)
+      const ok = saveKeptSheet(body.id, body.grid, body.doubts)
       return { ok, errore: ok ? undefined : computerTexts().kept.notSaved }
     },
     rinominaTenuta: (body) => {

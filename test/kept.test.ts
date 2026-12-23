@@ -110,3 +110,12 @@ test('a daily copy of the data brings back the collection and the lists it had',
   assert.equal(keptEntries()[0].name, 'Tornata')
   assert.equal(data.lists[0].name, 'Spesa')
 })
+
+test('the cells still to check are kept with their sheet, and go when they are settled', () => {
+  const kept = keepThing({ kind: 'sheet', name: 'Turni', grid: GRID, doubts: [[1, 0], [99, 0], 'x'] })
+  assert.ok('id' in kept)
+  assert.deepEqual(keptThing(kept.id)?.doubts, [[1, 0]])
+  assert.equal(saveKeptSheet(kept.id, GRID, []), true)
+  assert.equal(keptThing(kept.id)?.doubts, undefined)
+  takeAwayKept(kept.id)
+})

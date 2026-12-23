@@ -20,6 +20,7 @@ export const bills: Testi['bills'] = {
     about: (euros) => `about €${euros}`,
     missing: (months) =>
       months === 1 ? 'It takes one more month of bills' : `It takes ${months} more months of bills`,
+    old: (day) => `The last bill is of ${day}: too old`,
     mixed: 'Two supplies together: no estimate',
     from: (count, from, to) =>
       `The use of ${count} ${count === 1 ? 'bill' : 'bills'}, from ${from} to ${to}, at the price of the last one.`

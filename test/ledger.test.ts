@@ -94,7 +94,7 @@ test('nothing counts twice: the photo and the file, the bill and its receipt, on
       .filter((line) => line.out === 'double')
       .map(({ twin }) => twin)
       .sort(),
-    ['ricevuta luce', 'scontrino foto']
+    ['gomme-fattura', 'ricevuta luce', 'scontrino foto']
   )
 })
 
@@ -106,6 +106,18 @@ test('the same amount every month is not a double', () => {
   // Neither are two coffees of two days.
   const coffee = ['05', '06'].map((day) => doc(`bar-${day}`, 'receipt', [['Bar', 1.2, `2026-02-${day}`]]))
   assert.equal(year(coffee).cents, 240)
+})
+
+test('two bills of the same amount are two, unless they are the same one kept twice', () => {
+  const light = doc('luce.pdf', 'bill', [['Luce', 58, '2026-03-10']])
+  const water = doc('acqua.pdf', 'bill', [['Acqua', 58, '2026-03-25']])
+  assert.equal(year([light, water]).cents, 11_600)
+  const photo = doc('foto', 'bill', [['Bolletta della luce', 58, '2026-03-25']])
+  assert.equal(year([light, photo]).cents, 5800)
+  // A policy and its receipt, some days apart, are one payment.
+  const policy = doc('polizza', 'policy', [['Premio casa', 412, '2026-03-01']])
+  const paid = doc('ricevuta', 'receipt', [['Assicurazione', 412, '2026-02-27']])
+  assert.equal(year([policy, paid]).cents, 41_200)
 })
 
 test('a receipt already there wins over the bill still to pay', () => {

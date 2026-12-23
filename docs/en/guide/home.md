@@ -12,6 +12,8 @@ Put the bills among the documents of a project (or attach two or more) and write
 
 A figure it does not find is said, never guessed; a bill that settles past months is left out. Click a figure to open the document at its page (in the window). With **Web** on, the documents of the project are not read. The bills are read in the Italian format. Under the card, **Write to the supplier (electricity)** or **(gas)** opens a letter asking for an explanation: numbers, dates and the customer or supply code come from the card, the model does not rewrite them. Correct it before using it.
 
+On the same card, **Next 12 months** says about what the coming year should cost: the use of the last year at the price of the last bill. It opens to show which bills it comes from. It is an estimate. With less than a year of bills it says how many months are missing.
+
 ### Charges that come back
 
 Attach your bank statement as CSV or Excel and press **Charges that come back**, or ask “what subscriptions do I have?”. Fioca finds the charges that repeat every month, 2, 3 or 6 months, or every year, and the card says what they cost in a year, when the last one came and what went up. Fioca does the sums, the model explains. A monthly charge needs at least three payments, a yearly one two: a short statement gives fewer. It knows separate columns for debit and credit, one signed amount, and the bank’s own lines above the table. **Open as sheet**, **Excel** and **Keep** take the table elsewhere.
@@ -27,6 +29,10 @@ Write “I bought the washing machine” with the photo of the receipt, from the
 ### Expenses from documents
 
 If a project holds receipts, invoices or bills and you ask “collect the expenses for my tax return”, the model reads the documents and writes only the rows (date, item, amount, category): Fioca draws the table and adds the totals per category and overall itself. It is only a list: it does not say what is deductible and the rows should be checked. The buttons at the top right copy the table for a spreadsheet or download it: CSV, or Excel with one sheet per category.
+
+### Spending and purchases
+
+**Spending and purchases**, in the sidebar, gathers the year's spending from the papers you keep in all your projects, by month and category: a click on a line opens its document. What has no date, is still to pay or is already counted is listed apart and not added. **My things** lists what you bought, with its price and the end of the warranty. Documents never read are read only with the button. It is only in the window of the computer that is the server, not on the phone.
 
 ### The dossier of the car, boiler, rent
 

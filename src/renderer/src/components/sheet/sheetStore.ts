@@ -75,11 +75,15 @@ export function openSheet(name: string, rows: string[][], origin: SheetOrigin = 
  *
  * @param keptId - its id there
  * @param name - its name
- * @param grid - its cells
+ * @param cells - its cells, and the places of those still to check
  */
-export function openKeptSheet(keptId: string, name: string, grid: string[][]) {
+export function openKeptSheet(
+  keptId: string,
+  name: string,
+  { grid, doubts }: { grid: string[][]; doubts?: [number, number][] }
+) {
   opened += 1
-  current = { id: opened, name, grid, file: false, keptId }
+  current = { id: opened, name, grid, file: false, keptId, doubts }
   changed()
 }
 
