@@ -47,6 +47,7 @@ export const SERVER_ONLY_FIELDS = [
   'filesWriteOn',
   'remindersOn',
   'retentionDays',
+  'keepVoiceNotes',
   'autoCopyFolder'
 ] as const
 

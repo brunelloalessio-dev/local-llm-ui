@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FolderOpen } from 'lucide-react'
-import { isMeetingName } from '../../../../shared/meetings'
+import { keepsSound } from '../../../../shared/meetings'
 import type { Attachment } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
@@ -33,8 +33,8 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
   )
   const [gone, setGone] = useState(false)
   const originals = window.lume.originals
-  // The sound of a meeting is only on this computer, and only in its window.
-  const spoken = Boolean(doc.times?.length && doc.originalPath && window.lume.meetings && isMeetingName(doc.nome))
+  // The sound of a meeting or of voice notes is only on this computer, and only in its window.
+  const spoken = Boolean(doc.times?.length && doc.originalPath && window.lume.meetings && keepsSound(doc.nome))
 
   useEffect(() => {
     // Nothing to read: there were never pages to draw.

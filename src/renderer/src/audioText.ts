@@ -1,4 +1,5 @@
 // Turns recordings and voice notes into text, from the window or from another device.
+import { keptSound, toWav, type KeptSound, type ReadNote } from './voiceSound'
 import { AUDIO_MAX, VOICE_DECODE_MAX, VOICE_NOTE_MAX, VOICE_NOTES_MAX } from '../../shared/limits'
 import type { Testi } from '../../shared/lingue/index'
 import {
@@ -6,18 +7,13 @@ import {
   isRecording,
   isVoiceNoteName,
   voiceNotesText,
-  type AudioAnswer,
-  type VoiceNote
+  type AudioAnswer
 } from '../../shared/voiceNotes'
 import type { SpokenTimes } from '../../shared/spokenTimes'
-import { encodeWav } from '../../shared/wav'
 
 /** How often, and how many times, a phone asks again while the computer reads the voice note of another device. */
 const BUSY_WAIT_MS = 3000
 const BUSY_TRIES = 40
-
-/** The rate speech recognition wants. */
-const SPEECH_RATE = 16_000
 
 /**
  * Writes the bytes in base64, a piece at a time: a whole recording is too long for one call.
@@ -29,27 +25,6 @@ function toBase64(bytes: Uint8Array): string {
   let letters = ''
   for (let at = 0; at < bytes.length; at += 0x8000) letters += String.fromCharCode(...bytes.subarray(at, at + 0x8000))
   return btoa(letters)
-}
-
-/**
- * Turns any sound the page can play into plain WAV: whisper.cpp, on Windows, reads nothing else.
- *
- * @param bytes the bytes of the file
- * @returns the WAV file, or null when the page cannot play it either
- */
-async function toWav(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer> | null> {
-  try {
-    // The rate of the context is the rate the sound comes out at. A copy: decoding takes the bytes away.
-    const sound = await new OfflineAudioContext(1, 1, SPEECH_RATE).decodeAudioData(bytes.slice().buffer)
-    const channels = Array.from({ length: sound.numberOfChannels }, (_, index) => sound.getChannelData(index))
-    const samples = Int16Array.from({ length: sound.length }, (_, at) => {
-      const mean = channels.reduce((sum, channel) => sum + channel[at], 0) / channels.length
-      return Math.round(Math.max(-1, Math.min(1, mean)) * 0x7fff)
-    })
-    return encodeWav([samples], SPEECH_RATE)
-  } catch {
-    return null
-  }
 }
 
 /**
@@ -107,30 +82,34 @@ async function audioText(file: File, texts: Testi['allegati']): Promise<{ text: 
 export async function recordingsText(
   files: File[],
   texts: Testi['allegati']
-): Promise<{ name: string; text: string; times?: SpokenTimes }> {
+): Promise<{ name: string; text: string; times?: SpokenTimes; originalPath?: KeptSound['originalPath'] }> {
   const [first] = files
   if (files.length === 1 && !isVoiceNoteName(first.name))
     return { name: first.name, ...(await audioText(first, texts)) }
   if (files.length > VOICE_NOTES_MAX) throw new Error(texts.voiceNotes.tooMany(VOICE_NOTES_MAX))
-  const notes: VoiceNote[] = []
+  const notes: ReadNote[] = []
   let problem: unknown
   for (const file of files) {
     const { name, lastModified } = file
     try {
-      notes.push({ name, lastModified, text: (await audioText(file, texts)).text.trim() || null })
+      const read = await audioText(file, texts)
+      // The times are those of the text as read: `placedTimes` allows for the spaces taken off.
+      notes.push({ name, lastModified, file, text: read.text.trim() ? read.text : null, times: read.times })
     } catch (error) {
       // Still busy after the wait, or too long: the person has to know, not to find a note missing.
       if (error instanceof Error && [texts.voiceNotes.busy, texts.voiceNotes.tooLong].includes(error.message))
         throw error
       problem = error
-      notes.push({ name, lastModified, text: null })
+      notes.push({ name, lastModified, file, text: null })
     }
   }
   if (notes.every(({ text }) => text === null)) throw problem ?? new Error(texts.senzaTesto)
-  return {
-    name: files.length > 1 ? texts.voiceNotes.group(files.length) : first.name,
-    text: voiceNotesText(notes, texts.voiceNotes)
-  }
+  const text = voiceNotesText(
+    notes.map((note) => ({ ...note, text: note.text?.trim() ?? null })),
+    texts.voiceNotes
+  )
+  const name = files.length > 1 ? texts.voiceNotes.group(files.length) : first.name
+  return { name, text, ...(await keptSound(notes, text)) }
 }
 
 /**

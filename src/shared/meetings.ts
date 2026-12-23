@@ -4,6 +4,7 @@
  * not keep a second copy of the recording.
  */
 import { attachmentsOf } from './attachments'
+import { isVoiceNoteName } from './voiceNotes'
 import { MEETING_PREVIEW, MEETINGS_LIST_MAX } from './limits'
 import type { Attachment } from './types'
 import { cutText } from './validate'
@@ -53,6 +54,17 @@ export function isMeetingName(name: string): boolean {
   return MEETING_NAME.test(name)
 }
 
+/** How the file of a kept voice note starts: it goes after some days, unlike a meeting. */
+export const VOICE_FILE = 'voice-'
+
+/**
+ * Whether an attachment may have its sound here: a meeting, or voice notes.
+ *
+ * @param name - the attachment name
+ * @returns true for both
+ */
+export const keepsSound = (name: string): boolean => isMeetingName(name) || isVoiceNoteName(name)
+
 /** Whose a recording is: a chat id, or `''` for one that is never deleted. */
 export type RecordingOwners = Record<string, string>
 
@@ -63,20 +75,22 @@ export type RecordingOwners = Record<string, string>
  *
  * @param files - the recordings on disk, with when each was written
  * @param now - `named`: the file names the chats and the bin point to, with the chat; `chats`: their ids;
- *   `owners`: what was noted last time; `before`: a file never noted goes only if written before this
+ *   `owners`: what was noted last time;  `before`: a file never noted goes only if written before this; `voiceBefore`: the sound of a voice note written
+ *   before this goes whatever the rest says
  * @returns the names to delete, and the notes to keep
  * @example sweepPlan([{ name: 'a.wav', written: 0 }], { named: new Map(), chats: new Set(), owners: {}, before: 1 }).remove
  */
 export function sweepPlan(
   files: { name: string; written: number }[],
-  now: { named: Map<string, string>; chats: Set<string>; owners: RecordingOwners; before: number }
+  now: { named: Map<string, string>; chats: Set<string>; owners: RecordingOwners; before: number; voiceBefore?: number }
 ): { remove: string[]; owners: RecordingOwners } {
   const remove: string[] = []
   const owners: RecordingOwners = {}
   for (const { name, written } of files) {
     const noted = now.owners[name]
     const owner = noted === '' ? '' : (now.named.get(name) ?? noted)
-    const gone = owner === undefined ? written < now.before : owner !== '' && !now.chats.has(owner)
+    const old = name.startsWith(VOICE_FILE) && written < (now.voiceBefore ?? 0)
+    const gone = old || (owner === undefined ? written < now.before : owner !== '' && !now.chats.has(owner))
     if (gone) remove.push(name)
     else if (owner !== undefined) owners[name] = owner
   }
@@ -124,7 +138,7 @@ export function keepRecordingLinks(before: Chat[], after: Chat[]): void {
     for (const chat of chats)
       for (const message of chat.messages)
         for (const doc of attachmentsOf(message))
-          if (isMeetingName(doc.nome)) visit(`${chat.id}/${message.id}/${doc.nome}`, doc)
+          if (keepsSound(doc.nome)) visit(`${chat.id}/${message.id}/${doc.nome}`, doc)
   }
   each(before, (key, doc) => doc.originalPath && paths.set(key, doc.originalPath))
   each(after, (key, doc) => {

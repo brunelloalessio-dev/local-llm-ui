@@ -395,8 +395,29 @@ async function acceptAnswer(live: Live, result: StreamResult): Promise<void> {
   live.detach()
   if (!live.draft.paused) finishPlan(live.draft)
   live.draft.content = withoutPlanText(live.draft.content)
+  // ! Stop, or a new message, while a card is asked again closes the answer at once, as the model wrote it: nothing
+  // ! of this reply may be saved after the next one has started.
+  let closed = false
+  /** Saves the answer and tells the screen, once. */
+  const close = () => {
+    if (closed) return
+    closed = true
+    saveAnswer(live, result)
+  }
+  live.controller.signal.addEventListener('abort', close, { once: true })
   await mendCard(live)
-  if (live.controller.signal.aborted) return
+  live.controller.signal.removeEventListener('abort', close)
+  close()
+  await suggest(live.emit, live.conversation, live.draft.id, live.forModel, result.content, live.controller.signal)
+}
+
+/**
+ * The end of an answer: the checks of its text, the context, the numbers, the save and the news to the screen.
+ *
+ * @param live - the reply
+ * @param result - the round
+ */
+function saveAnswer(live: Live, result: StreamResult): void {
   markUnwrittenClaim(live)
   markUncheckedFigures(live)
   choiceFromAnswerText(live)
@@ -417,7 +438,6 @@ async function acceptAnswer(live: Live, result: StreamResult): Promise<void> {
   saveConversation(live.conversation)
   finishReply(live.controller)
   live.emit({ type: 'done', conversation: live.conversation })
-  await suggest(live.emit, live.conversation, live.draft.id, live.forModel, result.content, live.controller.signal)
 }
 
 /**

@@ -85,6 +85,8 @@ export type Settings = {
   devicePermissions: DevicePermissions
   /** 0 keeps every chat. Otherwise the older ones are removed at start. */
   retentionDays: number
+  /** Keeps the sound of voice notes for some days, to hear a sentence again. Only this computer changes it. */
+  keepVoiceNotes: boolean
   /** Folder for the weekly copy of the chats. Empty: off. ! Only on this computer; it never goes out to the phone. */
   autoCopyFolder: string
   /** Time (HH:MM) of the digest automation, if it is on. Empty: off. Follows `automazioni`. */

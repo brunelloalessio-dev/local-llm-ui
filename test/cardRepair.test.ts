@@ -17,7 +17,7 @@ test('a block Fioca cannot read is found, a good one and code are left alone', (
 })
 
 test('the new data takes the place of the broken block, only when it can be read', () => {
-  const content = `Ecco.\n${fence('ricetta', 'basilico, pinoli')}\nBuon appetito.`
+  const content = `Ecco.\n${fence('ricetta', 'per 4: basilico, pinoli')}\nBuon appetito.`
   const broken = brokenCard(content)!
   assert.equal(mendedCard(broken, recipe), `Ecco.\n${fence('ricetta', recipe)}\nBuon appetito.`)
   assert.equal(
@@ -30,7 +30,7 @@ test('the new data takes the place of the broken block, only when it can be read
 
 test('a dollar in the new data is not read as a pattern', () => {
   const data = JSON.stringify({ titolo: "$& $' $1", ingredienti: ['uova'] })
-  assert.equal(mendedCard(brokenCard(fence('ricetta', 'uova'))!, data), fence('ricetta', data))
+  assert.equal(mendedCard(brokenCard(fence('ricetta', 'uova $1'))!, data), fence('ricetta', data))
 })
 
 /** The smallest answer a schema allows: every field, one element in each list. */
@@ -53,4 +53,17 @@ function sample(schema: Record<string, unknown>): unknown {
 test('what each schema asks for is what its card reads', () => {
   for (const [kind, { schema, reads }] of Object.entries(CARD_SHAPES))
     assert.ok(reads(JSON.stringify(sample(schema))), kind)
+})
+
+test('data with a number or an address that was not there is refused', () => {
+  const broken = brokenCard(fence('spese', 'pane 2,50 - tel 333 1234567 - a@b.it'))!
+  const rows = (importo: number, voce = 'pane') => JSON.stringify({ righe: [{ voce, importo }] })
+  assert.ok(mendedCard(broken, rows(2.5)))
+  assert.ok(mendedCard(broken, rows(2.5, 'pane 3331234567 a@b.it')))
+  assert.equal(mendedCard(broken, rows(3.5)), null)
+  assert.equal(mendedCard(broken, rows(2.5, 'x@y.it')), null)
+})
+
+test('an example of a card inside a longer fence is not a card', () => {
+  assert.equal(brokenCard('````markdown\n```ricetta\nuova\n```\n````'), null)
 })

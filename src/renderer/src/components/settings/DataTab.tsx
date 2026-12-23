@@ -12,6 +12,8 @@ import { YearOpen } from './YearOpen'
 import { SettingRow } from './SettingRow'
 import { SettingsBlock } from './SettingsBlock'
 import { SettingsGroup } from './SettingsGroup'
+import { Switch } from './Switch'
+import { Toggle } from './Toggle'
 import { isOnServer, useSettingsForm } from './settingsState'
 import { TabPanel } from './TabPanel'
 
@@ -22,7 +24,7 @@ import { TabPanel } from './TabPanel'
  * @returns the panel of the tab
  */
 export function DataTab() {
-  const { form, set } = useSettingsForm()
+  const { form, set, toggle } = useSettingsForm()
   const t = useLanguage().testi.impostazioni
   const onServer = isOnServer()
 
@@ -44,6 +46,11 @@ export function DataTab() {
             className="field w-20"
           />
         </SettingRow>
+        {onServer && window.lume.meetings && (
+          <Toggle name={t.dati.tieniVocali} note={t.dati.tieniVocaliNota}>
+            <Switch checked={form.keepVoiceNotes} onChange={(on) => toggle('keepVoiceNotes', on)} />
+          </Toggle>
+        )}
       </SettingsGroup>
       <SettingsBlock title={t.titoli.copie}>
         <div className="space-y-3">

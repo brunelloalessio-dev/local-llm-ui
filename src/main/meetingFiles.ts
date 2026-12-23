@@ -8,11 +8,11 @@ import { readFile, realpath, stat, writeFile } from 'fs/promises'
 import { join, sep } from 'path'
 import { attachmentsOf } from '../shared/attachments'
 import { AUDIO_MAX } from '../shared/limits'
-import { isMeetingName } from '../shared/meetings'
+import { keepsSound, VOICE_FILE } from '../shared/meetings'
 import { currentKey, isLocked } from './storage/dataKey'
 import { recordingsFolder } from './storage/recordings'
 import { areSealedBytes, sealBytes, unsealBytes } from './storage/sealing'
-import { getConversation } from './store'
+import { getConversation, getSettings } from './store'
 
 /**
  * A buffer that starts like a wav file and is not past the audio limit.
@@ -35,12 +35,12 @@ function wavBytes(data: unknown): Buffer | null {
  * @param data - the wav bytes
  * @returns the path, or null when the bytes are not a wav or the chats wait for their phrase
  */
-async function keepMeeting(data: unknown): Promise<string | null> {
+async function keepMeeting(data: unknown, start = ''): Promise<string | null> {
   const bytes = wavBytes(data)
   // ! Locked: there is no key, and a recording in clear would break the promise of the encryption.
   if (!bytes || isLocked()) return null
   const key = currentKey()
-  const path = join(recordingsFolder(), `${randomBytes(8).toString('hex')}.wav`)
+  const path = join(recordingsFolder(), `${start}${randomBytes(8).toString('hex')}.wav`)
   await writeFile(path, key ? sealBytes(bytes, key) : bytes)
   return path
 }
@@ -56,7 +56,7 @@ async function keepMeeting(data: unknown): Promise<string | null> {
 async function readMeeting(chatId: unknown, messageId: unknown, index: unknown): Promise<Uint8Array | null> {
   const message = getConversation(String(chatId))?.messages.find((item) => item.id === String(messageId))
   const doc = attachmentsOf(message)[Number(index)]
-  if (!doc?.originalPath || !isMeetingName(doc.nome)) return null
+  if (!doc?.originalPath || !keepsSound(doc.nome)) return null
   let path = ''
   try {
     const root = await realpath(recordingsFolder())
@@ -73,6 +73,11 @@ async function readMeeting(chatId: unknown, messageId: unknown, index: unknown):
 }
 
 ipcMain.handle('meeting:keep', (_event, data: unknown) => keepMeeting(data))
+// The sound of voice notes, only when the person asked to hear them again.
+ipcMain.handle('meeting:keeps-voice', () => getSettings().keepVoiceNotes && !isLocked())
+ipcMain.handle('meeting:keep-voice', (_event, data: unknown) =>
+  getSettings().keepVoiceNotes ? keepMeeting(data, VOICE_FILE) : null
+)
 ipcMain.handle('meeting:read', (_event, chatId: unknown, messageId: unknown, index: unknown) =>
   readMeeting(chatId, messageId, index)
 )

@@ -710,3 +710,6 @@ export const TRANSLATE_KEEP_DAYS = 14
 /** The longest data of a broken card asked again; and how long that second request may take. */
 export const CARD_REPAIR_CHARS = 20_000
 export const CARD_REPAIR_TIMEOUT_MS = 90_000
+
+/** How many days the sound of a voice note is kept, when the person asked for it. */
+export const VOICE_KEEP_DAYS = 30

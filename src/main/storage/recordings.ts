@@ -3,8 +3,8 @@ import { app } from 'electron'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'fs'
 import { basename, join } from 'path'
 import { attachmentsOf } from '../../shared/attachments'
-import { MEETING_ORPHAN_AGE_MS } from '../../shared/limits'
-import { isMeetingName, sweepPlan, type RecordingOwners } from '../../shared/meetings'
+import { MEETING_ORPHAN_AGE_MS, VOICE_KEEP_DAYS } from '../../shared/limits'
+import { keepsSound, sweepPlan, type RecordingOwners } from '../../shared/meetings'
 import type { Attachment } from '../../shared/types'
 import { isObject } from '../../shared/validate'
 import { isLocked } from './dataKey'
@@ -116,7 +116,8 @@ export function sweepRecordings(now = Date.now()): void {
       named,
       chats: new Set(chats.map((chat) => chat.id)),
       owners,
-      before: now - MEETING_ORPHAN_AGE_MS
+      before: now - MEETING_ORPHAN_AGE_MS,
+      voiceBefore: now - VOICE_KEEP_DAYS * 86_400_000
     })
     for (const name of plan.remove) unlinkSync(join(recordingsFolder(), name))
     const rest = Object.fromEntries(
@@ -159,7 +160,7 @@ const takenBack = new Map<string, string>()
  */
 export function noteTakenBack(chatId: string, documents: Attachment[]): void {
   for (const doc of documents)
-    if (doc.originalPath && isMeetingName(doc.nome)) takenBack.set(`${chatId}/${doc.nome}`, doc.originalPath)
+    if (doc.originalPath && keepsSound(doc.nome)) takenBack.set(`${chatId}/${doc.nome}`, doc.originalPath)
 }
 
 /**

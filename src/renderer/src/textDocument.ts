@@ -75,8 +75,7 @@ export async function prepareDocument(picked: File | File[], texts: Testi['alleg
   const files = Array.isArray(picked) ? picked : [picked]
   const [file] = files
   if (files.length > 1) {
-    const { name, text } = await recordingsText(files, texts)
-    return trimDocument(name, text, texts)
+    return heardAgain(await recordingsText(files, texts), texts)
   }
   let document: Attachment
   try {
@@ -87,9 +86,27 @@ export async function prepareDocument(picked: File | File[], texts: Testi['alleg
     throw error
   }
   forgetPassword(file)
+  // Voice notes already point at the sound Fioca kept.
+  if (document.times) return document
   // Only in the window: a browser never says where a file is.
   const path = window.lume.originals?.pathOf(file)
   return path ? { ...document, originalPath: path } : document
+}
+
+/**
+ * The attachment of some recordings, with the marks to hear them again when their sound is here: a meeting, or voice
+ * notes that were kept.
+ *
+ * @param read what reading the recordings gave
+ * @param texts texts in the user's language
+ * @returns the attachment
+ */
+function heardAgain(read: Awaited<ReturnType<typeof recordingsText>>, texts: Testi['allegati']): Attachment {
+  const { name, text, times, originalPath } = read
+  const document = trimDocument(name, text, texts)
+  // A text that was cut no longer matches the marks.
+  if (!times || !(isMeetingName(name) || originalPath) || document.testo !== text) return document
+  return { ...document, times, ...(originalPath && { originalPath }) }
 }
 
 /** What `prepareDocument` reads out of the file. */
@@ -97,10 +114,8 @@ async function documentText(file: File, texts: Testi['allegati']): Promise<Attac
   const name = (file.name || 'documento').replace(/[\r\n]/g, ' ').trim() || 'documento'
   const ext = name.split('.').pop()?.toLowerCase() || ''
   if (isRecording(file)) {
-    const { text, times } = await recordingsText([file], texts)
-    const document = trimDocument(name, text, texts)
-    // Only a meeting keeps its sound, and a text that was cleaned no longer matches the marks.
-    return times && isMeetingName(name) && document.testo === text ? { ...document, times } : document
+    const read = await recordingsText([file], texts)
+    return heardAgain({ ...read, name }, texts)
   }
   if (file.size > FILE_MAX) throw new Error(texts.documentoPesante)
   if (ext === 'xml' || ext === 'p7m') {

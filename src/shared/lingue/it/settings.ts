@@ -274,6 +274,9 @@ export const impostazioni = {
     giorniNota:
       'All’avvio si cancellano quelle più vecchie e quelle vuote. 0 le tiene per sempre. Le chat fissate in cima (al massimo due) restano.',
     giorniSulComputer: 'Si cambia sul computer.',
+    tieniVocali: 'Riascolta i vocali',
+    tieniVocaliNota:
+      'Il suono dei vocali che alleghi qui resta 30 giorni, cifrato con le chat e fuori dalle copie: un clic su una frase la fa risentire. È la voce di un’altra persona.',
     copia: 'Copia dello storico',
     copiaNota: 'Salva chat e quaderni in un file, per tenerli al sicuro o portarli su un altro computer.',
     rimettiSulComputer: 'Per rimetterla serve il computer.',

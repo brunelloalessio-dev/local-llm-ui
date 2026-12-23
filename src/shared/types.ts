@@ -340,6 +340,9 @@ export type LumeApi = CardApi &
   } /** A meeting recording. Only the window keeps the file and can play it back. */ & {
   meetings?: {
     keep: (data: Uint8Array) => Promise<string | null>
+    /** Whether the sound of voice notes is to be kept. */
+    keepsVoice: () => Promise<boolean>
+    keepVoice: (data: Uint8Array) => Promise<string | null>
     read: (chatId: string, messageId: string, index: number) => Promise<Uint8Array | null>
   }
 } & ListApi &

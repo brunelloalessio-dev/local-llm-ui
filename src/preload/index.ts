@@ -194,6 +194,8 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   },
   meetings: {
     keep: (data: Uint8Array) => ipcRenderer.invoke('meeting:keep', data),
+    keepsVoice: () => ipcRenderer.invoke('meeting:keeps-voice'),
+    keepVoice: (data: Uint8Array) => ipcRenderer.invoke('meeting:keep-voice', data),
     read: (chatId: string, messageId: string, index: number) =>
       ipcRenderer.invoke('meeting:read', chatId, messageId, index)
   },

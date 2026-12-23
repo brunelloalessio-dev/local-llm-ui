@@ -86,6 +86,7 @@ export function defaultSettings(): Settings {
     waitForCharger: true,
     devicePermissions: NO_PERMISSIONS,
     retentionDays: 30,
+    keepVoiceNotes: false,
     autoCopyFolder: '',
     digestOra: '',
     nota: '',
@@ -209,6 +210,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     retentionDays: Number.isFinite(retentionDays)
       ? Math.min(365, Math.max(0, Math.round(retentionDays)))
       : base.retentionDays,
+    keepVoiceNotes: src.keepVoiceNotes === true,
     autoCopyFolder: String(src.autoCopyFolder || '')
       .trim()
       .slice(0, AUTO_COPY_FOLDER_MAX),

@@ -43,6 +43,7 @@ export let data: PersistedState = {
     waitForCharger: true,
     devicePermissions: NO_PERMISSIONS,
     retentionDays: 30,
+    keepVoiceNotes: false,
     autoCopyFolder: '',
     digestOra: '',
     nota: '',

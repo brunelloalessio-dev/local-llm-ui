@@ -264,6 +264,9 @@ export const impostazioni: Testi['impostazioni'] = {
     giorniNota:
       'At startup older and empty chats are deleted. 0 keeps them forever. Chats pinned to the top (two at most) stay.',
     giorniSulComputer: 'Change it on the computer.',
+    tieniVocali: 'Hear voice notes again',
+    tieniVocaliNota:
+      'The sound of the voice notes you attach here is kept for 30 days, encrypted with the chats and left out of copies: a click on a sentence plays it. It is another person’s voice.',
     copia: 'Copy of your history',
     copiaNota: 'Saves chats and notebooks to a file, to keep them safe or move them to another computer.',
     rimettiSulComputer: 'Restoring it needs the computer.',
