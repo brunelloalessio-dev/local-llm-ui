@@ -19,7 +19,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Venti carte inventate lette dal modello vero (chiedere prima); con una cartella, carte vere col tipo nel nome (`lettera-1.jpg`) | `npm run prova-carte` (`-- <modello> <cartella>`, `EVERY=4` per farne una su quattro) |
 | Cinque tabelle inventate, anche scritte a mano, lette dal modello vero; tre riunioni inventate, con le trappole (chiedere prima) | `npm run prova-tabelle` e `npm run prova-verbali` (`-- <modello>`) |
 | Cinque esercizi, un frigo e un menù inventati, letti dal modello vero (chiedere prima) | `npm run prova-foto` (`-- <modello>`) |
-| Due capitoli inventati da ripassare, venti file inventati da smistare (chiedere prima) | `npm run prova-ripasso` e `npm run prova-smista` (`-- <modello>`) |
+| Due capitoli inventati da ripassare, venti file da smistare, sei modifiche al codice da rileggere (chiedere prima) | `npm run prova-ripasso`, `npm run prova-smista`, `npm run prova-rileggi` (`-- <modello>`) |
 | Cinque cose inventate da organizzare, preparate dal modello vero (chiedere prima) | `npm run prova-tutto` (`-- <modello>`) |
 | Copia di prova con chat finte (porta 8795) | `npm run prova` |
 | Solo interfaccia web, poi app | `npm run build:web` e `npm run build` |

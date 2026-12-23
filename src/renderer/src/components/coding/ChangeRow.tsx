@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type { CodingChange } from '../../../../shared/codingRewind'
 import { useLanguage } from '../../language'
+import { DoubtsContext } from './doubts'
 import { DiffView } from './DiffView'
 
 /**
@@ -13,7 +14,8 @@ import { DiffView } from './DiffView'
  */
 export function ChangeRow({ change, onUndo }: { change: CodingChange; onUndo: () => void }) {
   const words = useLanguage().testi.coding.changes
-  const [open, setOpen] = useState(false)
+  // With a doubt inside, it is open from the start.
+  const [open, setOpen] = useState(useContext(DoubtsContext) !== null)
   return (
     <li className="rounded-xl border border-white/10 p-2">
       <div className="flex items-center gap-2">
@@ -42,7 +44,7 @@ export function ChangeRow({ change, onUndo }: { change: CodingChange; onUndo: ()
       </div>
       {change.problem && <p className="px-1 pt-1 text-xs text-amber-100/80">{words[change.problem]}</p>}
       {open && change.diff && (
-        <div className="mt-2 max-h-72 overflow-auto rounded-lg bg-surface py-2 text-code">
+        <div className="mt-2 max-h-96 overflow-auto rounded-lg bg-surface py-2 text-code">
           <DiffView diff={change.diff} />
         </div>
       )}

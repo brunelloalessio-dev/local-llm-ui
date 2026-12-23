@@ -160,6 +160,25 @@ export const coding = {
     changed: 'Cambiato dopo da altri: non lo tocco.',
     gone: 'La copia di prima non c’è più.'
   },
+  /** «Rileggi»: the model looks again at the changes. */
+  review: {
+    read: 'Rileggi',
+    reading: 'Rileggo le modifiche…',
+    note: 'Il modello cerca errori e li segna sotto la riga. Non cambia niente, e può sbagliare.',
+    none: 'Riletto: non ho trovato errori. Può esserci lo stesso qualcosa che non vedo.',
+    /** @param count How many doubts. */
+    found: (count: number) => (count === 1 ? '1 dubbio' : `${count} dubbi`),
+    /** @param files The files too long, or not understood. */
+    unread: (files: string) => `Non riletti: ${files}`,
+    fix: 'Correggi',
+    fine: 'Va bene',
+    /** The message «Fix» sends in the chat. */
+    request: (path: string, line: number, code: string, doubt: string) =>
+      `In \`${path}\`, riga ${line}:\n\n\`\`\`\n${code}\n\`\`\`\n\n${doubt}\n\nControlla se è vero e, se lo è, correggi.`,
+    busy: 'Il modello sta facendo altro. Riprova tra poco.',
+    online: 'Solo con un modello che resta su questo computer: il codice non va online.',
+    model: 'Il modello non risponde. Controlla che sia acceso.'
+  },
   log: {
     title: 'Registro delle azioni',
     empty: 'Nessuna azione ancora in questa chat.',

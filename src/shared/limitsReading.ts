@@ -49,3 +49,9 @@ export const TIDY_PDF_PAGES = 2
 export const TIDY_INSTALLER_DAYS = 14
 /** A file changed less than this long ago may still be arriving. */
 export const TIDY_FRESH_MS = 60_000
+/** Reading a change again: doubts kept for a file, letters of a doubt, and how much of a file is shown with its diff. */
+export const DOUBTS_EACH = 4
+export const DOUBT_TEXT_MAX = 300
+export const DOUBT_FILE_MAX = 8000
+export const DOUBT_DIFF_MAX = 14_000
+export const DOUBT_TIMEOUT_MS = 180_000

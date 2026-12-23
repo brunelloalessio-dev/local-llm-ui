@@ -136,6 +136,21 @@ export const coding: typeof model = {
     changed: 'Changed since by someone else: left as it is.',
     gone: 'The copy of before is gone.'
   },
+  review: {
+    read: 'Read again',
+    reading: 'Reading the changes again…',
+    note: 'The model looks for mistakes and marks them under the line. It changes nothing, and it can be wrong.',
+    none: 'Read again: I found no mistakes. There may still be something I do not see.',
+    found: (count: number) => (count === 1 ? '1 doubt' : `${count} doubts`),
+    unread: (files: string) => `Not read: ${files}`,
+    fix: 'Fix',
+    fine: 'It’s fine',
+    request: (path: string, line: number, code: string, doubt: string) =>
+      `In \`${path}\`, line ${line}:\n\n\`\`\`\n${code}\n\`\`\`\n\n${doubt}\n\nCheck whether it is true and, if it is, fix it.`,
+    busy: 'The model is doing something else. Try again in a moment.',
+    online: 'Only with a model that stays on this computer: the code does not go online.',
+    model: 'The model does not answer. Check that it is on.'
+  },
   log: {
     title: 'Action log',
     empty: 'No actions yet in this chat.',

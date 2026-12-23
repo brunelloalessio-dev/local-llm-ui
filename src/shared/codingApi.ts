@@ -1,4 +1,5 @@
 // What the interface asks of the computer for the Coding mode. Part of `LumeApi`.
+import type { DiffReview } from './diffReview'
 import type { WorkSave } from './workSave'
 import type { CodingChange } from './codingRewind'
 import type { CodingChoice, CodingLevel, RepoInstructions, RepoSettings, RepoView } from './coding'
@@ -31,6 +32,8 @@ export type CodingApi = {
   tornaCoding: (conversationId: string, actionId: string) => Promise<CodingResult>
   /** Every file the chat changed, from how it was before the chat to how it is now. */
   modificheCoding: (conversationId: string) => Promise<{ files: CodingChange[]; error?: string }>
+  /** Has the model read those changes again, looking for mistakes. It writes nothing. */
+  rileggiModifiche: (conversationId: string) => Promise<DiffReview>
   /** Puts one of those files back as it was before the chat. */
   annullaFileCoding: (conversationId: string, path: string) => Promise<CodingResult>
   /** Only in the window: picks a folder with the dialog, or forgets a repository. */

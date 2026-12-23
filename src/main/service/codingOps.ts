@@ -2,6 +2,7 @@
 // the cards of a coding chat, its level, the undo of a step and «back to here».
 // ! Adding or forgetting a repository is not here: it needs the folder dialog, so only the window does it (IPC `coding`).
 import { CODING_LEVELS, codingLevel, validBranch, type CodingLevel } from '../../shared/coding'
+import type { DiffReview } from '../../shared/diffReview'
 import type { OperationName } from '../../shared/operations'
 import { boundedText, oneLine } from '../../shared/validate'
 import { insideRepo } from '../coding/confine'
@@ -11,6 +12,7 @@ import { forgetSession, answerCard } from '../coding/grants'
 import { addRepo, findRepo, forgetRepo, repoViews } from '../coding/repos'
 import { rewindTo } from '../coding/rewind'
 import { codingChanges, undoFile } from '../coding/changes'
+import { reviewChanges } from '../coding/review'
 import { isWriting } from '../reply/running'
 import { computerTexts } from '../language'
 import { createConversation, getConversation, saveConversation } from '../store'
@@ -222,6 +224,23 @@ function chatChanges(body: Record<string, unknown>, caller: Caller) {
 }
 
 /**
+ * Has the model read again what a chat changed. ! Like the changes themselves, not for a device without the code.
+ *
+ * @param body - `conversationId`
+ * @param caller - who asks
+ * @returns the doubts, or why there are none
+ */
+function readAgain(body: Record<string, unknown>, caller: Caller): Promise<DiffReview> | DiffReview {
+  const refused = changeRefused(caller)
+  if (refused) return { doubts: [], error: refused }
+  const conversation = getConversation(boundedText(body.conversationId, 80))
+  const repo = findRepo(conversation?.repoId)
+  if (!conversation?.codingLog || !repo) return { doubts: [] }
+  const { id, model, codingLog: log } = conversation
+  return reviewChanges({ id, model, log }, repo.path)
+}
+
+/**
  * The Coding operations.
  *
  * @returns those handlers
@@ -275,6 +294,8 @@ export function codingOps(): Partial<Record<OperationName, Handler>> {
     tornaCoding: (body, caller) => rewindStep(body, caller),
 
     modificheCoding: (body, caller) => chatChanges(body, caller),
+
+    rileggiModifiche: (body, caller) => readAgain(body, caller),
 
     annullaFileCoding: (body, caller) => undoFileStep(body, caller)
   }

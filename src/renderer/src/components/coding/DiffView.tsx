@@ -1,5 +1,6 @@
-import { useMemo } from 'react'
+import { Fragment, useContext, useMemo } from 'react'
 import { changedWords, type RowPart } from '../../../../shared/wordDiff'
+import { DoubtsContext } from './doubts'
 import { useLanguage } from '../../language'
 
 /** The colour of a row by its mark: added, removed, the same. */
@@ -22,10 +23,12 @@ const WORD_TONE: Record<string, string> = {
  * @param props.diff the rows made by `lineDiff` (an older card may have plain `+`/`-` lines)
  * @param props.prose the text is prose: long lines go to a new line instead of scrolling, and in a replaced
  *   row the words that changed are marked
+ * Inside a `DoubtsContext` with a file, the doubts about a row are under it.
  * @returns the rows; the added and removed ones carry `data-changed`
  */
 export function DiffView({ diff, prose = false }: { diff: string; prose?: boolean }) {
   const words = useLanguage().testi.coding.card
+  const under = useContext(DoubtsContext)?.under
   const inside = useMemo(() => (prose ? changedWords(diff) : new Map<number, RowPart[]>()), [diff, prose])
   return (
     <>
@@ -42,7 +45,7 @@ export function DiffView({ diff, prose = false }: { diff: string; prose?: boolea
         const parts = /^([-+ ])(\d+)\t(.*)$/s.exec(row)
         // * A card written before the numbered diff: the line as it was, coloured by its first sign.
         const mark = parts?.[1] ?? (row.startsWith('+') ? '+' : row.startsWith('-') ? '-' : ' ')
-        return (
+        const line = (
           <code
             key={index}
             data-changed={mark === ' ' ? undefined : true}
@@ -68,6 +71,15 @@ export function DiffView({ diff, prose = false }: { diff: string; prose?: boolea
                   : row}
             </span>
           </code>
+        )
+        const doubt = under?.(row)
+        return doubt ? (
+          <Fragment key={index}>
+            {line}
+            {doubt}
+          </Fragment>
+        ) : (
+          line
         )
       })}
     </>
