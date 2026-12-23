@@ -10,7 +10,8 @@ import { decideEvent } from '../eventDecision'
 import { decidePlan } from '../planDecision'
 import { decideRevision } from '../revisionDecision'
 import { letterPdf } from '../letterPdf'
-import { markStudy } from '../studyDecision'
+import { publish } from '../eventStream'
+import { answerCard, dayDeck, markStudy } from '../studyDecision'
 import { decideList } from '../tickLists'
 import { cancelTimer, startTimer } from '../timers'
 import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
@@ -114,8 +115,18 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
       return { ...result, state: snapshot(caller) }
     },
 
-    segnaStudio: (body, caller) => {
-      const ok = markStudy(
+    carteDiOggi: () => dayDeck(),
+
+    rispondiCarta: async (body, caller) => {
+      const [chat, message] = [boundedText(body.conversationId, 80), boundedText(body.messageId, 80)]
+      const ok = await answerCard(chat, message, body.indice, body.saputa === true)
+      // The other screens count the cards of today from the chats.
+      if (ok) publish({ type: 'cambiato' })
+      return { ok, state: snapshot(caller) }
+    },
+
+    segnaStudio: async (body, caller) => {
+      const ok = await markStudy(
         boundedText(body.conversationId, 80),
         boundedText(body.messageId, 80),
         body.mancate,

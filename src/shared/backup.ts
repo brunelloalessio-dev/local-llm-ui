@@ -30,7 +30,7 @@ import { studyCardsFrom, studyMissedFrom } from './studyCards'
 import { choiceFrom } from './choiceQuestion'
 import { readKept } from './kept'
 import { listProposalFrom, readTickLists } from './tickList'
-import { studyDueFrom } from './studyReview'
+import { studyDueFrom, studyPlanFrom } from './studyReview'
 import { boundedText, cutText, isObject } from './validate'
 
 /** The modes accepted from a backup. */
@@ -156,6 +156,7 @@ function uiMessage(value: unknown): UiMessage | null {
     sheetCharts: row.role === 'assistant' ? sheetChartsFrom(row.sheetCharts) : undefined,
     studyMissed: studyMissedFrom(row.studyMissed, studyCardsFrom(row.studyCards)?.length ?? 0),
     studyDue: studyDueFrom(row.studyDue, studyCardsFrom(row.studyCards)?.length ?? 0),
+    studyPlan: studyPlanFrom(row.studyPlan, studyCardsFrom(row.studyCards)?.length ?? 0),
     starred: row.starred === true ? true : undefined,
     feedback:
       row.role === 'assistant' && (row.feedback === 'good' || row.feedback === 'bad') ? row.feedback : undefined,

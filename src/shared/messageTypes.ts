@@ -9,7 +9,7 @@ import type { PhotoTable } from './photoTable'
 import type { WarrantyCard } from './warranty'
 import type { BillsFound } from './billsCompare'
 import type { StudyCard } from './studyCards'
-import type { StudyDue } from './studyReview'
+import type { StudyDue, StudyMemory } from './studyReview'
 import type { CodingAsk } from './coding'
 import type { TimerOnMessage } from './timer'
 import type { CodeOnMessage } from './codeRun'
@@ -142,8 +142,10 @@ export type UiMessage = {
    * chat and with its copies.
    */
   studyMissed?: number[]
-  /** When each missed card comes back (1, 3, 7 days). Saved on the message with the copies. */
+  /** When each missed card came back (1, 3, 7 days), before 3.7.0. Read still: it becomes `studyPlan` one card at a time. */
   studyDue?: StudyDue[]
+  /** What is remembered of each card answered, to know when it comes back. Saved on the message with the copies. */
+  studyPlan?: StudyMemory[]
   /** A call to an external program waiting for a yes, while the answer is being written. */
   toolAsk?: McpAsk
   /** A step of a coding chat waiting for a yes: a file to write or a command to run. */

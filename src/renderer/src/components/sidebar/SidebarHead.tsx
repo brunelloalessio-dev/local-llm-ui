@@ -1,3 +1,4 @@
+import { StudyButton } from '../study/StudyButton'
 import { MorningButton } from '../morning/MorningButton'
 import { KeptButton } from '../kept/KeptButton'
 import { LedgerButton } from '../ledger/LedgerButton'
@@ -68,6 +69,7 @@ export function SidebarHead() {
               )}
               <MorningButton />
               <WeekButton />
+              <StudyButton />
               <ListsButton />
               <KeptButton />
               <LedgerButton />

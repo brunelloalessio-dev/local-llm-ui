@@ -21,5 +21,14 @@ export const study = {
   restart: 'Ricomincia',
   reviewMenu: 'Ripassa le sbagliate',
   /** @param count quante schede tornano oggi */
-  dueMenu: (count: number) => `Da ripassare oggi · ${count}`
+  dueMenu: (count: number) => `Da ripassare oggi · ${count}`,
+  /** The deck of the day, from all the chats. */
+  today: 'Carte di oggi',
+  loading: 'Preparo le carte…',
+  none: 'Per oggi hai finito. Le altre tornano nei prossimi giorni.',
+  /** @param title la chat da cui viene la scheda */
+  fromChat: (title: string) => `Dalla chat «${title}»`,
+  /** @param days tra quanti giorni torna */
+  away: (days: number) => (days === 1 ? 'Se la sapevi, torna domani.' : `Se la sapevi, torna tra ${days} giorni.`),
+  unreachable: 'Il computer non risponde: la risposta non è salvata. Riprova.'
 }

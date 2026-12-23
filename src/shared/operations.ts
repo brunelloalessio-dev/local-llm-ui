@@ -127,6 +127,12 @@ export const OPERATIONS = {
     percorso: '/api/conversations/revisione',
     corpo: fields('conversationId', 'messageId', 'indice', 'scelta')
   },
+  carteDiOggi: { metodo: 'GET', percorso: '/api/studio/oggi', corpo: nothing },
+  rispondiCarta: {
+    metodo: 'POST',
+    percorso: '/api/studio/rispondi',
+    corpo: fields('conversationId', 'messageId', 'indice', 'saputa')
+  },
   segnaStudio: {
     metodo: 'POST',
     percorso: '/api/conversations/studio',

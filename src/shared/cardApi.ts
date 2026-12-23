@@ -8,6 +8,7 @@ import type { MailDraft } from './mailDraft'
 import type { PatchChoice } from './patch'
 import type { PdfEdit } from './pdfCard'
 import type { RevisionDecision } from './revision'
+import type { TodayCard } from './studyReview'
 import type { AutomationResult } from './types'
 
 /** Answers to the cards a model can draw under its answer. Each gives back the state, as the other cards do. */
@@ -32,14 +33,23 @@ export type CardApi = {
     kind?: string
   ) => Promise<AutomationResult>
   decidiPiano: (conversationId: string, messageId: string, scelta: 'vai' | 'no') => Promise<AutomationResult>
-  /** Decides one change of a revised text (`indice` -1 for all of them). Writes nothing outside the chat. */
-  /** Remembers which study cards were missed. The text is their indexes, as `1,4`. */
+  /** The study cards of today from all the chats, each with the days it stays away if known. */
+  carteDiOggi: () => Promise<(TodayCard & { days: number })[]>
+  /** Remembers whether a study card was known: it decides when it comes back. */
+  rispondiCarta: (
+    conversationId: string,
+    messageId: string,
+    indice: number,
+    saputa: boolean
+  ) => Promise<AutomationResult>
+  /** The same as pages before 3.7.0 send it: the indexes of the missed cards, as `1,4`. */
   segnaStudio: (
     conversationId: string,
     messageId: string,
     mancate: string,
     sbagliata?: string
   ) => Promise<AutomationResult>
+  /** Decides one change of a revised text (`indice` -1 for all of them). Writes nothing outside the chat. */
   decidiRevisione: (
     conversationId: string,
     messageId: string,

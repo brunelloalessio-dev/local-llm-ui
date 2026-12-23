@@ -1,48 +1,107 @@
-// Checks the spaced review of study cards: 1, 3 and 7 days, and what is read back from a saved message.
+// The memory of the study cards: the old schedule (1, 3 and 7 days) moves to the new one without losing a day, the deck
+// of today, and what is read back from a saved message.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { dueCards, nextSchedule, studyDueFrom } from '../src/shared/studyReview'
+import { reviewed } from '../src/main/studyScheduler'
+import { STUDY_NEW_A_DAY } from '../src/shared/limits'
+import { dueCards, memoryOf, studyDueFrom, studyPlanFrom, todayCards } from '../src/shared/studyReview'
+import type { Conversation, UiMessage } from '../src/shared/types'
 
 const DAY = 24 * 60 * 60 * 1000
+const NOW = new Date(2026, 11, 23, 9).getTime()
+/** A deck of `count` cards. */
+const deck = (count: number, more: Partial<UiMessage> = {}, name = 'd') =>
+  ({
+    id: `m-${name}`,
+    role: 'assistant',
+    content: '',
+    studyCards: Array.from({ length: count }, (_, i) => ({ question: `${name}${i}?`, answer: `${name}${i}` })),
+    ...more
+  }) as UiMessage
+const chat = (id: string, messages: UiMessage[], more: Partial<Conversation> = {}) =>
+  ({ id, title: id, messages, ...more }) as Conversation
 
-test('a missed card comes back after 1, then 3, then 7 days, then is done', () => {
-  let schedule = nextSchedule([], [], [2], 0)
-  assert.deepEqual(schedule, [{ i: 2, step: 0, at: DAY }])
-  schedule = nextSchedule(schedule, [2], [], DAY)
-  assert.deepEqual(schedule, [{ i: 2, step: 1, at: DAY + 3 * DAY }])
-  schedule = nextSchedule(schedule, [], [], 5 * DAY)
-  assert.deepEqual(schedule, [{ i: 2, step: 1, at: 4 * DAY }])
+test('every card of the old schedule keeps its day, and a missed one without a day is due now', () => {
+  const old = deck(5, {
+    studyMissed: [0, 4],
+    studyDue: [
+      { i: 0, step: 0, at: NOW + DAY },
+      { i: 1, step: 1, at: NOW + 2 * DAY },
+      { i: 2, step: 2, at: NOW - DAY }
+    ]
+  })
+  assert.deepEqual(
+    [0, 1, 2, 4].map((index) => memoryOf(old, index, NOW)?.due),
+    [NOW + DAY, NOW + 2 * DAY, NOW - DAY, NOW]
+  )
+  assert.equal(memoryOf(old, 3, NOW), null)
+  assert.deepEqual(dueCards(old, NOW), [2, 4])
+  assert.deepEqual(dueCards(old, NOW + 2 * DAY), [0, 1, 2, 4])
+  assert.deepEqual(dueCards(undefined, NOW), [])
 })
 
-test('walking the whole ladder removes the card, a new miss starts again', () => {
-  // Known at step 0 is only possible once it left the missed list, so the ladder is walked by hand.
-  let schedule = nextSchedule([], [], [1], 0)
-  schedule = nextSchedule(schedule, [1], [], DAY)
-  schedule = nextSchedule(schedule, [1], [], 5 * DAY)
-  assert.deepEqual(schedule, [{ i: 1, step: 2, at: 5 * DAY + 7 * DAY }])
-  assert.deepEqual(nextSchedule(schedule, [1], [], 13 * DAY), [])
-  assert.deepEqual(nextSchedule(schedule, [], [1], 6 * DAY), [{ i: 1, step: 0, at: 7 * DAY }])
+test('a card known goes further each time, one missed is back tomorrow', async () => {
+  let memory = await reviewed(0, null, true, NOW)
+  const steps: number[] = []
+  for (let round = 0; round < 3; round += 1) {
+    steps.push(Math.round((memory.due - memory.last) / DAY))
+    memory = await reviewed(0, memory, true, memory.due)
+  }
+  assert.ok(steps[0] >= 1 && steps[1] > steps[0] && steps[2] > steps[1], steps.join(' '))
+  const missed = await reviewed(0, memory, false, memory.due)
+  assert.equal(missed.due - missed.last, DAY)
+  assert.equal(missed.lapses, 1)
+  // From the old schedule: known on its day, it goes further than the days it had.
+  const old = memoryOf(deck(1, { studyDue: [{ i: 0, step: 1, at: NOW }] }), 0, NOW)
+  assert.ok((await reviewed(0, old, true, NOW)).due > NOW + 3 * DAY)
+  // A clock put back does not stop the round.
+  assert.ok((await reviewed(0, { ...memory, last: NOW + DAY }, true, NOW)).due > NOW)
 })
 
-test('a card that was never scheduled is left alone, and only the due ones are listed', () => {
-  assert.deepEqual(nextSchedule([], [4], [], 0), [])
-  const schedule = [
-    { i: 0, step: 0, at: 100 },
-    { i: 3, step: 1, at: 900 }
+test('the deck of today: due first, the oldest before, then a few new ones, each card once', () => {
+  const plan = (i: number, due: number, last = NOW - 5 * DAY) => ({
+    i,
+    stability: 3,
+    difficulty: 5,
+    due,
+    last,
+    reps: 2,
+    lapses: 0
+  })
+  // Later today is today.
+  const first = deck(3, { studyPlan: [plan(1, NOW + 60_000), plan(2, NOW - DAY), plan(0, NOW + 3 * DAY)] }, 'a')
+  const many = deck(30, {}, 'b')
+  const chats = [
+    chat('copia', [deck(3, {}, 'a')]),
+    chat('storia', [first]),
+    chat('lingue', [many]),
+    chat('passeggera', [deck(4, {}, 'c')], { temporary: true })
   ]
-  assert.deepEqual(dueCards(schedule, 500), [0])
-  assert.deepEqual(dueCards(undefined, 500), [])
+  const cards = todayCards(chats, NOW)
+  assert.deepEqual(
+    cards.slice(0, 2).map(({ conversationId, index }) => [conversationId, index]),
+    [
+      ['storia', 2],
+      ['storia', 1]
+    ]
+  )
+  assert.equal(cards.length, 2 + STUDY_NEW_A_DAY)
+  assert.ok(cards.slice(2).every(({ conversationId }) => conversationId === 'lingue'))
+  // Those begun today are taken from the new ones of the day.
+  const begun = { ...many, studyPlan: [{ ...plan(0, NOW + DAY, NOW), reps: 1 }] }
+  assert.equal(todayCards([chat('lingue', [begun])], NOW).length, STUDY_NEW_A_DAY - 1)
 })
 
-test('a card missed again, or missed before this version, restarts at one day', () => {
-  const late = [{ i: 1, step: 0, at: 10 }]
-  assert.deepEqual(nextSchedule(late, [1], [1], 5 * DAY, 1), [{ i: 1, step: 0, at: 6 * DAY }])
-  assert.deepEqual(nextSchedule([], [3], [3], 0, 3), [{ i: 3, step: 0, at: DAY }])
-  // Another card answered: the one not looked at is not moved.
-  assert.deepEqual(nextSchedule(late, [1, 2], [1, 2], 5 * DAY, 2), [
-    { i: 1, step: 0, at: 10 },
-    { i: 2, step: 0, at: 6 * DAY }
-  ])
+test('a saved memory is read back without bad entries', () => {
+  const good = { i: 1, stability: 2.5, difficulty: 5, due: 20, last: 10, reps: 1, lapses: 0 }
+  assert.deepEqual(
+    studyPlanFrom(
+      [good, good, { ...good, i: 9 }, { ...good, i: 0, stability: 0 }, { ...good, i: 2, due: 'x' }, 'x'],
+      3
+    ),
+    [good]
+  )
+  assert.equal(studyPlanFrom('nope', 3), undefined)
 })
 
 test('a saved schedule is read back without bad entries', () => {

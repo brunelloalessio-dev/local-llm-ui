@@ -19,22 +19,22 @@ export function useStudyDeck(message: UiMessage) {
   const cards = message.studyCards ?? []
   const [deck, setDeck] = useState<number[]>(() => cards.map((_, index) => index))
   const [at, setAt] = useState(0)
-  const [shown, setShown] = useState(false)
   const [roundMissed, setRoundMissed] = useState<number[]>([])
-  const [kept, setKept] = useState<number[]>(() => message.studyMissed ?? [])
   // The menu's request. Applied during render, so saving the missed cards does not restart the round.
   const asked = session?.messageId === message.id ? session.nonce : 0
   const [seen, setSeen] = useState(0)
+  // Changes with every round, so the first card of a new one starts closed.
+  const [round, setRound] = useState(0)
   if (asked !== seen) {
     setSeen(asked)
     if (asked && session && cards.length > 0) {
       const missed = message.studyMissed ?? []
-      const due = dueCards(message.studyDue, now)
+      const due = dueCards(message, now)
       const picked = session.scope === 'missed' ? missed : session.scope === 'due' ? due : []
       setDeck(picked.length ? picked : cards.map((_, index) => index))
       setAt(0)
+      setRound(asked)
       setRoundMissed([])
-      setShown(false)
     }
   }
   useEffect(() => {
@@ -46,28 +46,14 @@ export function useStudyDeck(message: UiMessage) {
   }, [asked, message.id])
 
   /**
-   * Remembers the cards still to review, on the message.
-   *
-   * @param next - their indexes
-   * @param wrong - the card just answered wrong, if that is what happened
-   */
-  function remember(next: number[], wrong?: number) {
-    setKept(next)
-    const chatId = conversation?.id
-    if (!chatId) return
-    void window.lume.segnaStudio(chatId, message.id, next.join(','), wrong === undefined ? '' : String(wrong))
-  }
-
-  /**
-   * Moves to the next card.
+   * Remembers the answer on the message and moves to the next card.
    *
    * @param knew - whether the person knew the answer
    */
   function answer(knew: boolean) {
     const index = deck[at]
     if (!knew) setRoundMissed((list) => [...list, index])
-    remember(knew ? kept.filter((item) => item !== index) : [...new Set([...kept, index])], knew ? undefined : index)
-    setShown(false)
+    if (conversation) void window.lume.rispondiCarta(conversation.id, message.id, index, knew)
     setAt((value) => value + 1)
   }
 
@@ -79,9 +65,9 @@ export function useStudyDeck(message: UiMessage) {
   function start(next: number[]) {
     setDeck(next)
     setAt(0)
+    setRound((value) => value + 0.5)
     setRoundMissed([])
-    setShown(false)
   }
 
-  return { cards, deck, at, shown, setShown, roundMissed, answer, start }
+  return { cards, deck, at, round, roundMissed, answer, start }
 }

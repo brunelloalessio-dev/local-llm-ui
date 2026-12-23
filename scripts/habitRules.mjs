@@ -78,7 +78,6 @@ export const BASELINE = {
   'src/main/storage/preferences.ts': { typeof: 1 },
   'src/main/storage/recordings.ts': { typeof: 1 },
   'src/main/storage/settings.ts': { typeof: 1 },
-  'src/main/studyDecision.ts': { typeof: 1 },
   'src/main/voice.ts': { typeof: 2 },
   'src/renderer/src/components/automations/AutomationActions.tsx': { pill: 1 },
   'src/renderer/src/components/chat/AutomationCard.tsx': { pill: 1 },

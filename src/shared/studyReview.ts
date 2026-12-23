@@ -1,60 +1,118 @@
-// Spaced review of study cards: a missed card comes back after 1, then 3, then 7 days. Logic only.
-// The schedule is kept on the message next to `studyMissed`, so the copies keep it.
-import { STUDY_REVIEW_DAYS } from './limits'
+// The memory of the study cards: when each one comes back. The days are worked out by `ts-fsrs`, on the computer
+// (`main/studyScheduler.ts`); here is what is saved on the message, which cards are due, and how the old schedule
+// (1, 3 and 7 days for the missed ones) becomes the new one. Logic only.
+import { localDay } from './dayKey'
+import { STUDY_NEW_A_DAY, STUDY_REVIEW_DAYS } from './limits'
+import type { StudyCard } from './studyCards'
+import type { Conversation, UiMessage } from './types'
 import { isObject } from './validate'
 
-/** One card on the schedule. `step` is the index into `STUDY_REVIEW_DAYS`, `at` when it is due (ms). */
+/** One card on the schedule before 3.7.0. `step` is the index into `STUDY_REVIEW_DAYS`, `at` when it is due (ms). */
 export type StudyDue = { i: number; step: number; at: number }
 
-const DAY_MS = 24 * 60 * 60 * 1000
-
-/** When a card is due after the given step, counted from `now`. */
-const dueAfter = (step: number, now: number): number => now + STUDY_REVIEW_DAYS[step] * DAY_MS
-
 /**
- * The schedule after one round of answers. A card newly marked missed (re)starts at one day. A card
- * that was missed and is now known moves one step on and is done after the last. Cards that were
- * never missed are left alone.
- *
- * @param schedule The schedule before.
- * @param before The missed cards before the answer.
- * @param after The missed cards after it.
- * @param now The current moment, in milliseconds.
- * @param wrong The card answered wrong just now, if any: it restarts at one day even when it was already missed.
- * @returns the new schedule, sorted by card
- * @example nextSchedule([], [], [2], 0) // [{ i: 2, step: 0, at: 86_400_000 }]
+ * What is remembered of one card. ! Saved on the message: the names do not change. `due` and `last` are moments in ms;
+ * `stability` is in days, `difficulty` from 1 to 10.
  */
-export function nextSchedule(
-  schedule: StudyDue[],
-  before: number[],
-  after: number[],
-  now: number,
-  wrong?: number
-): StudyDue[] {
-  const next = new Map(schedule.map((item) => [item.i, item]))
-  if (wrong !== undefined && after.includes(wrong)) next.set(wrong, { i: wrong, step: 0, at: dueAfter(0, now) })
-  for (const index of after) {
-    if (!before.includes(index)) next.set(index, { i: index, step: 0, at: dueAfter(0, now) })
-  }
-  for (const index of before) {
-    const entry = next.get(index)
-    if (after.includes(index) || !entry) continue
-    if (entry.step + 1 >= STUDY_REVIEW_DAYS.length) next.delete(index)
-    else next.set(index, { i: index, step: entry.step + 1, at: dueAfter(entry.step + 1, now) })
-  }
-  return [...next.values()].sort((a, b) => a.i - b.i)
+export type StudyMemory = {
+  i: number
+  stability: number
+  difficulty: number
+  due: number
+  last: number
+  reps: number
+  lapses: number
 }
 
+/** The part of a message that is about its cards. */
+type Deck = Pick<UiMessage, 'studyCards' | 'studyMissed' | 'studyDue' | 'studyPlan'>
+
+const DAY_MS = 24 * 60 * 60 * 1000
+/** The middle of the scale, for a card that was on the old schedule. */
+const DIFFICULTY = 5
+
 /**
- * The cards due now.
+ * What is remembered of a card, the old schedule included: a card of that one keeps its day, and one marked «review
+ * again» before there was a schedule is due now.
  *
- * @param schedule The schedule.
- * @param now The current moment, in milliseconds.
+ * @param deck - the message with the cards
+ * @param index - which card
+ * @param now - the current moment, in milliseconds
+ * @returns its memory, or null for a card never answered, or known at once
+ */
+export function memoryOf(deck: Deck, index: number, now: number): StudyMemory | null {
+  const known = deck.studyPlan?.find(({ i }) => i === index)
+  if (known) return known
+  const old = deck.studyDue?.find(({ i }) => i === index)
+  const base = { i: index, difficulty: DIFFICULTY, reps: 1, lapses: 1 }
+  if (old) {
+    const days = STUDY_REVIEW_DAYS[old.step]
+    return { ...base, stability: days, due: old.at, last: old.at - days * DAY_MS }
+  }
+  return deck.studyMissed?.includes(index) ? { ...base, stability: 1, due: now, last: now - DAY_MS } : null
+}
+
+/** Whether a card comes back today or was to come back before: by the day, not by the hour. */
+const isDue = (memory: StudyMemory | null, now: number): boolean =>
+  memory !== null && localDay(new Date(memory.due)) <= localDay(new Date(now))
+
+/**
+ * The cards of a message due today.
+ *
+ * @param deck - the message with the cards
+ * @param now - the current moment, in milliseconds
  * @returns their indexes
  */
-export function dueCards(schedule: StudyDue[] | undefined, now: number): number[] {
-  return (schedule ?? []).filter((item) => item.at <= now).map((item) => item.i)
+export const dueCards = (deck: Deck | undefined, now: number): number[] =>
+  (deck?.studyCards ?? []).flatMap((_, index) => (isDue(memoryOf(deck!, index, now), now) ? [index] : []))
+
+/** One card of today, with where it is. */
+export type TodayCard = StudyCard & { conversationId: string; messageId: string; index: number; title: string }
+
+/**
+ * The cards to study today, from all the chats in one deck: those that come back, the oldest first, then some never
+ * seen, a few a day. The same card in two chats (a copy of a chat) counts once.
+ *
+ * @param conversations - all the chats
+ * @param now - the current moment, in milliseconds
+ * @returns the cards
+ */
+export function todayCards(conversations: Conversation[], now: number): TodayCard[] {
+  const all = conversations.flatMap((chat) =>
+    chat.temporary
+      ? []
+      : chat.messages.flatMap((message) =>
+          (message.studyCards ?? []).map((card, index) => ({
+            card: { ...card, conversationId: chat.id, messageId: message.id, index, title: chat.title },
+            memory: memoryOf(message, index, now)
+          }))
+        )
+  )
+  // The one already studied comes before its copy.
+  const seen = new Set<string>()
+  const each = all
+    .sort((a, b) => Number(b.memory !== null) - Number(a.memory !== null))
+    .filter(({ card }) => {
+      const key = `${card.question}\n${card.answer}`
+      return !seen.has(key) && seen.add(key)
+    })
+  const today = localDay(new Date(now))
+  const started = each.filter(({ memory }) => memory?.reps === 1 && localDay(new Date(memory.last)) === today).length
+  const due = each
+    .filter(({ memory }) => isDue(memory, now))
+    .sort((a, b) => (a.memory?.due ?? 0) - (b.memory?.due ?? 0))
+  const fresh = each.filter(({ memory }) => !memory).slice(0, Math.max(0, STUDY_NEW_A_DAY - started))
+  return [...due, ...fresh].map(({ card }) => card)
 }
+
+/**
+ * Whether there are cards to study in any chat, today or another day.
+ *
+ * @param conversations - all the chats
+ * @returns true with one card
+ */
+export const hasStudyCards = (conversations: Conversation[]): boolean =>
+  conversations.some((chat) => !chat.temporary && chat.messages.some((message) => message.studyCards?.length))
 
 /**
  * Reads a schedule saved on a message. A card that is not in the deck, a step out of range or a
@@ -78,4 +136,24 @@ export function studyDueFrom(value: unknown, count: number): StudyDue[] | undefi
     list.push({ i: index, step: stage, at: at as number })
   }
   return list.length ? list : undefined
+}
+
+/**
+ * Reads the memory saved on a message. A card that is not in the deck, or a number out of place, is left out.
+ *
+ * @param value - what was stored, not trusted
+ * @param count - how many cards the message has
+ * @returns the memory, or nothing when it is empty
+ */
+export function studyPlanFrom(value: unknown, count: number): StudyMemory[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  const list = new Map<number, StudyMemory>()
+  for (const item of value.filter(isObject)) {
+    const { i, stability, difficulty, due, last, reps, lapses } = item as Record<string, number>
+    if (![i, stability, difficulty, due, last, reps, lapses].every(Number.isFinite)) continue
+    if (!Number.isInteger(i) || i < 0 || i >= count || list.has(i)) continue
+    if (stability <= 0 || difficulty < 1 || difficulty > 10 || reps < 0 || lapses < 0) continue
+    list.set(i, { i, stability, difficulty, due, last, reps: Math.round(reps), lapses: Math.round(lapses) })
+  }
+  return list.size ? [...list.values()] : undefined
 }

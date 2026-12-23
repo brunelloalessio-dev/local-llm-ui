@@ -490,6 +490,9 @@ export const CHARGER_WAIT_PERCENT = 30
 
 /** After how many days a missed study card comes back: the first time, then each time it is known. */
 export const STUDY_REVIEW_DAYS = [1, 3, 7] as const
+/** Cards never seen that enter the deck of a day, and the longest a card stays away, in days. */
+export const STUDY_NEW_A_DAY = 10
+export const STUDY_AWAY_MAX = 365
 
 /** Longest pasted web address the link buttons are offered for, in characters. */
 export const PASTED_LINK_MAX = 2000

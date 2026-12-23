@@ -16,5 +16,11 @@ export const study: Testi['study'] = {
   review: (count) => (count === 1 ? 'Review the missed one' : `Review the ${count} missed`),
   restart: 'Start over',
   reviewMenu: 'Review the missed ones',
-  dueMenu: (count) => `Due for review today · ${count}`
+  dueMenu: (count) => `Due for review today · ${count}`,
+  today: 'Today’s cards',
+  loading: 'Getting the cards ready…',
+  none: 'You are done for today. The others come back in the next days.',
+  fromChat: (title) => `From the chat “${title}”`,
+  away: (days) => (days === 1 ? 'If you knew it, it is back tomorrow.' : `If you knew it, it is back in ${days} days.`),
+  unreachable: 'The computer does not answer: this is not saved. Try again.'
 }

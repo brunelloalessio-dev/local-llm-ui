@@ -21,7 +21,7 @@ export function StudyMenu({ conversation }: { conversation: Conversation }) {
   const now = useNow(60_000)
   const message = [...conversation.messages].reverse().find((item) => item.studyCards?.length)
   const missed = message?.studyMissed?.length ?? 0
-  const due = dueCards(message?.studyDue, now).length
+  const due = dueCards(message, now).length
   if (!message) return null
   const messageId = message.id
 
