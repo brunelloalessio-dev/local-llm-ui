@@ -19,6 +19,7 @@ import { LedgerOverlay } from './LedgerOverlay'
 import { ProjectDocumentsOverlay } from './ProjectDocumentsOverlay'
 import { SettingsOverlay } from './SettingsOverlay'
 import { useChanges, useOpenOverlays, useSheetActions, useSheetData } from './sheetState'
+import { TagNamesOverlay } from './TagNamesOverlay'
 import { TidyOverlay } from './TidyOverlay'
 import { TriesOverlay } from './TriesOverlay'
 import { ReviewOverlay } from './ReviewOverlay'
@@ -52,6 +53,7 @@ export function AppSheets() {
       <TidyOverlay />
       <MorningOverlay />
       <WeekOverlay />
+      <TagNamesOverlay />
       <StudyOverlay />
       <ListsOverlay />
       <CollectionOverlay />

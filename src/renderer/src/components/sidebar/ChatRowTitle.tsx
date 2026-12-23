@@ -3,6 +3,7 @@ import type { Conversation } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { computerLine } from '../chat/computerLine'
 import { DraftMark } from './DraftMark'
+import { useTagName } from './sidebarState'
 import { TAG_DOT } from './tagStyles'
 
 /**
@@ -12,14 +13,15 @@ import { TAG_DOT } from './tagStyles'
  * @returns the line
  */
 export function ChatRowTitle({ conversation }: { conversation: Conversation }) {
-  const { chat, barra } = useLanguage().testi
+  const { chat } = useLanguage().testi
+  const tagName = useTagName()
   return (
     <span className="flex w-full min-w-0 items-center gap-1.5">
       {conversation.tag && (
         <span
           className={`h-2 w-2 shrink-0 rounded-full ${TAG_DOT[conversation.tag]}`}
           role="img"
-          aria-label={barra.colori[conversation.tag]}
+          aria-label={tagName(conversation.tag)}
         />
       )}
       {conversation.fissata && <Pin size={12} className="shrink-0 text-cream" aria-hidden />}

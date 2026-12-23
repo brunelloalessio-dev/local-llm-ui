@@ -8,6 +8,7 @@ import { defaultPython } from '../paths'
 import { isPythonName } from '../../shared/python'
 import { normalizeNotebooks } from '../../shared/notebooks'
 import { VALID_TIME } from '../../shared/digest'
+import { tagNamesFrom } from '../../shared/chatTag'
 import { isQuickShortcut } from '../../shared/quickShortcut'
 import {
   AUTO_COPY_FOLDER_MAX,
@@ -86,6 +87,7 @@ export function defaultSettings(): Settings {
     telegramAutomations: false,
     automationsPausedUntil: 0,
     waitForCharger: true,
+    tagNames: {},
     morningPlace: '',
     morningNews: false,
     devicePermissions: NO_PERMISSIONS,
@@ -208,6 +210,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     telegramAutomations: src.telegramAutomations === true,
     telegramUsers: telegramIds(String(src.telegramUsers || '')).join(','),
     waitForCharger: src.waitForCharger !== false,
+    tagNames: tagNamesFrom(src.tagNames),
     morningPlace: oneLine(src.morningPlace, ONLINE_QUERY_MAX),
     morningNews: src.morningNews === true,
     devicePermissions: devicePermissionsFrom(src.devicePermissions),

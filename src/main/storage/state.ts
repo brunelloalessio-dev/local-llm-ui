@@ -51,6 +51,7 @@ export let data: PersistedState = {
     digestOra: '',
     nota: '',
     quaderni: [{ id: 'personale', nome: 'Personale', nota: '' }],
+    tagNames: {},
     quadernoId: 'personale',
     lingua: 'auto'
   },

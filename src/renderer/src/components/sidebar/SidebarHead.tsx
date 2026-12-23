@@ -9,6 +9,7 @@ import { useCodingView } from '../coding/codingState'
 import { useSidebarCommands } from './sidebarState'
 import { Hint } from '../common/Hint'
 import { HeadEntries } from './HeadEntries'
+import { TagFilter } from './TagFilter'
 
 /**
  * The top of the sidebar: the name, a new chat, the entries (`HeadEntries`) and the search.
@@ -71,6 +72,7 @@ export function SidebarHead() {
                 className="w-full bg-transparent text-base text-white outline-none placeholder:text-white/50 md:text-sm"
               />
             </label>
+            <TagFilter />
           </>
         )}
       </div>

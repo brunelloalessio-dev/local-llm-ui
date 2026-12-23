@@ -1,9 +1,10 @@
 // What the sidebar and the expiry notices receive from the app, sliced by topic so that no component
 // has to pass it down. The app provides each slice; a component takes only the ones it needs.
 import { createContext } from 'react'
-import type { ChatTag } from '../../../../shared/chatTag'
+import type { ChatTag, TagNames } from '../../../../shared/chatTag'
 import type { Expiring } from '../../../../shared/retention'
 import type { Conversation, Notebook, OllamaStatus } from '../../../../shared/types'
+import { useLanguage } from '../../language'
 import { useProvided } from '../chat/conversation'
 
 /** The chats and the folders they sit in. */
@@ -11,6 +12,8 @@ export type ChatList = {
   conversations: Conversation[]
   /** All notebooks: the base one and the projects. */
   notebooks: Notebook[]
+  /** What the person calls the colours. */
+  tagNames: TagNames
   /** Chat on screen. */
   activeId: string | null
   /** Chat that is being answered, if any. */
@@ -100,6 +103,12 @@ export const ExpiryContext = createContext<Expiry | null>(null)
 
 /** @returns the chats and the folders they sit in */
 export const useChatList = () => useProvided(ChatListContext)
+/** @returns what a colour is called: the name the person gave it, or the colour itself */
+export function useTagName(): (tag: ChatTag) => string {
+  const { colori } = useLanguage().testi.barra
+  const { tagNames } = useChatList()
+  return (tag) => tagNames[tag] ?? colori[tag]
+}
 /** @returns what can be done to one chat */
 export const useRowCommands = () => useProvided(RowCommandsContext)
 /** @returns new chats, projects, automations and closing */

@@ -701,6 +701,9 @@ export const FIND_MATCHES_MAX = 2000
 /** Longest password of a PDF: the format itself stops at 127 bytes. */
 export const PDF_PASSWORD_MAX = 127
 
+/** Longest name of a colour of the chats: it has to fit beside the dots of the sidebar. */
+export const TAG_NAME_MAX = 24
+
 export * from './limitsPapers'
 export * from './limitsReading'
 

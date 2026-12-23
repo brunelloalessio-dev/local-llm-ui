@@ -20,7 +20,8 @@ export function SidebarList() {
   // The chats of a repository live in the Coding half.
   const conversations = all.filter((conversation) => !conversation.repoId)
   const view = useListView()
-  const search = parseChatSearch(view.query)
+  const typed = parseChatSearch(view.query)
+  const search = { ...typed, tag: typed.tag || view.tag }
   const { visible, top, below } = listParts(conversations, projectsOf(notebooks), search)
 
   return (

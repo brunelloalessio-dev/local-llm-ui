@@ -39,6 +39,8 @@ function chatListSlice({ state, settings, streaming }: Screen): ChatList {
     // The side chat in the panel beside the open chat is not a row of the list.
     conversations: state.conversations.filter((chat) => !(chat.temporary && chat.continuedFrom?.id === state.activeId)),
     notebooks: settings.quaderni,
+    // An older computer does not send them.
+    tagNames: settings.tagNames ?? {},
     activeId: state.activeId,
     answeringId: streaming?.conversationId ?? null
   }
@@ -331,7 +333,7 @@ function liveActions(live: { current: SliceInput | null }): Actions {
  */
 function chatListKey({ state, settings, streaming }: Screen): string {
   const answering = streaming?.conversationId ?? ''
-  let key = `${state.activeId ?? ''}\0${answering}\0${JSON.stringify(settings.quaderni)}\0`
+  let key = `${state.activeId ?? ''}\0${answering}\0${JSON.stringify([settings.quaderni, settings.tagNames])}\0`
   for (const chat of state.conversations) {
     key += `${chat.id}\t${chat.title}\t${chat.updatedAt}\t${chat.fissata ? 1 : 0}${chat.pinOrder ?? ''}\t${chat.tag ?? ''}\t${chat.quadernoId ?? ''}\n`
   }

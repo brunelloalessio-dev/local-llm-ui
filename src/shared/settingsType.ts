@@ -2,6 +2,7 @@
 import type { DevicePermissions } from './devices'
 import type { Peer } from './peers'
 import type { SceltaLingua } from './lingue/index'
+import type { TagNames } from './chatTag'
 import type { QuickShortcut } from './quickShortcut'
 import type { Notebook } from './types'
 
@@ -100,6 +101,8 @@ export type Settings = {
   /** Note of the active project. Kept in step with that project. */
   nota: string
   quaderni: Notebook[]
+  /** What the person calls the colours of the chats, the same on every device. */
+  tagNames: TagNames
   /** Project of new chats. */
   quadernoId: string
   /** Interface language. `auto` follows the device. */

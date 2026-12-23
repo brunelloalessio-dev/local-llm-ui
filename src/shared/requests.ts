@@ -171,6 +171,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   digestOra: (value) => value === '' || (typeof value === 'string' && VALID_TIME.test(value)),
   nota: isString(),
   quaderni: isNotebookList,
+  tagNames: isObject,
   quadernoId: isString(80),
   lingua: linguaValida,
   noteTidyAt: (value) => isNumber(value) && (value as number) > 0,

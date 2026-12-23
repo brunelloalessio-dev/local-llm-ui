@@ -1,6 +1,7 @@
 // How the list is being looked at right now: searched words, the title being changed, open folders.
 // It belongs to the sidebar, not to a row, so a title being written survives a chat that changes place.
 import { createContext, useCallback, useMemo, useState } from 'react'
+import { tagsInUse, type ChatTag } from '../../../../shared/chatTag'
 import { useProvided } from '../chat/conversation'
 import { FOLDERS_KEY, rememberedFolders } from './chatList'
 import { useChatList } from './sidebarState'
@@ -10,6 +11,9 @@ export type ListView = {
   /** The search field as written. */
   query: string
   setQuery: (value: string) => void
+  /** The only colour shown, picked with a dot under the search; empty for all. */
+  tag: ChatTag | ''
+  setTag: (tag: ChatTag | '') => void
   /** The chat whose title is being changed and what is written so far; null if none. */
   renaming: { id: string; draft: string } | null
   setRenaming: (value: { id: string; draft: string } | null) => void
@@ -31,6 +35,9 @@ export const useListView = () => useProvided(ListViewContext)
 export function useListViewState(): ListView {
   const { conversations, activeId } = useChatList()
   const [query, setQuery] = useState('')
+  const [picked, setTag] = useState<ChatTag | ''>('')
+  // When its last chat loses the colour the dot is gone: the filter must not stay behind, with nothing to take it off.
+  const tag = picked && tagsInUse(conversations.filter((chat) => !chat.repoId)).includes(picked) ? picked : ''
   const [renaming, setRenaming] = useState<ListView['renaming']>(null)
   const [openFolders, setOpenFolders] = useState(rememberedFolders)
   const activeFolder = conversations.find((conversation) => conversation.id === activeId)?.quadernoId
@@ -49,7 +56,7 @@ export function useListViewState(): ListView {
     })
   }, [])
   return useMemo(
-    () => ({ query, setQuery, renaming, setRenaming, isOpen, setFolderOpen }),
-    [query, setQuery, renaming, setRenaming, isOpen, setFolderOpen]
+    () => ({ query, setQuery, tag, setTag, renaming, setRenaming, isOpen, setFolderOpen }),
+    [query, setQuery, tag, setTag, renaming, setRenaming, isOpen, setFolderOpen]
   )
 }
