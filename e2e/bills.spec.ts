@@ -51,7 +51,9 @@ test('the bills of the project are compared, and each figure opens its page', as
   const asked = ollama.questions.length
   await window.getByRole('button', { name: 'Scrivi al fornitore (luce)' }).click()
   const letter = window.getByRole('region', { name: 'Lettera', exact: true })
-  await expect(letter.getByRole('textbox', { name: 'Testo' })).toHaveValue(/La bolletta del periodo dal .* è di \d+,\d\d €/)
+  await expect(letter.getByRole('textbox', { name: 'Testo' })).toHaveValue(
+    /La bolletta del periodo dal .* è di \d+,\d\d €/
+  )
   await expect(letter.getByRole('textbox', { name: 'Destinatario' })).toHaveValue('Energia Chiara')
   expect(ollama.questions).toHaveLength(asked)
   if (process.env.SHOT) await letter.screenshot({ path: `${process.env.SHOT}/bill-letter.png` })

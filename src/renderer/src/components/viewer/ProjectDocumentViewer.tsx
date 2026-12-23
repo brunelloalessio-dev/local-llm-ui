@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLanguage } from '../../language'
 import type { ProjectDocumentPlace } from '../chat/useCitation'
 import { PagedText } from './PagedText'
+import { RedactedCopy } from './RedactedCopy'
 import { DocumentFind } from './DocumentFind'
 import { SearchedText } from './SearchedText'
 import { ViewerFrame } from './ViewerFrame'
@@ -39,6 +40,11 @@ export function ProjectDocumentViewer({ place, onClose }: { place: ProjectDocume
           <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">
             {text === null ? labels.gone : labels.textOnly}
           </p>
+          {text && (
+            <div className="mb-3 flex justify-center">
+              <RedactedCopy name={name} text={text} />
+            </div>
+          )}
           {text && (
             <SearchedText>
               <PagedText text={text} page={page} />

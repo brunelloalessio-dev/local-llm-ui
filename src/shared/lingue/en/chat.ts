@@ -261,6 +261,22 @@ export const chat: typeof model = {
     chosen: (option) => `You chose: ${option}`,
     keys: (count) => `Press 1 to ${count} to choose, or write your answer.`
   },
+  redacted: {
+    button: 'Copy without personal data',
+    title: 'Copy without personal data',
+    covered: 'Covered data',
+    none: 'I found no IBAN, tax code, e-mail or telephone number to cover.',
+    kinds: {
+      IBAN: (n) => (n === 1 ? '1 IBAN covered:' : `${n} IBANs covered:`),
+      CF: (n) => (n === 1 ? '1 tax code covered:' : `${n} tax codes covered:`),
+      EMAIL: (n) => (n === 1 ? '1 e-mail covered:' : `${n} e-mails covered:`),
+      TEL: (n) => (n === 1 ? '1 telephone number covered:' : `${n} telephone numbers covered:`)
+    },
+    warning:
+      'Something may slip through, and names and addresses stay: read it before sending. The layout is not kept.',
+    save: 'Save Word…',
+    fileWord: 'without data'
+  },
   viewer: {
     find: 'Find in the document',
     open: 'Open the photo',

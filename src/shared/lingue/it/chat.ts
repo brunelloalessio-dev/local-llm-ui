@@ -302,6 +302,22 @@ export const chat = {
     /** @param count How many choices; only on the computer, where keys are. */
     keys: (count: number) => `Premi da 1 a ${count} per scegliere, oppure scrivi la risposta.`
   },
+  redacted: {
+    button: 'Copia senza dati personali',
+    title: 'Copia senza dati personali',
+    covered: 'Dati coperti',
+    none: 'Non ho trovato IBAN, codici fiscali, email o telefoni da coprire.',
+    kinds: {
+      IBAN: (n: number) => (n === 1 ? '1 IBAN coperto:' : `${n} IBAN coperti:`),
+      CF: (n: number) => (n === 1 ? '1 codice fiscale coperto:' : `${n} codici fiscali coperti:`),
+      EMAIL: (n: number) => (n === 1 ? '1 email coperta:' : `${n} email coperte:`),
+      TEL: (n: number) => (n === 1 ? '1 telefono coperto:' : `${n} telefoni coperti:`)
+    },
+    warning:
+      'Qualcosa può sfuggire, e nomi e indirizzi restano: rileggi prima di mandarla. L’impaginazione non si tiene.',
+    save: 'Salva Word…',
+    fileWord: 'senza dati'
+  },
   viewer: {
     find: 'Cerca nel documento',
     open: 'Apri la foto',
