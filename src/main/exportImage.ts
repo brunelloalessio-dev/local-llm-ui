@@ -42,8 +42,9 @@ async function pagePicture(html: string): Promise<Buffer> {
       captureBeyondViewport: true,
       clip: { x: 0, y: 0, width: IMAGE_WIDTH, height: content, scale: imageScale(content) }
     })
-    if (!isObject(shot) || typeof shot.data !== 'string' || !shot.data) throw new Error('empty')
-    return Buffer.from(shot.data, 'base64')
+    const picture = Buffer.from(isObject(shot) ? String(shot.data ?? '') : '', 'base64')
+    if (!picture.length) throw new Error('empty')
+    return picture
   } finally {
     if (!page.isDestroyed()) page.destroy()
     rmSync(dir, { recursive: true, force: true })
