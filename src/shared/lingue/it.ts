@@ -20,6 +20,7 @@ import { kept } from './it/kept'
 import { letter } from './it/letter'
 import { mail } from './it/mail'
 import { bookReview } from './it/bookReview'
+import { fill } from './it/fill'
 import { listen } from './it/listen'
 import { marks } from './it/marks'
 import { menu } from './it/menu'
@@ -111,6 +112,7 @@ export const it = {
   letter,
   mail,
   bookReview,
+  fill,
   listen,
   marks,
   menu,

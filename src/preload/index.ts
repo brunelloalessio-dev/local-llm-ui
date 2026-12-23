@@ -233,6 +233,13 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     },
     close: (projectId, name, chapter, how) => ipcRenderer.invoke('review:close', projectId, name, chapter, how)
   },
+  fill: {
+    state: () => ipcRenderer.invoke('fill:state'),
+    pickWord: () => ipcRenderer.invoke('fill:pick-word'),
+    pickSheet: () => ipcRenderer.invoke('fill:pick-sheet'),
+    preview: (plan, row) => ipcRenderer.invoke('fill:preview', plan, row),
+    create: (plan) => ipcRenderer.invoke('fill:create', plan)
+  },
   dossier: {
     read: (projectId: string) => ipcRenderer.invoke('dossier:read', projectId),
     learn: (projectId: string, name: string) => ipcRenderer.invoke('dossier:learn', projectId, name)

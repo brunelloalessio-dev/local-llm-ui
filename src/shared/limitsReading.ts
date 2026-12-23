@@ -24,3 +24,9 @@ export const CHAPTER_TITLE_MAX = 160
 export const CHAPTER_CHARS_MIN = 400
 /** Pages read of a PDF kept in a project: a book, not only a contract. */
 export const PROJECT_PDF_PAGES_MAX = 600
+/** A Word template filled from a sheet: fields, columns and rows, the longest field and the longest value. */
+export const TEMPLATE_FIELDS_MAX = 100
+export const TEMPLATE_COLUMNS_MAX = 100
+export const TEMPLATE_ROWS_MAX = 1000
+export const TEMPLATE_FIELD_LENGTH = 60
+export const TEMPLATE_VALUE_MAX = 5000

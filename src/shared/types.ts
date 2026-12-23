@@ -9,6 +9,7 @@ import type { DevicePermissions, PairingApi } from './devices'
 import type { DeadlinesApi } from './deadlines'
 import type { BookReviewApi } from './bookReview'
 import type { DossierApi } from './dossier'
+import type { FillApi } from './fillTemplate'
 import type { LedgerApi } from './ledger'
 import type { MorningApi } from './morning'
 import type { FaceApi } from './faceToFace'
@@ -343,6 +344,7 @@ export type LumeApi = CardApi &
   DeadlinesApi &
   BookReviewApi &
   DossierApi &
+  FillApi &
   LedgerApi &
   MorningApi &
   PairingApi &

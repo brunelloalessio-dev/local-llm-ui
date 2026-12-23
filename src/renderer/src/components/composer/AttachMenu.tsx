@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { AppWindow, FilePenLine, FileText, Image as ImageIcon, Languages, Plus, Smartphone } from 'lucide-react'
+import { AppWindow, FilePenLine, FileText, Image as ImageIcon, Languages, Mails, Plus, Smartphone } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
 import { useAttachments } from './useAttachments'
 import { Hint } from '../common/Hint'
+import { FillSheet } from '../fill/FillSheet'
 import { TranslateSheet } from '../translate/TranslateSheet'
 import { WindowPhotoSheet } from './WindowPhotoSheet'
 import { newWriting } from '../writing/writingStore'
@@ -12,13 +13,13 @@ import { useWideScreen } from '../../app/useWideScreen'
 
 /**
  * The plus button: attaches a photo or documents through the system's file picker, or a picture of an open window.
- * In the window it also translates a whole document.
+ * In the window it also translates a whole document, and fills in a Word template.
  *
  * @param props.onProblem shows why a file was refused
  * @returns the button, its menu and the two hidden file inputs
  */
 export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void }) {
-  const { casella: labels, translate, writing, kept } = useLanguage().testi
+  const { casella: labels, translate, writing, kept, fill } = useLanguage().testi
   const { busy, conversation } = useOpenChat()
   // On a narrow window a text is read, not written; a temporary chat leaves nothing behind.
   const canWrite = useWideScreen() && !conversation?.temporary
@@ -27,6 +28,7 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
   const canScan = Boolean(window.lume.scanFromIphone) && navigator.userAgent.includes('Mac')
   const [choosing, setChoosing] = useState(false)
   const [translating, setTranslating] = useState(false)
+  const [filling, setFilling] = useState(false)
   const photoInput = useRef<HTMLInputElement>(null)
   const documentInput = useRef<HTMLInputElement>(null)
   /** Waits for the iPhone and attaches what it sends: pictures as photos, a scan as a document. */
@@ -135,6 +137,15 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
                 {translate.item}
               </DropdownMenu.Item>
             )}
+            {window.lume.fill && (
+              <DropdownMenu.Item
+                onSelect={() => setFilling(true)}
+                className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/10"
+              >
+                <Mails size={15} />
+                {fill.item}
+              </DropdownMenu.Item>
+            )}
             {canScan && (
               <DropdownMenu.Item
                 onSelect={() => void scanFromIphone()}
@@ -148,6 +159,7 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
       {translating && <TranslateSheet onClose={() => setTranslating(false)} />}
+      {filling && <FillSheet onClose={() => setFilling(false)} />}
       {choosing && <WindowPhotoSheet onClose={() => setChoosing(false)} />}
     </>
   )

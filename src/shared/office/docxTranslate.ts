@@ -6,12 +6,13 @@ import { openZip } from './zip'
 import { zipOf } from './zipWrite'
 
 /** The parts of the file that hold text to read. */
-const PARTS = /^word\/(?:document|header\d*|footer\d*|footnotes|endnotes)\.xml$/
+export const TEXT_PARTS = /^word\/(?:document|header\d*|footer\d*|footnotes|endnotes)\.xml$/
 
 /** Where the words of a sentence are in the XML: the content of each `w:t`, and where its tag starts. */
-type Piece = { tag: number; start: number; end: number }
+export type Piece = { tag: number; start: number; end: number }
 
-const decode = (text: string): string =>
+/** The words of a piece of XML, its signs back as they are read. */
+export const decode = (text: string): string =>
   text
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
@@ -21,7 +22,8 @@ const decode = (text: string): string =>
       String.fromCodePoint(hex ? parseInt(hex, 16) : Number(plain))
     )
     .replace(/&amp;/g, '&')
-const encode = (text: string): string =>
+/** Words as they can stand in the XML. */
+export const encode = (text: string): string =>
   text
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
     .replace(/&/g, '&amp;')
@@ -35,7 +37,7 @@ const encode = (text: string): string =>
 const TAGS = /<(\/?)w:(p|t|tab|ptab|br|cr|fldChar|fldSimple|footnoteReference|endnoteReference)(?=[\s/>])[^>]*?(\/?)>/g
 
 /** The sentences of a part. A tab or a new line inside a paragraph keeps its two sides apart. */
-function sentences(xml: string): Piece[][] {
+export function sentences(xml: string): Piece[][] {
   const out: Piece[][] = []
   // A text box is a paragraph inside a paragraph: each has its own words.
   const open: Piece[][] = []
@@ -67,7 +69,7 @@ const hasWords = (text: string): boolean => /\p{L}{2}/u.test(text)
 /** The parts with text of a file, the body first. */
 const partsOf = (names: string[]): string[] =>
   names
-    .filter((name) => PARTS.test(name))
+    .filter((name) => TEXT_PARTS.test(name))
     .sort((a, b) => Number(b.includes('document')) - Number(a.includes('document')))
 
 /**
@@ -101,7 +103,7 @@ export async function docxWithTexts(file: Uint8Array, texts: Map<string, string>
   const read = openZip(file)
   const files: [string, string | Uint8Array][] = []
   for (const name of read.names) {
-    if (!PARTS.test(name)) {
+    if (!TEXT_PARTS.test(name)) {
       files.push([name, await read.bytes(name)])
       continue
     }
