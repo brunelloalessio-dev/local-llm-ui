@@ -8,6 +8,7 @@ export const barra: Testi['barra'] = {
   chooseTop: 'Choose what stays on top',
   cerca: 'Search',
   cercaOComando: 'Search or type a command',
+  mostraBarra: 'Show the left bar',
   cercaDove: 'Search titles and messages',
   elenco: 'Conversations',
   gruppi: { fissate: 'Pinned', oggi: 'Today', ieri: 'Yesterday', settimana: 'Last 7 days', prima: 'Older' },

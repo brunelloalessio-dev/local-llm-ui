@@ -7,6 +7,7 @@ export const barra = {
   chooseTop: 'Scegli le voci in alto',
   cerca: 'Cerca',
   cercaOComando: 'Cerca o digita un comando',
+  mostraBarra: 'Mostra la barra a sinistra',
   cercaDove: 'Cerca titolo e messaggi',
   elenco: 'Conversazioni',
   gruppi: { fissate: 'Fissate', oggi: 'Oggi', ieri: 'Ieri', settimana: 'Ultimi 7 giorni', prima: 'Precedenti' },

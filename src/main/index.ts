@@ -138,7 +138,12 @@ function createWindow(): void {
 
 /** Sets, in the current language, the menu at the top and the one of the notification area. */
 function drawMenus(): void {
-  setAppMenu({ checkUpdates: () => void checkForUpdates(mainWindow, true), send: sendCommand, lockNow })
+  setAppMenu({
+    checkUpdates: () => void checkForUpdates(mainWindow, true),
+    send: sendCommand,
+    act: actInWindow,
+    lockNow
+  })
   if (!tray) return
   const { menu, tooltip } = trayMenu(
     showWindow,
@@ -203,6 +208,18 @@ function sendCommand(name: Command): void {
   // Just reopened, the page is not listening yet: a moment later it is.
   if (wasClosed) window.webContents.once('did-finish-load', () => setTimeout(send, 600))
   else send()
+}
+
+/**
+ * Sends the window a command about the chat it is showing. Unlike `sendCommand` it never opens the window:
+ * redoing or copying an answer that is not in sight would be a surprise.
+ *
+ * @param name - for example `retry`
+ */
+function actInWindow(name: Command): void {
+  const focused = BrowserWindow.getFocusedWindow()
+  if (!mainWindow || (focused && focused !== mainWindow)) return
+  mainWindow.webContents.send('command', name)
 }
 
 /** Outside the Mac there is no Dock: Fioca stays on in the notification area, for the phone. */

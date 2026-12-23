@@ -7,6 +7,7 @@ import { computerLine } from './computerLine'
 import { useChatCommands, useOpenChat } from './conversation'
 import { useFind } from './useFindInChat'
 import { useLanguage } from '../../language'
+import { ShowSidebarButton } from '../sidebar/ShowSidebarButton'
 import { Hint } from '../common/Hint'
 import { commandKeys } from '../common/shortcutKeys'
 
@@ -27,6 +28,7 @@ export function ChatToolbar({ onShare }: { onShare: () => void }) {
   return (
     <>
       <div className="app-drag hidden h-[52px] shrink-0 items-center justify-end gap-1 pr-3 md:flex">
+        <ShowSidebarButton />
         <div className="flex min-w-0 flex-1 items-center pl-4">
           <CodingBar />
         </div>

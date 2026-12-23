@@ -39,6 +39,7 @@ import { RetryEmpty } from './RetryEmpty'
 import { Sources } from './Sources'
 import { ToolAskCard } from './ToolAskCard'
 import { CodingAskCard } from '../coding/CodingAskCard'
+import { useAnswerKeys } from './useAnswerKeys'
 import { useAnswerView } from './useAnswerView'
 import { UncheckedNote } from './UncheckedNote'
 import { UnwrittenNote } from './UnwrittenNote'
@@ -56,6 +57,7 @@ import { WorkLog } from './WorkLog'
 export function Answer({ message, canRetry }: { message: UiMessage; canRetry: boolean }) {
   const view = useAnswerView(message, canRetry)
   const { shown, streaming, latest } = view
+  useAnswerKeys(view)
   return (
     <AnswerViewContext.Provider value={view}>
       {/* The id tells «Rifai» on a selected passage which answer it is in; only when the latest version is on screen. */}

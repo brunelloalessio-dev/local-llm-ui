@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Prossima versione
+
+- **Scorciatoie nuove** nella finestra: ⌘Maiusc+R rifà l’ultima risposta, ⌘Maiusc+C la copia, ⌘Maiusc+W accende o spegne Web, ⌘B nasconde la barra a sinistra (su Windows Ctrl). Sono anche nel menu in alto; non nel browser né dal telefono.
+
 ## 3.9.0 — 2026-12-23
 
 - **Smista i Download:** in **Altro**, il modello su questo computer propone un nome e una cartella per i file, e sposti solo quelli spuntati; non cancella niente e si può annullare. Solo dalla finestra del computer (Mac e Windows), non dal telefono; foto, video e scansioni restano dove sono.

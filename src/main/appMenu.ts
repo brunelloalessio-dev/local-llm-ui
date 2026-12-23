@@ -7,6 +7,8 @@ import { computerTexts } from './language'
 export type MenuActions = {
   checkUpdates: () => void
   send: (name: Command) => void
+  /** For what acts on the chat in sight: with the window closed it does nothing. */
+  act: (name: Command) => void
   lockNow: () => void
 }
 
@@ -15,7 +17,7 @@ export type MenuActions = {
  *
  * @param actions what the entries of Fioca's own do
  */
-export function setAppMenu({ checkUpdates, send, lockNow }: MenuActions): void {
+export function setAppMenu({ checkUpdates, send, act, lockNow }: MenuActions): void {
   const texts = computerTexts().computer.menu
   const onMac = process.platform === 'darwin'
   const updates: MenuItemConstructorOptions = { label: texts.updates, click: checkUpdates }
@@ -54,13 +56,21 @@ export function setAppMenu({ checkUpdates, send, lockNow }: MenuActions): void {
       submenu: [
         { role: 'zoomIn', label: texts.zoomIn },
         { role: 'zoomOut', label: texts.zoomOut },
-        { role: 'resetZoom', label: texts.zoomReset }
+        { role: 'resetZoom', label: texts.zoomReset },
+        separator,
+        { label: texts.sidebar, accelerator: 'CmdOrCtrl+B', click: () => act('sidebar') }
       ]
     },
     {
       label: texts.chat,
       submenu: [
         { label: texts.newChat, accelerator: 'CmdOrCtrl+N', click: () => send('new-chat') },
+        separator,
+        // ! No Ctrl+Alt with a letter: on Windows it is AltGr, which writes characters such as @ and €.
+        { label: texts.retry, accelerator: 'CmdOrCtrl+Shift+R', click: () => act('retry') },
+        { label: texts.copyLast, accelerator: 'CmdOrCtrl+Shift+C', click: () => act('copy-last') },
+        { label: texts.web, accelerator: 'CmdOrCtrl+Shift+W', click: () => act('web') },
+        separator,
         { label: texts.settings, accelerator: 'CmdOrCtrl+,', click: () => send('settings') },
         ...(onMac ? [{ label: texts.lock, accelerator: 'Alt+CmdOrCtrl+L', click: lockNow }] : [])
       ]

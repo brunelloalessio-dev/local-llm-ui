@@ -333,7 +333,17 @@ export const LIMITS = {
 
 /** What the menu and notifications ask of the window. `apri:` is followed by a chat id. */
 export type Command =
-  'new-chat' | 'settings' | 'morning' | 'quick-reset' | 'talk-stop' | `apri:${string}` | `ask:${string}`
+  | 'new-chat'
+  | 'settings'
+  | 'morning'
+  | 'quick-reset'
+  | 'talk-stop'
+  | 'retry'
+  | 'copy-last'
+  | 'web'
+  | 'sidebar'
+  | `apri:${string}`
+  | `ask:${string}`
 
 /**
  * Everything the interface can ask of the computer (`window.lume`).

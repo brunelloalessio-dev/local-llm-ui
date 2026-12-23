@@ -8,8 +8,9 @@ import { stopReading } from '../../readAloud'
 import { HomeScreenHint } from './HomeScreenHint'
 import { NoteTidyNotice } from './NoteTidyNotice'
 import { RestoredNotice } from './RestoredNotice'
-import { useMessageBox, useOpenChat } from './conversation'
+import { useChatChoices, useMessageBox, useOpenChat } from './conversation'
 import { FindFieldContext } from '../common/findField'
+import { useWindowCommand } from '../common/useWindowCommand'
 import { FindContext, useFindInChat } from './useFindInChat'
 import { useStickyScroll } from './useStickyScroll'
 import { useShareChat } from './useShareChat'
@@ -37,6 +38,7 @@ export function ChatPane({
   expiryNotice?: ReactNode
 }) {
   const { conversation, busy } = useOpenChat()
+  const { onWebSearch } = useChatChoices()
   const { draft, onDraft, images, documents, onImages, onDocuments } = useMessageBox()
   const find = useFindInChat(initialSearch)
   const { scroller, onScroll } = useStickyScroll(find.query)
@@ -55,6 +57,9 @@ export function ChatPane({
   const snapshot = useRef<ChatSnapshot>({ chat: '', boxes: [], takenAt: 0 })
   const { lingua: language, testi: all } = useLanguage()
   const labels = all.chat
+
+  // * The same limits as the Web button: nothing changes while the model works, and a coding chat has no Web.
+  useWindowCommand('web', busy || conversation?.repoId ? null : () => onWebSearch(!conversation?.webSearch))
 
   // Leaving a chat stops the reading aloud.
   useEffect(() => () => stopReading(), [chatId, initialSearch])
