@@ -121,9 +121,9 @@ function monthOf(name: string): number | null {
 }
 
 /**
- * Whether the chart of the sheet shows the same things as the one written by hand. ! The values are not compared:
- * they are what may be wrong. The names say that it is the same chart, so a chart about something else is left alone
- * whatever columns the model names.
+ * Whether the chart of the sheet shows the same things as the one written by hand: the same names, and at least one
+ * value in common. ! Not all of them: they are what may be wrong. With none, it is a chart of something else with the
+ * same names (the temperatures of the same months, the income beside the spending), and it is left alone.
  *
  * @param written - the chart of the model
  * @param drawn - the chart of the sheet
@@ -132,7 +132,13 @@ function monthOf(name: string): number | null {
 export function sameBars(written: Chart, drawn: SheetChart): boolean {
   const months = drawn.points.every((point) => /^\d{4}-\d{2}$/.test(point.name))
   const key = (name: string) => (months ? monthOf(name) : plain(name))
-  const names = new Set(drawn.points.map((point) => key(point.name)))
-  const known = written.points.filter((point) => key(point.name) !== null && names.has(key(point.name))).length
-  return known * 2 > written.points.length
+  const values = new Map(drawn.points.map((point) => [key(point.name), point.value]))
+  const known = written.points.filter((point) => key(point.name) !== null && values.has(key(point.name)))
+  /** The sign is often dropped, and the cents rounded. */
+  const alike = (value: number, other: number) =>
+    Math.abs(Math.abs(value) - Math.abs(other)) <= Math.max(0.01, Math.abs(other) * 0.01)
+  return (
+    known.length * 2 > written.points.length &&
+    known.some((point) => alike(point.value, values.get(key(point.name)) ?? Number.NaN))
+  )
 }

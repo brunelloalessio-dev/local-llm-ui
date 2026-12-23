@@ -102,7 +102,7 @@ test('on top: until when, how much this year, what is next', () => {
         {
           name: 'foto.jpg',
           addedAt: 3,
-          facts: facts({ kind: 'receipt', sums: [{ what: 'Officina', cents: 32000, day: '2026-09-12', page: null }] })
+          facts: facts({ kind: 'receipt', sums: [{ what: 'tagliando', cents: 32000, day: '2026-09-12', page: null }] })
         },
         {
           name: 'bollo.pdf',
@@ -166,6 +166,35 @@ test('a policy that ran out is said, and the past comes after what is to come', 
     page.days.map(({ day }) => day),
     ['2026-03-03', '2025-03-03']
   )
+})
+
+test('an instalment after the end is not how long a policy is good', () => {
+  const days = [
+    { what: 'Fine copertura', day: '2027-03-03', page: null },
+    { what: 'Seconda rata', day: '2027-09-03', page: null },
+    { what: 'Revisione', day: '2027-10-01', page: null }
+  ]
+  const page = dossierOf(
+    data({ documents: [{ name: 'p.pdf', addedAt: 1, facts: facts({ kind: 'policy', days }) }] }),
+    [],
+    NOW
+  )
+  assert.equal(page.cover?.day, '2027-03-03')
+})
+
+test('two equal sums of one day with different names both count', () => {
+  const sum = (what: string) => ({ what, cents: 3000, day: '2026-05-02', page: null })
+  const page = dossierOf(
+    data({
+      documents: [
+        { name: 'a.pdf', addedAt: 1, facts: facts({ kind: 'receipt', sums: [sum('Pedaggio')] }) },
+        { name: 'b.pdf', addedAt: 2, facts: facts({ kind: 'receipt', sums: [sum('Lavaggio')] }) }
+      ]
+    }),
+    [],
+    NOW
+  )
+  assert.equal(page.spent.cents, 6000)
 })
 
 test('letters and contacts come from the chats of the project', () => {

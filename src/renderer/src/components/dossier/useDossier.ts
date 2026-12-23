@@ -59,11 +59,10 @@ export function useDossier(project: Notebook) {
       setReading({ name, at: index + 1, total: unread.length })
       const done = await api.learn(project.id, name).catch(() => null)
       if (done) setData({ documents: done.documents, deadlines: done.deadlines })
-      // One that is gone does not stop the others.
-      if (!done || (done.problem && done.problem !== 'gone')) {
-        setProblem(done?.problem ?? 'model')
-        break
-      }
+      if (done && !done.problem) continue
+      setProblem(done?.problem ?? 'model')
+      // One that is gone, or that cannot be read, does not stop the others.
+      if (done?.problem !== 'gone' && done?.problem !== 'unread') break
     }
     going.current = false
     setReading(null)

@@ -8,7 +8,7 @@ import { documentBudget, partSize, splitIntoParts } from '../shared/documentPart
 import { DOCUMENT_NAME_MAX, DOSSIER_PARTS_MAX, DOSSIER_TIMEOUT_MS } from '../shared/limits'
 import type { ProjectDocument } from '../shared/projectDocuments'
 import type { Settings } from '../shared/types'
-import { oneLine } from '../shared/validate'
+import { isText, oneLine } from '../shared/validate'
 import { replyInProgress } from './chat'
 import { externalDestination } from './computerFiles'
 import { listedDeadlines } from './deadlinesWindow'
@@ -41,8 +41,12 @@ function dossierData(projectIdValue: unknown): DossierData {
   }
 }
 
-/** Asks the model about one document. @returns its facts, or null when the model does not answer */
-async function read({ text }: ProjectDocument, settings: Settings, model: string): Promise<DocumentFacts | null> {
+/** Asks the model about one document. @returns its facts, or why there are none */
+async function read(
+  { text }: ProjectDocument,
+  settings: Settings,
+  model: string
+): Promise<DocumentFacts | DossierProblem> {
   const parts = splitIntoParts(text, partSize(documentBudget(settings.numCtx))).slice(0, DOSSIER_PARTS_MAX)
   const found: DocumentFacts[] = []
   for (const part of parts) {
@@ -54,12 +58,14 @@ async function read({ text }: ProjectDocument, settings: Settings, model: string
       AbortSignal.timeout(DOSSIER_TIMEOUT_MS),
       FACTS_SCHEMA
     ).catch(() => '')
-    // Nothing at all is a model that is off; words that are no JSON are a document it cannot read.
-    if (!raw.trim()) return null
+    // Nothing at all is a model that is off.
+    if (!raw.trim()) return 'model'
     const facts = factsRead(raw, text)
-    if (facts) found.push(facts)
+    // ! Half a document kept as read would leave its spending out, and nobody would know.
+    if (!facts) return 'unread'
+    found.push(facts)
   }
-  return found.length ? joinedFacts(found) : { kind: 'other', days: [], sums: [], people: [] }
+  return joinedFacts(found)
 }
 
 /**
@@ -83,7 +89,7 @@ async function learn(projectIdValue: unknown, nameValue: unknown): Promise<Dossi
     const model = settings.quaderni.find(({ id }) => id === projectId)?.model || settings.defaultModel
     if (await externalDestination(model)) return 'online'
     const facts = await read(document, settings, model)
-    if (!facts) return 'model'
+    if (isText(facts)) return facts
     // ! Looked at again after the wait: the document may have been removed, or replaced by a new version.
     if (isLocked()) return 'gone'
     const now = projectDocuments(projectId)

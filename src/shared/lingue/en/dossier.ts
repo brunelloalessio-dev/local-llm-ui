@@ -41,6 +41,7 @@ export const dossier: Testi['dossier'] = {
     online: 'The model of the project is online: the documents stay here and it does not read them.',
     busy: 'The model is answering in a chat. Try again in a moment.',
     model: 'The model does not answer. Check that it is on and try again.',
+    unread: 'One document was not read well: try again. Until then its spending does not count.',
     gone: 'That document is gone, or has changed.'
   },
   onComputer: 'Deadlines and spending are shown in the Fioca window on the computer.',

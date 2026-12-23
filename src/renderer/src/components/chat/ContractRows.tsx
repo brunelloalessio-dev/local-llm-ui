@@ -33,7 +33,7 @@ export function ContractRows({
           <dd key={index} className="mt-1">
             <p>{row.says}</p>
             <p className="mt-0.5 text-xs text-white/70">
-              «{row.quote}»{' '}
+              {row.quote && `«${row.quote}» `}
               {open && row.sure && (
                 <button
                   type="button"

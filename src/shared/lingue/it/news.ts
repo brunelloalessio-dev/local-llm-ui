@@ -7,6 +7,27 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '3.5.0',
+      lines: [
+        {
+          icon: 'scan',
+          text: 'Fotografa una carta: con la macchina fotografica accanto al + Fioca dice cos’è, entro quando e cosa fare.'
+        },
+        {
+          icon: 'search',
+          text: 'Sotto un contratto allegato, Controlla il contratto: durata, disdetta, penali e costi, con la loro pagina.'
+        },
+        {
+          icon: 'steps',
+          text: 'Nei puntini di un progetto c’è il Fascicolo: scadenze, spese e contatti in una pagina che si stampa.'
+        },
+        {
+          icon: 'bell',
+          text: 'Importi e date delle foto si leggono due volte: se non tornano sono in ambra, e tocchi quello giusto.'
+        }
+      ]
+    },
+    {
       v: '3.3.0',
       lines: [
         {

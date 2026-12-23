@@ -91,6 +91,8 @@ test('a letter says by when and what to do, and goes in a project only with a cl
   await expect(window.getByText('Ecco la risposta.')).toBeVisible()
   // The model knows the paper, without seeing the photo again.
   expect(ollama.contexts.at(-1)).toContain('Convocazione da Condominio Via Verdi 8')
+  // ! Marked as a reading of documents: with an online model it would be taken away.
+  expect(ollama.contexts.at(-1)).toMatch(/Convocazione da Condominio[^{]*"tool_name":"cerca_documenti"/)
   expect(ollama.asked.at(-1)?.images).toBe(0)
 })
 

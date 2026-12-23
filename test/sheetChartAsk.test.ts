@@ -6,10 +6,10 @@ import { sameBars, sheetAskArgs, sheetAskSchema, withoutWritten, writtenChart } 
 
 const BLOCK = '```grafico\n{"tipo":"barre","dati":[{"nome":"Cibo","valore":19},{"nome":"Auto","valore":50}]}\n```'
 
-const written = (names: string[]): Chart => ({
+const written = (names: string[], value = 2): Chart => ({
   kind: 'barre',
   title: '',
-  points: names.map((name) => ({ name, value: 1 }))
+  points: names.map((name) => ({ name, value }))
 })
 const drawn = (names: string[]): SheetChart => ({
   kind: 'barre',
@@ -57,4 +57,13 @@ test('the chart of the sheet takes the place only of one with the same bars', ()
     assert.ok(sameBars(written(months), drawn(['2026-11', '2026-12'])))
   assert.ok(!sameBars(written(['Gennaio', 'Febbraio']), drawn(['2026-11', '2026-12'])))
   assert.ok(!sameBars(written(['Nord', 'Sud', 'Centro']), drawn(['2026-11', '2026-12'])))
+})
+
+test('the same names with no value in common are a chart of something else', () => {
+  // The income beside the spending, or the temperatures of the same months.
+  assert.ok(!sameBars(written(['Novembre', 'Dicembre'], 14), drawn(['2026-11', '2026-12'])))
+  // One right sum is enough: the others are what the sheet puts right. The sign is often dropped.
+  const mixed = written(['Cibo', 'Auto'], -2)
+  mixed.points[1].value = 99
+  assert.ok(sameBars(mixed, drawn(['Cibo', 'Auto'])))
 })

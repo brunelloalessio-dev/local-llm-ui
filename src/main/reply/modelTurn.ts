@@ -429,7 +429,8 @@ function saveAnswer(live: Live, result: StreamResult): void {
   live.conversation.transcript.push({
     role: 'assistant',
     content: withoutPlanText(result.content),
-    thinking: result.thinking || undefined
+    thinking: result.thinking || undefined,
+    ...(result.reads && { tool_name: result.reads })
   })
   const fullChars = charCount(live.conversation.transcript)
   compactPages(live.conversation.transcript)

@@ -138,14 +138,21 @@ function inSheet(rows: string[][]): { date: FoundDate; kind: DeadlineKind; what:
 /** Which kind says more, when a document names the same day twice. */
 const WEIGHT: DeadlineKind[] = ['cancel', 'warranty', 'payment', 'renewal', 'expiry']
 
+/** What stands before the words of a photographed paper in its document. ! Stored with it: it does not change. */
+export const PAPER_WORDS = 'Testo della foto:'
+
 /**
  * The deadlines of a document that are still to come.
  *
- * @param doc - the document, with its text
+ * ! Of a photographed paper only what is above its words counts: there is the day the person confirmed, while the words
+ * still hold the one that was read, maybe wrong.
+ *
+ * @param paper - the document, with its text
  * @param now - today
  * @returns them, from the nearest; each day once
  */
-export function documentDeadlines(doc: ProjectDocument, now: Date): Deadline[] {
+export function documentDeadlines(paper: ProjectDocument, now: Date): Deadline[] {
+  const doc = { ...paper, text: paper.text.split(`\n\n${PAPER_WORDS}\n`)[0] }
   const today = keyOf(now)
   const last = keyOf(new Date(now.getFullYear(), now.getMonth() + DEADLINES_AHEAD_MONTHS, now.getDate()))
   const name = paperName(doc.name)

@@ -44,6 +44,8 @@ export type StreamTiming = { tokens: number; genMs: number; loadMs: number }
 /** A finished streamed answer. */
 export type StreamResult = {
   content: string
+  /** Set on an answer made of private readings: the tool they count as, so that they never go to an online model. */
+  reads?: string
   thinking: string
   toolCalls: OllamaToolCall[]
   /** Tokens of question and answer, if the server counts them. */

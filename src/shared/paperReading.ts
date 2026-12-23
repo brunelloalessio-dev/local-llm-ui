@@ -22,12 +22,14 @@ function kept(cents?: number[], day?: string[]): { doubts?: Doubts } {
  * @param facts - what the model read
  * @param pages - the lines the Mac read, or null where it does not (Windows)
  * @param again - what the model read the second time, when there are no lines
+ * @param now - today
  * @returns the facts with the day and the sum to show, where the day is on the photo, and the doubts
  */
 export function checkedFacts(
   facts: PaperFacts,
   pages: PaperLine[][] | null,
-  again: NumbersRead | null
+  again: NumbersRead | null,
+  now = new Date()
 ): PaperFacts & { photo: number; box?: PhotoBox; doubts?: Doubts } {
   if (!pages) {
     // With no second look there is one reading only, and it is said.
@@ -36,7 +38,7 @@ export function checkedFacts(
     return { ...facts, cents: cents.value, day: day.value ?? '', photo: 0, ...kept(cents.doubt, day.doubt) }
   }
   const text = linesText(pages)
-  const place = facts.day ? whereDay(pages, facts.day, facts.words) : null
+  const place = facts.day ? whereDay(pages, facts.day, facts.words, now) : null
   const cents = settle(
     facts.cents === null ? null : billTotal(text),
     facts.cents,

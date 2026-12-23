@@ -57,18 +57,24 @@ export const linesText = (pages: PaperLine[][]): string =>
     .trim()
 
 /**
- * Whether a text names a day, also without its year: «entro il 15 gennaio».
+ * Whether a text names a day. Without its year («entro il 15 gennaio») it counts only when the caller says today, and
+ * only for the next such day: the year is then the model's, and any other would be a guess.
  *
  * @param text - some words of a paper
  * @param day - `yyyy-MM-dd`
+ * @param now - today, to take a day without its year; missing where a day must be written whole
  * @returns true when it is there. With another year beside it, it is another day
  */
-export function namesDay(text: string, day: string): boolean {
+export function namesDay(text: string, day: string, now?: Date): boolean {
   const [year, month, date] = day.split('-').map(Number)
   // «15-01-2027» is written with dashes too.
   const plain = text.replace(/\b(\d{1,2})-(\d{1,2})-(\d{4}|\d{2})\b/g, '$1/$2/$3')
   const dates = datesWritten(plain)
   if (dates.some((found) => found.year === year && found.month === month - 1 && found.day === date)) return true
+  if (!now) return false
+  const wanted = new Date(year, month - 1, date)
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  if (wanted < today || wanted >= new Date(now.getFullYear() + 1, now.getMonth(), now.getDate())) return false
   const names = Object.keys(MONTH_INDEX).filter((name) => MONTH_INDEX[name] === month - 1)
   const bare = new RegExp(
     `(?<![\\d/.])0?${date}(?:\\s?[°º])?(?:\\s+(?:${names.join('|')})(?!\\s+\\d{4})(?!\\p{L})|/0?${month}(?![\\d/.]))`,
@@ -90,21 +96,23 @@ function around([ax, ay, aw, ah]: PhotoBox, [bx, by, bw, bh]: PhotoBox): PhotoBo
  * @param pages - the lines of each photo
  * @param day - `yyyy-MM-dd`
  * @param words - the words of the paper about it, as the model copied them
+ * @param now - today, for a date without its year
  * @returns the photo and the place, or null when it is not written there
  */
 export function whereDay(
   pages: PaperLine[][],
   day: string,
-  words: string
+  words: string,
+  now: Date
 ): { photo: number; box: PhotoBox; line: string } | null {
   const about = new Set(words.toLowerCase().match(/\p{L}{4,}/gu) ?? [])
   const alike = (line: string) =>
     (line.toLowerCase().match(/\p{L}{4,}/gu) ?? []).filter((word) => about.has(word)).length
   const found = pages.flatMap((lines, photo) =>
     lines.flatMap((line, index) => {
-      if (namesDay(line.text, day)) return [{ photo, box: line.box, line: line.text }]
+      if (namesDay(line.text, day, now)) return [{ photo, box: line.box, line: line.text }]
       const next = lines[index + 1]
-      return next && !namesDay(next.text, day) && namesDay(`${line.text} ${next.text}`, day)
+      return next && !namesDay(next.text, day, now) && namesDay(`${line.text} ${next.text}`, day, now)
         ? [{ photo, box: around(line.box, next.box), line: `${line.text} ${next.text}` }]
         : []
     })

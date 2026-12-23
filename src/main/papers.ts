@@ -22,13 +22,18 @@ type Outcome = { ok: boolean; errore?: string }
 /** Reminders being written, by message: a second click waits for the first. */
 const writing = new Set<string>()
 
-/** Changes the card of a message, if it is still there. */
+/**
+ * Changes the card of a message, if it is still there.
+ *
+ * @param conversationId - the chat
+ * @param messageId - the answer with the card
+ * @param part - what changes, with the doubts that are left
+ */
 function change(conversationId: string, messageId: string, part: Partial<PaperCard>): void {
   const conversation = getConversation(conversationId)
   const message = conversation?.messages.find((item) => item.id === messageId)
   if (!conversation || !message?.paper) return
-  // The numbers were looked at by the person: there is no doubt left.
-  const { doubts: _settled, ...card } = message.paper
+  const { doubts: _before, ...card } = message.paper
   message.paper = { ...card, ...part }
   saveConversation(conversation)
 }
@@ -37,7 +42,8 @@ function change(conversationId: string, messageId: string, part: Partial<PaperCa
 const factsOf = ({ kind, name, day, cents }: PaperCard): DocumentFacts => ({
   kind,
   days: day ? [{ what: name || computerTexts().paper.title, day, page: null }] : [],
-  sums: cents ? [{ what: name, cents, day, page: null }] : [],
+  // A letter may name a sum that is owed to the person, or that nobody has paid: only a bill is spending.
+  sums: kind === 'bill' && cents ? [{ what: name, cents, day, page: null }] : [],
   people: []
 })
 
@@ -110,7 +116,9 @@ export async function decidePaper(
   writing.add(messageId)
   try {
     const { ok, errore, reminded } = await remind(corrected, value.before)
-    if (ok) change(conversationId, messageId, { ...numbers, reminded })
+    // ! A reminder confirms only its day: a sum still in doubt stays in doubt.
+    const left = card.doubts?.cents && { cents: card.doubts.cents }
+    if (ok) change(conversationId, messageId, { day: numbers.day, reminded, ...(left && { doubts: left }) })
     return { ok, errore }
   } finally {
     writing.delete(messageId)

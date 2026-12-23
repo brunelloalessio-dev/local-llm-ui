@@ -6,6 +6,27 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '3.5.0',
+      lines: [
+        {
+          icon: 'scan',
+          text: 'Photograph a paper: with the camera beside the + Fioca says what it is, by when and what to do.'
+        },
+        {
+          icon: 'search',
+          text: 'Under an attached contract, Check the contract: length, cancelling, penalties and costs, with their page.'
+        },
+        {
+          icon: 'steps',
+          text: 'In the dots of a project there is the Dossier: deadlines, spending and contacts on one page you can print.'
+        },
+        {
+          icon: 'bell',
+          text: 'Amounts and dates in photos are read twice: where they differ they are amber, and you tap the right one.'
+        }
+      ]
+    },
+    {
       v: '3.3.0',
       lines: [
         {

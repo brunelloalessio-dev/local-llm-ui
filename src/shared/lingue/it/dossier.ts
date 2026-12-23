@@ -52,6 +52,7 @@ export const dossier = {
     online: 'Il modello del progetto è online: i documenti restano qui e non li legge.',
     busy: 'Il modello sta rispondendo in una chat. Riprova tra poco.',
     model: 'Il modello non risponde. Controlla che sia acceso e riprova.',
+    unread: 'Un documento non si è letto bene: riprova. Finché manca, le sue spese non contano.',
     gone: 'Quel documento non c’è più, o è cambiato.'
   } as Record<DossierProblem, string>,
   onComputer: 'Scadenze e spese si vedono nella finestra di Fioca sul computer.',

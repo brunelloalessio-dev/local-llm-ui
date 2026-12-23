@@ -14,6 +14,7 @@ import { documentActionOf } from '../../shared/documentAction'
 import { partSize, splitIntoParts } from '../../shared/documentParts'
 import { CONTRACT_TIMEOUT_MS, PROJECT_DOCUMENT_CHARS } from '../../shared/limits'
 import { fold } from '../../shared/memorySearch'
+import { DOCUMENT_SEARCH_TOOL } from '../../shared/projectDocuments'
 import { quoteFinder } from '../../shared/quoteCheck'
 import type { Settings } from '../../shared/types'
 import { computerTexts } from '../language'
@@ -116,5 +117,7 @@ export async function answerContract(live: Live): Promise<StreamResult | null> {
   draft.content = computerTexts().contract.answer(rows.length > 0)
   // A long document never went in whole: what was found in it is in the answer.
   if (live.inParts) live.userTurn.content = `${live.shortRequest}\n\nDocumento «${contract.name}»: letto a parti.`
-  return { content: contractForModel(draft.contract), thinking: '', toolCalls: [] }
+  // ! The words of a document of the project never go to a model that is not on this computer.
+  const reads = contract.project ? DOCUMENT_SEARCH_TOOL : undefined
+  return { content: contractForModel(draft.contract), thinking: '', toolCalls: [], reads }
 }

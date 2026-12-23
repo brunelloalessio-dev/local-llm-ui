@@ -18,7 +18,7 @@ export type DossierDocument = { name: string; addedAt: number; facts?: DocumentF
 export type DossierData = { documents: DossierDocument[]; deadlines: Deadline[] }
 
 /** Why a document could not be read. */
-export type DossierProblem = 'online' | 'busy' | 'model' | 'gone'
+export type DossierProblem = 'online' | 'busy' | 'model' | 'unread' | 'gone'
 
 export type DossierApi = {
   dossier?: {
@@ -65,6 +65,12 @@ const ORDER: (FactKind | 'unread')[] = ['policy', 'contract', 'bill', 'receipt',
 
 const pad = (value: number): string => String(value).padStart(2, '0')
 const keyOf = (date: Date): string => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+
+/** Days of a policy that do not say until when it is good, and those that do. */
+const NOT_COVER =
+  /\brat[ae]\b|\bpremio\b|\bpagament|\bpagare\b|\brevisione\b|\bdisdetta\b|\btagliando\b|\bbollo\b|\bpayment\b|\binstal/i
+const COVER =
+  /\bassicura|\bcopertura\b|\bpolizza\b|\bscad|\bcontratto\b|\bfine\b|\bvalid|\bdurata\b|\brc\b|\binsur|\bcover|\bexpir|\bends?\b/i
 
 /** Words that name nothing: with one of these the document says better what it is. */
 const VAGUE =
@@ -133,20 +139,24 @@ export function dossierOf(data: DossierData, chats: Conversation[], now: Date): 
   const days = daysOf(data)
   const kindOf = new Map(data.documents.map(({ name, facts }) => [name, facts?.kind ?? ('unread' as const)]))
   // A last day to cancel, or to pay, is not how long a policy is good.
-  const covers = COVERS.map((of) =>
-    days
+  const covers = COVERS.map((of) => {
+    const some = days
       .filter((one) => kindOf.get(one.document) === of && one.kind !== 'cancel' && one.kind !== 'payment')
+      .filter((one) => !NOT_COVER.test(one.what))
       .map((one) => ({ one, of }))
-  ).find((some) => some.length)
+    const said = some.filter(({ one }) => one.kind === 'expiry' || one.kind === 'renewal' || COVER.test(one.what))
+    return said.length ? said : some
+  }).find((some) => some.length)
   const latest = covers?.reduce((last, item) => (item.one.day > last.one.day ? item : last))
   const coming = days.filter(({ day }) => day >= today).sort((a, b) => a.day.localeCompare(b.day))
   const past = days.filter(({ day }) => day < today).sort((a, b) => b.day.localeCompare(a.day))
-  // The same receipt may be there twice, as a photo and as a file.
+  // The same receipt may be there twice, as a photo and as a file. ! With another name it stays: two equal sums of one
+  // day may both be true, and one too many on the page is seen, one that is missing is not.
   const sums = once(
     data.documents.flatMap(({ name, facts }) =>
       (facts?.sums ?? []).map((sum) => ({ ...sum, what: nameFor(sum.what, name), document: name }))
     ),
-    ({ cents, day, document }) => (day ? `${cents} ${day}` : `${cents} ${document}`)
+    ({ cents, day, document, what }) => `${cents} ${day || document} ${what.toLowerCase()}`
   ).sort((a, b) => b.day.localeCompare(a.day))
   /** What was spent in a year, up to today: a bill still to pay is not money gone. */
   const spentIn = (year: number) => sums.filter(({ day }) => day.startsWith(`${year}-`) && day <= today)

@@ -82,13 +82,15 @@ export function contractRows(raw: string, find: ReturnType<typeof quoteFinder>):
   } catch {
     return null
   }
-  if (!isObject(data)) return null
+  // ! An answer without its five lists says nothing: taken for empty ones, the card would say «non c’è».
+  if (!isObject(data) || Object.keys(CONTRACT_KINDS).some((word) => !Array.isArray(data[word]))) return null
   return Object.entries(CONTRACT_KINDS).flatMap(([word, kind]) =>
-    (Array.isArray(data[word]) ? data[word] : []).slice(0, CONTRACT_ROWS_EACH).flatMap((item: unknown) => {
+    (data[word] as unknown[]).slice(0, CONTRACT_ROWS_EACH).flatMap((item: unknown) => {
       if (!isObject(item)) return []
       const says = oneLine(item.dice, CONTRACT_SAYS_MAX)
       const quote = oneLine(item.parole, CONTRACT_QUOTE_MAX)
-      if (!says || !quote) return []
+      // Said without its words it is kept, as not sure: thrown away, it would become a «non c’è».
+      if (!says) return []
       const place = find(quote)
       const written = figuresOf(quote)
       // A number said and not in the words copied is the model's: with no figure there, they are spelt in letters.
@@ -100,7 +102,7 @@ export function contractRows(raw: string, find: ReturnType<typeof quoteFinder>):
 
 /** The same words, to know that two parts found the same thing. */
 const same = (a: ContractRow, b: ContractRow): boolean =>
-  a.kind === b.kind && a.quote.toLowerCase().slice(0, 60) === b.quote.toLowerCase().slice(0, 60)
+  a.kind === b.kind && (a.quote || a.says).toLowerCase().slice(0, 60) === (b.quote || b.says).toLowerCase().slice(0, 60)
 
 /**
  * Puts together what was found in every part of a contract.
@@ -153,7 +155,7 @@ export const contractForModel = (check: ContractCheck): string =>
       const rows = check.rows.filter((one) => one.kind === kind)
       const said = rows.map(
         ({ says, quote, page, sure }) =>
-          `${says} («${quote}»${page === null ? '' : ` [pagina ${page}]`}${sure ? '' : ', da controllare'})`
+          `${says} (${quote ? `«${quote}»` : 'senza la frase'}${page === null ? '' : ` [pagina ${page}]`}${sure ? '' : ', da controllare'})`
       )
       return `- ${NAMES[kind]}: ${said.join('; ') || (check.partial ? 'non trovato nella parte letta' : 'non c’è')}`
     })

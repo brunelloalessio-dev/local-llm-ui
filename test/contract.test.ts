@@ -47,7 +47,7 @@ test('words, or numbers, that are not in the contract are never given as sure', 
       durata: [{ dice: '12 mesi', parole: 'dura dodici mesi dal' }],
       disdetta: [{ dice: '90 giorni prima', parole: 'almeno 60 giorni prima della scadenza' }],
       penali: [{ dice: 'Due mensilità', parole: 'una penale pari a due mensilità' }],
-      costi: [{ dice: '', parole: 'x' }, 'niente']
+      costi: [{ dice: '', parole: 'x' }, 'niente', { dice: 'Attivazione 50 euro' }]
     }),
     find
   )
@@ -56,10 +56,13 @@ test('words, or numbers, that are not in the contract are never given as sure', 
     [
       ['length', 1, true],
       ['cancel', 3, false],
-      ['penalty', null, false]
+      ['penalty', null, false],
+      // Said without its words: kept, to be checked.
+      ['hidden', null, false]
     ]
   )
-  assert.equal(contractRows('non so', find), null)
+  // ! Without its lists an answer is no answer: it must not become five times «non c’è».
+  for (const wrong of ['non so', '{}', '{"durata":"12 mesi"}']) assert.equal(contractRows(wrong, find), null)
 })
 
 test('the card: each thing once, the last day to cancel, and what is missing is said for what it is', () => {

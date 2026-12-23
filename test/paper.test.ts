@@ -70,18 +70,30 @@ test('a day is found on the paper however it is written, and never one of anothe
     'entro il 15 gennaio',
     '15-01-2027'
   ])
-    assert.ok(namesDay(text, '2027-01-15'), text)
+    assert.ok(namesDay(text, '2027-01-15', NOW), text)
   for (const text of ['15 gennaio 2026', 'il 5 gennaio 2027', '115 gennaio', '15/11/2027', 'art. 15'])
-    assert.ok(!namesDay(text, '2027-01-15'), text)
+    assert.ok(!namesDay(text, '2027-01-15', NOW), text)
+})
+
+test('without its year a day is only the next one, and a guessed year is in doubt', () => {
+  assert.ok(!namesDay('entro il 15 gennaio', '2028-01-15', NOW))
+  assert.ok(!namesDay('entro il 15 gennaio', '2026-01-15', NOW))
+  // Where it must be written whole, as in a dossier, «3/4» proves nothing.
+  assert.ok(!namesDay('foglio 15/1 di 20', '2027-01-15'))
+  const page = [line('Pagare entro il 15 gennaio', 0.5)]
+  assert.equal(checkedFacts({ ...FACTS, day: '2027-01-15', cents: null }, [page], null, NOW).doubts, undefined)
+  assert.deepEqual(checkedFacts({ ...FACTS, day: '2028-01-15', cents: null }, [page], null, NOW).doubts, {
+    day: ['2028-01-15']
+  })
 })
 
 test('the place of a date is the line with the words around it, also when it goes on in the next one', () => {
   const pages = [[line('Torino, 15 gennaio 2027', 0.1), line('delega firmata entro il 15 gennaio 2027', 0.5)]]
-  assert.equal(whereDay(pages, '2027-01-15', 'consegnare la delega entro il 15 gennaio')?.box[1], 0.5)
-  const split = whereDay([[], [line('entro il 15', 0.2), line('gennaio 2027', 0.24)]], '2027-01-15', '')
+  assert.equal(whereDay(pages, '2027-01-15', 'consegnare la delega entro il 15 gennaio', NOW)?.box[1], 0.5)
+  const split = whereDay([[], [line('entro il 15', 0.2), line('gennaio 2027', 0.24)]], '2027-01-15', '', NOW)
   assert.equal(split?.photo, 1)
   assert.ok(Math.abs((split?.box[3] ?? 0) - 0.07) < 1e-9)
-  assert.equal(whereDay(pages, '2027-01-16', ''), null)
+  assert.equal(whereDay(pages, '2027-01-16', '', NOW), null)
 })
 
 test('what the helper prints is checked', () => {
@@ -103,7 +115,7 @@ test('two readings that agree give a sure number, the others both values', () =>
 })
 
 test('a bill: the Mac confirms day and sum, or they are in doubt', () => {
-  const sure = checkedFacts(FACTS, [PAGE], null)
+  const sure = checkedFacts(FACTS, [PAGE], null, NOW)
   assert.equal(sure.doubts, undefined)
   assert.equal(sure.box?.[1], 0.5)
   assert.deepEqual(checkedFacts({ ...FACTS, cents: 8142 }, [PAGE], null).doubts, { cents: [8742, 8142] })
@@ -138,6 +150,16 @@ test('the document it becomes is found among the deadlines, on the day that was 
     )
   }
   assert.ok(!paperText({ ...FACTS, day: '', cents: null, kind: 'letter', text: '' }).includes('Scadenza'))
+})
+
+test('a day corrected by hand is the only one among the deadlines', () => {
+  const text = paperText({ ...FACTS, day: '2027-01-17', kind: 'letter', text: 'Scadenza 15/01/2027' })
+  const days = (of: string) => documentDeadlines({ id: 'a', name: 'Lettera', text: of, addedAt: 0 }, NOW)
+  assert.deepEqual(
+    days(text).map(({ day }) => day),
+    ['2027-01-17']
+  )
+  assert.deepEqual(days(paperText({ ...FACTS, day: '', kind: 'letter', text: 'Scadenza 15/01/2027' })), [])
 })
 
 test('a saved card and a click are checked', () => {

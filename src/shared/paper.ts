@@ -6,6 +6,7 @@
 import { CARD_SHAPES } from './cardRepair'
 import { doubtsFrom, type Doubts } from './doubleReading'
 import { centsText, readAmount } from './expenses'
+import { PAPER_WORDS } from './deadlines'
 import { PAPER_NAME_MAX, PAPER_SAYS_MAX, PAPER_TEXT_MAX } from './limits'
 import { photoBoxFrom, type PhotoBox } from './paperLines'
 import { boundedText, cutText, isObject, oneLine, realDay } from './validate'
@@ -191,7 +192,7 @@ export function paperText(card: PaperFacts & Pick<PaperCard, 'kind' | 'text'>): 
     day && (kind === 'bill' ? `Da pagare entro il ${paperDay(day)}.` : `Scadenza: ${paperDay(day)}.`),
     cents !== null && `Importo: ${centsText(cents)} euro.`
   ]
-  return [head.filter(Boolean).join(' '), says, todo, text.trim() && `Testo della foto:\n${text.trim()}`]
+  return [head.filter(Boolean).join(' '), says, todo, text.trim() && `${PAPER_WORDS}\n${text.trim()}`]
     .filter(Boolean)
     .join('\n\n')
 }
