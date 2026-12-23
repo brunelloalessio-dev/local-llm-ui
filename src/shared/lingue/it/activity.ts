@@ -25,6 +25,7 @@ export const activity = {
   searchedMemory: (query: string) => `Ho cercato nelle chat: ${query}`,
   mendingCard: 'Sistemo la scheda…',
   readingContract: 'Leggo il contratto…',
+  preparing: 'Preparo tutto…',
   readingMinutes: 'Leggo la riunione…',
   readingPaper: 'Leggo la carta…',
   unknownTool: 'Strumento sconosciuto…',

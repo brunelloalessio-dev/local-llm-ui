@@ -3,6 +3,7 @@ import type { TraceName } from './traceName'
 import type { RecurringSpending } from './recurring'
 import type { SheetChart } from './sheetChart'
 import type { ContractCheck } from './contract'
+import type { Bundle } from './bundle'
 import type { Minutes } from './minutes'
 import type { PaperCard } from './paper'
 import type { PhotoTable } from './photoTable'
@@ -135,6 +136,8 @@ export type UiMessage = {
   contract?: ContractCheck
   /** A letter or a bill photographed: what it says, by when and what to do. */
   paper?: PaperCard
+  /** Everything a request needs, to confirm with one click, and what became of each thing. */
+  bundle?: Bundle
   /** What a meeting decided and left to do. */
   minutes?: Minutes
   /** An exercise photographed, with its hints: the result stays hidden until it is asked for. */

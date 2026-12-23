@@ -80,6 +80,7 @@ export const cardWaiting = (message: UiMessage): boolean =>
 const CARDS = [
   'automazione',
   'bills',
+  'bundle',
   'calendarEvent',
   'choice',
   'codeRun',

@@ -2,7 +2,7 @@
 
 [Guide](../guide.md) › Calendar, automations and reminders. [In italiano](../../guida/calendario.md)
 
-**On this page:** [This week and today](#this-week-and-today) · [The morning sheet](#the-morning-sheet) · [The Calendar](#the-calendar) · [Timers](#timers) · [Automations](#automations) · [The digest](#the-digest) · [Telegram](#telegram)
+**On this page:** [This week and today](#this-week-and-today) · [The morning sheet](#the-morning-sheet) · [The Calendar](#the-calendar) · [Do it all](#do-it-all) · [Timers](#timers) · [Automations](#automations) · [The digest](#the-digest) · [Telegram](#telegram)
 
 ## This week and today
 
@@ -67,6 +67,12 @@ With the **Read reminders** switch (off to begin with, only on the computer) you
 On Windows, in the same place, there is **Calendar address**: the private one from Google or Outlook. It stays on this computer, encrypted, and does not go out to the phone. The model reads the appointments from there, with the same rules (no online model; with **Web** on it asks first). **Propose events** shows the same card: **Open the file** opens a file to add to the calendar, and Fioca does not write by itself. Reminders stay on the Mac.
 
 Repeating appointments are read also when they are “the last Friday of the month”, “the 15th and the last day of the month” “the last working day” (of the month, the week or the year), “the 20th Monday of the year” or a week of the year, with days added by hand and with changes “from this one on”.
+
+## Do it all
+
+Write “Plan Luca’s birthday party on Saturday 9 January from 16 to 19 at home”: Fioca prepares one card with the event, a few reminders, the list and a message to copy. Tap a row to correct it, untick what you do not want, then **Do these**. Nothing happens before the click. If something does not work, its row says why and **Try again** does only that one.
+
+The message is only copied: you send it. Fioca does not buy, book or pay. Without a day in the request, it prepares only the list and the message. The event and the reminders need the Calendar switched on; on Windows they open as calendar files.
 
 ## Timers
 

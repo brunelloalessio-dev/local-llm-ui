@@ -702,3 +702,4 @@ export * from './limitsPapers'
 /** «Do it all»: how many actions on one card, and the characters of the message to copy. */
 export const BUNDLE_ACTIONS_MAX = 12
 export const BUNDLE_MESSAGE_MAX = 2_000
+export const BUNDLE_TIMEOUT_MS = 240_000

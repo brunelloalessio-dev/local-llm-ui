@@ -2,7 +2,7 @@
 
 [Guida](../guida.md) › Calendario, automazioni e promemoria. [In English](../en/guide/calendar.md)
 
-**In questa pagina:** [Questa settimana e oggi](#questa-settimana-e-oggi) · [Il foglio del mattino](#il-foglio-del-mattino) · [Il Calendario](#il-calendario) · [Timer](#timer) · [Automazioni](#automazioni) · [Il digest](#il-digest) · [Telegram](#telegram)
+**In questa pagina:** [Questa settimana e oggi](#questa-settimana-e-oggi) · [Il foglio del mattino](#il-foglio-del-mattino) · [Il Calendario](#il-calendario) · [Fai tutto](#fai-tutto) · [Timer](#timer) · [Automazioni](#automazioni) · [Il digest](#il-digest) · [Telegram](#telegram)
 
 ## Questa settimana e oggi
 
@@ -62,6 +62,12 @@ Lo stesso interruttore (ora «Proponi eventi e promemoria») vale per «ricordam
 Su Windows, nello stesso posto, c’è **Indirizzo del calendario**: quello privato di Google o Outlook. Resta su questo computer, cifrato, e non esce verso il telefono. Il modello legge gli appuntamenti da lì, con le stesse regole (niente modello online; con **Web** acceso prima chiede). **Proponi eventi** mostra la stessa scheda: **Apri il file** apre un file da aggiungere al calendario, e Fioca non scrive da sola. I promemoria restano sul Mac.
 
 Gli appuntamenti che si ripetono si leggono anche quando sono «l'ultimo venerdì del mese», «il 15 e l'ultimo del mese», «l'ultimo giorno lavorativo» (del mese, della settimana o dell'anno), «il ventesimo lunedì dell'anno» o una settimana dell'anno, con i giorni aggiunti a mano e con i cambi «da questo in poi».
+
+## Fai tutto
+
+Scrivi «Organizza la festa di Luca sabato 9 gennaio dalle 16 alle 19 a casa»: Fioca prepara una scheda sola con l’evento, qualche promemoria, la lista e un messaggio da copiare. Tocca una riga per correggerla, togli la spunta a quello che non vuoi, poi **Fai queste**. Prima del clic non succede niente. Se una cosa non riesce, la riga dice perché e **Riprova** rifà solo quella.
+
+Il messaggio si copia e basta: lo mandi tu. Fioca non compra, non prenota e non paga. Se non scrivi il giorno, prepara solo lista e messaggio. Per evento e promemoria il Calendario deve essere acceso; su Windows si aprono come file del calendario.
 
 ## Timer
 

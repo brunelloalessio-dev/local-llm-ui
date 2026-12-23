@@ -11,6 +11,7 @@ import { CodeRunCard } from './CodeRunCard'
 import { PatchCard } from './PatchCard'
 import { GuideCard } from './GuideCard'
 import { PdfCard } from './PdfCard'
+import { BundleCard } from './BundleCard'
 import { RevisionCard } from './RevisionCard'
 import { WritingCard } from '../writing/WritingCard'
 import { StudyCardsCard } from './StudyCardsCard'
@@ -97,6 +98,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.paper && <PaperBlock card={message.paper} />}
         {!streaming && message.photoTable && <PhotoTableCard table={message.photoTable} />}
         {!streaming && message.exercise && <ExerciseCard exercise={message.exercise} />}
+        {!streaming && message.bundle && <BundleCard bundle={message.bundle} />}
         {!streaming && message.minutes && <MinutesCard card={message.minutes} />}
         {!streaming && message.contract && <ContractCard check={message.contract} />}
         {!streaming && message.recurring && <RecurringCard found={message.recurring} />}

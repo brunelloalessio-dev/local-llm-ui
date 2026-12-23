@@ -1,4 +1,5 @@
 // What the interface asks of the computer for the cards under an answer. Part of `LumeApi`.
+import type { BundlePick } from './bundle'
 import type { Purchase } from './warranty'
 import type { ReminderAsked } from './answerReminder'
 import type { MinutesDecision } from './minutes'
@@ -70,6 +71,8 @@ export type CardApi = {
   decidiCarta: (conversationId: string, messageId: string, decision: PaperDecision) => Promise<AutomationResult>
   /** The card of a meeting: puts its ticked tasks in the list, or in the Reminders some days before. */
   decidiVerbale: (conversationId: string, messageId: string, decision: MinutesDecision) => Promise<AutomationResult>
+  /** The card of «Do it all»: does the ticked things, with their corrections; none drops the card. */
+  decidiTutto: (conversationId: string, messageId: string, decision: BundlePick[]) => Promise<AutomationResult>
   /** Adds the reminder shown under an answer. Called only by the click on «Add». */
   ricordaRisposta: (
     conversationId: string,

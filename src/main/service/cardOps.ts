@@ -1,4 +1,5 @@
 import { remindAnswer } from '../answerReminder'
+import { decideBundle } from '../bundleDecision'
 import { decideMinutes } from '../minutesDecision'
 import { decidePaper } from '../papers'
 import { decideWarranty } from '../warranties'
@@ -42,6 +43,16 @@ const paperCards = (): Partial<Record<OperationName, Handler>> => ({
 
   decidiVerbale: async (body, caller) => {
     const done = await decideMinutes(
+      boundedText(body.conversationId, 80),
+      boundedText(body.messageId, 80),
+      body.decision,
+      automationsLocked(caller) ? onlyWithCode() : ''
+    )
+    return { ...done, state: snapshot(caller) }
+  },
+
+  decidiTutto: async (body, caller) => {
+    const done = await decideBundle(
       boundedText(body.conversationId, 80),
       boundedText(body.messageId, 80),
       body.decision,

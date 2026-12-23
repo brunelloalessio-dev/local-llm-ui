@@ -4,7 +4,7 @@ import type { UiMessage } from '../../shared/types'
 
 type Cards = Pick<
   UiMessage,
-  'listProposal' | 'warranty' | 'bills' | 'paper' | 'contract' | 'photoTable' | 'minutes' | 'exercise'
+  'listProposal' | 'warranty' | 'bills' | 'paper' | 'contract' | 'photoTable' | 'minutes' | 'exercise' | 'bundle'
 >
 
 /** The cards of the last turn taken back in each chat, with the message they answered. For this run only. */
@@ -20,9 +20,21 @@ const taken = new Map<string, Cards & { text: string; photo?: string }>()
  */
 export function noteCards(chatId: string, text: string, answers: UiMessage[], photo?: string): void {
   const last = answers.filter((message) => message.role === 'assistant').at(-1)
-  const { listProposal, warranty, bills, paper, contract, photoTable, minutes, exercise } = last ?? {}
-  if (listProposal || warranty || bills || paper || contract || photoTable || minutes || exercise)
-    taken.set(chatId, { text, photo, listProposal, warranty, bills, paper, contract, photoTable, minutes, exercise })
+  const { listProposal, warranty, bills, paper, contract, photoTable, minutes, exercise, bundle } = last ?? {}
+  if (listProposal || warranty || bills || paper || contract || photoTable || minutes || exercise || bundle)
+    taken.set(chatId, {
+      text,
+      photo,
+      listProposal,
+      warranty,
+      bills,
+      paper,
+      contract,
+      photoTable,
+      minutes,
+      exercise,
+      bundle
+    })
   else taken.delete(chatId)
 }
 
@@ -37,6 +49,6 @@ export function noteCards(chatId: string, text: string, answers: UiMessage[], ph
 export function cardsOfBefore(chatId: string, text: string, photo?: string): Cards {
   const found = taken.get(chatId)
   if (found?.text.trim() !== text.trim() || found.photo !== photo) return {}
-  const { listProposal, warranty, bills, paper, contract, photoTable, minutes, exercise } = found
-  return { listProposal, warranty, bills, paper, contract, photoTable, minutes, exercise }
+  const { listProposal, warranty, bills, paper, contract, photoTable, minutes, exercise, bundle } = found
+  return { listProposal, warranty, bills, paper, contract, photoTable, minutes, exercise, bundle }
 }

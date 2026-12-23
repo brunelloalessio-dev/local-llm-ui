@@ -28,6 +28,7 @@ In quest'ordine, fermandosi al primo sì:
 | Foglio modificabile da righe di celle | `openSheet` in `components/sheet/sheetStore.ts` (react-data-grid); da un allegato `shared/sheetOpen.ts` |
 | Un testo da scrivere, con titoli ed elenchi | `openWriting` in `components/writing/writingStore.ts`; il formato è `shared/writing.ts`, le modifiche da decidere `shared/writingDiff.ts` |
 | Un Word con titoli ed elenchi veri | `shared/office/writingDocx.ts`; il PDF `shared/writingPrint.ts` |
+| Più azioni con un clic solo, ognuna con la sua spunta | `chat/BundleCard.tsx` e `main/bundleDecision.ts` |
 | Salvare mentre si scrive, in ordine | `keptSaver` in `components/sheet/keptSaver.ts` |
 | Chiudere un foglio dal basso con l'uscita animata | `useLeaveSheet` in `common/leaveSheet.ts` |
 | Word ed Excel letti a testo | `shared/office/` (`.docx`, `.xlsx`, grafici); vecchi `.doc` e `.xls` con `main/oldOffice.ts`, in un thread a parte |
