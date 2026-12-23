@@ -24,6 +24,8 @@ export function PagedText({ text, page }: { text: string; page?: number | null }
       <section
         key={index}
         ref={here ? cited : undefined}
+        data-page={chapters ? undefined : (part.page ?? undefined)}
+        data-chapter={chapters ? (part.page ?? undefined) : undefined}
         className={`mx-auto mb-3 max-w-2xl rounded-lg px-3 py-2 ${here ? 'bg-white/5' : ''}`}
       >
         {part.page !== null && (

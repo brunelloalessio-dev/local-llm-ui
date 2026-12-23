@@ -4,6 +4,9 @@ import { FITTED, panBy, zoomAt } from '../../../../shared/zoom'
 /** How much one tick of the wheel or of the trackpad pinch zooms. */
 const WHEEL_STEP = 0.01
 
+/** Whether a pointer is on a word of a PDF page, which is selected rather than dragged. */
+const onWord = (target: EventTarget): boolean => target instanceof Element && target.closest('.pdf-words span') !== null
+
 /**
  * Pinch, drag, wheel and double click on a stage. A trackpad pinch arrives as a wheel with Ctrl.
  *
@@ -66,13 +69,16 @@ export function useZoom() {
     handlers: {
       ref: stage,
       onPointerDown: (event: ReactPointerEvent) => {
+        // A drag that starts on a word selects it instead of moving the page.
+        if (onWord(event.target)) return
         event.currentTarget.setPointerCapture(event.pointerId)
         fingers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
       },
       onPointerMove,
       onPointerUp: lift,
       onPointerCancel: lift,
-      onDoubleClick: (event: { clientX: number; clientY: number }) => {
+      onDoubleClick: (event: { clientX: number; clientY: number; target: EventTarget }) => {
+        if (onWord(event.target)) return
         const at = fromCentre(event.clientX, event.clientY)
         setZoom((current) => (current.scale > 1 ? FITTED : zoomAt(current, 2.5, at)))
       }

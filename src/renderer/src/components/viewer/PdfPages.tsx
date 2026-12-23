@@ -8,6 +8,7 @@ import { PagedText } from './PagedText'
 import { SearchedText } from './SearchedText'
 import { useOpenPdf } from './useOpenPdf'
 import { usePdfFind } from './usePdfFind'
+import { usePdfTextLayer } from './usePdfTextLayer'
 
 /** Longest side a page is drawn at: sharp enough to zoom in. */
 const PAGE_SIDE = 2200
@@ -30,7 +31,8 @@ export function PdfPages({ data, startPage, doc }: { data: Uint8Array; startPage
   const canvas = useRef<HTMLCanvasElement>(null)
   const { chat, pdfPassword } = useLanguage().testi
   const labels = chat.viewer
-  const found = usePdfFind({ pdf, page, setPage, read }, canvas)
+  const { layer, shown, picture } = usePdfTextLayer(pdf, page, canvas)
+  usePdfFind({ pdf, page, setPage, read }, shown)
 
   useEffect(() => {
     if (!pdf) return
@@ -70,8 +72,9 @@ export function PdfPages({ data, startPage, doc }: { data: Uint8Array; startPage
     <>
       <ZoomStage key={page}>
         <canvas ref={canvas} className="max-h-full max-w-full" />
-        <div ref={found} className="pdf-words" aria-hidden="true" />
+        <div ref={layer} className="pdf-words" data-quotable data-page={page} aria-hidden="true" />
       </ZoomStage>
+      {picture && <p className="px-4 pt-2 text-center text-xs text-white/70">{labels.pictureOnly}</p>}
       {pdf && pdf.numPages > 1 && (
         <div className="flex items-center justify-center gap-3 py-2 text-sm">
           <Hint text={labels.previous}>

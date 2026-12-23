@@ -248,6 +248,14 @@
   mix-blend-mode: multiply;
 }
 
+/* Each word can be selected, to ask about it: the box itself lets the drag through to the page. */
+.pdf-words span {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+  pointer-events: auto;
+}
+
 .pdf-words span::highlight(document-found-now) {
   color: transparent;
 }

@@ -7,6 +7,7 @@ import { useOpenChat } from '../chat/conversation'
 import { OpenAsSheet } from './OpenAsSheet'
 import { PagedText } from './PagedText'
 import { PdfPages } from './PdfPages'
+import { AskPassage } from './AskPassage'
 import { DocumentFind } from './DocumentFind'
 import { SearchedText } from './SearchedText'
 import { SpokenText } from './SpokenText'
@@ -69,17 +70,22 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
               {spoken ? (
                 <SpokenText place={place} />
               ) : (
-                <SearchedText>
-                  {/\.epub$/i.test(doc.nome) ? (
-                    <PagedText text={doc.testo} page={place.page} />
-                  ) : (
-                    <p className="selezionabile mx-auto max-w-2xl whitespace-pre-wrap text-sm leading-6">{doc.testo}</p>
-                  )}
-                </SearchedText>
+                <div data-quotable>
+                  <SearchedText>
+                    {/\.epub$/i.test(doc.nome) || /^\[pagina \d/m.test(doc.testo) ? (
+                      <PagedText text={doc.testo} page={place.page} />
+                    ) : (
+                      <p className="selezionabile mx-auto max-w-2xl whitespace-pre-wrap text-sm leading-6">
+                        {doc.testo}
+                      </p>
+                    )}
+                  </SearchedText>
+                </div>
               )}
             </div>
           )
         )}
+        {!spoken && <AskPassage name={doc.nome} onClose={onClose} />}
       </ViewerFrame>
     </DocumentFind>
   )

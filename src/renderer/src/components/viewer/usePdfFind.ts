@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { TextLayer, type PDFDocumentProxy, type PDFPageProxy } from 'pdfjs-dist'
+import { useEffect, useMemo, useState } from 'react'
+import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
 import { textPages } from '../../../../shared/documentCitations'
 import { findAll, type TextMatch } from '../../../../shared/findText'
 import { FIND_MATCHES_MAX } from '../../../../shared/limits'
 import { markFound, useFindHere } from './useDocumentFind'
+import type { PageLayer } from './usePdfTextLayer'
 
 type Content = Awaited<ReturnType<PDFPageProxy['getTextContent']>>
 /** The words of a page as one text, and where each piece pdf.js gives starts in it. */
@@ -56,12 +57,10 @@ export type ShownPdf = { pdf: PDFDocumentProxy | null; page: number; setPage: (p
  * Finds words in a PDF: it counts them on every page, turns to the page of the one shown and colours it there.
  *
  * @param shown - the PDF
- * @param canvas - where its page is drawn
- * @returns the box to put over the page, for the colours
+ * @param shown - the words laid over the page on screen, from `usePdfTextLayer`
  */
-export function usePdfFind({ pdf, page, setPage, read }: ShownPdf, canvas: RefObject<HTMLCanvasElement | null>) {
+export function usePdfFind({ pdf, page, setPage, read }: ShownPdf, shown: PageLayer | null) {
   const { query, current, setTotal } = useFindHere()
-  const layer = useRef<HTMLDivElement>(null)
   const [pages, setPages] = useState<PageWords[] | null>(null)
   const searching = query !== ''
 
@@ -98,43 +97,14 @@ export function usePdfFind({ pdf, page, setPage, read }: ShownPdf, canvas: RefOb
   }, [pageNow, now, setPage])
 
   useEffect(() => {
-    const target = layer.current
-    const drawn = canvas.current
     const words = pages?.[page - 1]
     const here = matches.filter((match) => match.page === page)
-    if (!pdf || !target || !drawn || !words?.content || !here.length) return
-    let gone = false
-    let boxes: TextLayer | null = null
-    /** Lays the box over the page as large as it is on the screen now. */
-    const fit = (width: number) => {
-      target.style.left = `${drawn.offsetLeft}px`
-      target.style.top = `${drawn.offsetTop}px`
-      target.style.setProperty('--total-scale-factor', String(drawn.clientWidth / width))
-    }
-    let resized: ResizeObserver | null = null
-    void pdf.getPage(page).then(async (proxy) => {
-      if (gone || !words.content) return
-      const viewport = proxy.getViewport({ scale: 1 })
-      resized = new ResizeObserver(() => fit(viewport.width))
-      resized.observe(drawn)
-      fit(viewport.width)
-      boxes = new TextLayer({ textContentSource: words.content, container: target, viewport })
-      await boxes.render()
-      if (gone) return
-      const ranges = here.map((match) => rangeOf(match.at, words, boxes!.textDivs))
-      markFound(
-        ranges.filter((range) => range !== null),
-        ranges[here.indexOf(now)] ?? undefined
-      )
-    })
-    return () => {
-      gone = true
-      resized?.disconnect()
-      boxes?.cancel()
-      target.replaceChildren()
-      markFound([])
-    }
-  }, [pdf, page, pages, matches, now, canvas])
-
-  return layer
+    if (!words?.content || shown?.page !== page || !here.length) return
+    const ranges = here.map((match) => rangeOf(match.at, words, shown.boxes))
+    markFound(
+      ranges.filter((range) => range !== null),
+      ranges[here.indexOf(now)] ?? undefined
+    )
+    return () => markFound([])
+  }, [shown, page, pages, matches, now])
 }

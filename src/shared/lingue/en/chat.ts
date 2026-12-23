@@ -275,6 +275,10 @@ export const chat: typeof model = {
     gone: 'The file is no longer where it was.',
     textOnly: 'This is the text Fioca read from the file.',
     broken: 'I cannot draw this PDF.',
+    pictureOnly: 'This page is a picture: there is no text to select.',
+    askPlaceholder: 'Ask about this…',
+    askSend: 'Ask',
+    dropPassage: 'Drop the sentence',
     /** @param page The page a citation names. */
     pageShort: (page: number) => `p. ${page}`,
     chapterShort: (chapter: number) => `ch. ${chapter}`,

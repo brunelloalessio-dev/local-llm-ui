@@ -316,6 +316,10 @@ export const chat = {
     gone: 'Il file non è più dov’era.',
     textOnly: 'Questo è il testo che Fioca ha letto dal file.',
     broken: 'Non riesco a disegnare questo PDF.',
+    pictureOnly: 'Questa pagina è un’immagine: non c’è testo da selezionare.',
+    askPlaceholder: 'Chiedi su questo…',
+    askSend: 'Chiedi',
+    dropPassage: 'Togli la frase',
     /** @param page The page a citation names. */
     pageShort: (page: number) => `p. ${page}`,
     chapterShort: (chapter: number) => `cap. ${chapter}`,
