@@ -6,6 +6,7 @@ import { ReadingSheet } from './ReadingSheet'
 import { SidePanel } from './SidePanel'
 import { SideSheet } from './SideSheet'
 import { RevisionPanel } from './RevisionPanel'
+import { WritingPanel } from '../writing/WritingPanel'
 import { RevisionPanelContext } from './revisionOpen'
 
 /**
@@ -24,6 +25,7 @@ export function RevisionLayout({ children }: { children: ReactNode }) {
         <RevisionPanel />
         <DecisionsPanel />
         <ComparePanel />
+        <WritingPanel />
         <SidePanel />
         <SideSheet />
         <ReadingSheet />

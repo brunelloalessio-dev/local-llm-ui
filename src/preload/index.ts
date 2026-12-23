@@ -63,10 +63,10 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   exportMarkdown: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:export', defaultName, content),
   dragOut: (name: string, content: string | Uint8Array): void => ipcRenderer.send('drag:out', name, content),
-  exportDocx: (defaultName: string, content: string): Promise<ExportResult> =>
-    ipcRenderer.invoke('dialog:exportDocx', defaultName, content),
-  exportPdf: (defaultName: string, content: string): Promise<ExportResult> =>
-    ipcRenderer.invoke('dialog:exportPdf', defaultName, content),
+  exportDocx: (defaultName: string, content: string, as?: 'writing'): Promise<ExportResult> =>
+    ipcRenderer.invoke('dialog:exportDocx', defaultName, content, as),
+  exportPdf: (defaultName: string, content: string, as?: 'writing'): Promise<ExportResult> =>
+    ipcRenderer.invoke('dialog:exportPdf', defaultName, content, as),
   shareChat: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('share:chat', defaultName, content),
   originals: {

@@ -4,6 +4,8 @@ import { attachmentsOf } from '../../shared/attachments'
 import { REVISION_TOOL, revisionFromArgs } from '../../shared/revision'
 import type { Conversation, OllamaToolCall, UiMessage } from '../../shared/types'
 import type { ToolDef } from '../ollama'
+import { isText } from '../../shared/validate'
+import { proposeWriting } from '../writing'
 
 /** The function offered together with the other tools of a chat. */
 export const REVISION_TOOLS: ToolDef[] = [
@@ -60,7 +62,9 @@ export function textToRevise(conversation: Conversation): { name: string; text: 
  */
 export function everHadTextToRevise(conversation: Conversation): boolean {
   return conversation.messages.some(
-    (item) => item.role === 'user' && (attachmentsOf(item).length > 0 || item.content.length >= PASTED_MIN)
+    (item) =>
+      item.role === 'user' &&
+      (attachmentsOf(item).length > 0 || item.content.length >= PASTED_MIN || item.writing !== undefined)
   )
 }
 
@@ -75,8 +79,18 @@ export function everHadTextToRevise(conversation: Conversation): boolean {
 export function runRevisionCall(call: OllamaToolCall, context: { conversation: Conversation; draft: UiMessage }): true {
   const { conversation, draft } = context
   const source = textToRevise(conversation)
+  // The text open beside the chat comes first: a document sent with it is what to write it from.
+  const beside = [...conversation.messages].reverse().find((item) => item.role === 'user')?.writing
   let answer: string
-  if (draft.revision) answer = 'C’è già una revisione in questa risposta: ne propone una alla volta.'
+  if (beside) {
+    const made = draft.writing
+      ? 'C’è già una proposta in questa risposta'
+      : proposeWriting(conversation, beside.id, call.function.arguments?.testo)
+    if (!isText(made)) draft.writing = made
+    answer = isText(made)
+      ? `Non riuscito: ${made}.`
+      : 'Modifiche mostrate all’utente nel testo aperto, da accettare una per una. Scrivi una frase su cosa hai proposto: non ripetere il testo.'
+  } else if (draft.revision) answer = 'C’è già una revisione in questa risposta: ne propone una alla volta.'
   else if (!source)
     answer =
       'Non riuscito: in quest’ultimo messaggio non c’è un testo nuovo da rivedere. Chiedi all’utente di allegarlo o incollarlo di nuovo.'

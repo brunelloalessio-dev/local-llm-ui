@@ -52,6 +52,7 @@ export const computer: Testi['computer'] = {
     reply: 'Export the answer',
     replyFile: 'answer',
     chat: 'Export the chat',
+    writing: 'Save the text',
     chatFile: 'chat',
     pdfFailed: 'I cannot create the PDF.',
     pdfCut: 'The chat is longer: the PDF stops here.',

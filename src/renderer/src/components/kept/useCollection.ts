@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeptEntry, KeptThing } from '../../../../shared/kept'
 import { useLanguage } from '../../language'
-import { takeWantedKept } from './keptStore'
+import { showKept, takeWantedKept } from './keptStore'
+import { openWriting } from '../writing/writingStore'
 import { openKeptSheet, useOpenSheet } from '../sheet/sheetStore'
 
 /**
@@ -45,7 +46,11 @@ export function useCollection() {
     setProblem(thing === undefined ? words.failed : thing ? '' : words.gone)
     if (thing?.kind === 'sheet' && thing.grid)
       openKeptSheet(thing.id, thing.name, { grid: thing.grid, doubts: thing.doubts })
-    else if (thing) setShown(thing)
+    else if (thing?.writing) {
+      // It opens beside the chat, not over it.
+      showKept(false)
+      openWriting(thing.id)
+    } else if (thing) setShown(thing)
   }
   const first = useRef(open)
   useEffect(() => {

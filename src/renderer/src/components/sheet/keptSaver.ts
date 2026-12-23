@@ -17,7 +17,7 @@ const RETRY_MS = 4000
  * @param options.onProblem - told when the last change is not saved, and when it is again
  * @param options.pause - waited after a change, in milliseconds
  * @param options.retry - waited before trying again
- * @returns `change` takes the newest cells, `flush` sends them without waiting
+ * @returns `change` takes the newest cells, `flush` sends them without waiting, and resolves when the computer has answered
  */
 export function keptSaver<Cells>(
   start: Cells,
@@ -30,6 +30,7 @@ export function keptSaver<Cells>(
   let sending = false
   let troubled = false
   let tries = 0
+  let running = Promise.resolve()
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const say = (problem: boolean) => {
@@ -41,10 +42,13 @@ export function keptSaver<Cells>(
     timer = setTimeout(() => void push(), ms)
   }
 
+  /** Sends the newest cells, or waits for those already on their way: they are followed by the newest. */
+  const push = (): Promise<void> => (sending ? running : (running = sendAll()))
+
   /** Sends the newest cells, then again if they changed meanwhile. */
-  async function push(): Promise<void> {
+  async function sendAll(): Promise<void> {
     clearTimeout(timer)
-    if (sending || wanted === settled) return
+    if (wanted === settled) return
     const cells = wanted
     sending = true
     const result = await send(cells).catch(() => null)
@@ -54,7 +58,7 @@ export function keptSaver<Cells>(
       // Refused is an answer too: the same cells would be refused again.
       settled = cells
       tries = 0
-      if (wanted !== settled) await push()
+      if (wanted !== settled) await sendAll()
     } else if ((tries += 1) < KEPT_TRIES_MAX) wait(retry)
   }
 
@@ -65,6 +69,8 @@ export function keptSaver<Cells>(
       tries = 0
       wait(pause)
     },
-    flush: () => void push()
+    flush: push,
+    /** Whether the computer has everything. */
+    idle: () => !sending && wanted === settled
   }
 }

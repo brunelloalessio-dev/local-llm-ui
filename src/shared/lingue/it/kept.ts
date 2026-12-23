@@ -2,13 +2,13 @@
 export const kept = {
   menu: 'Raccolta',
   title: 'Raccolta',
-  subtitle: 'Fogli, tabelle e grafici che hai tenuto.',
-  none: 'Ancora niente. Il tasto «Tieni» di un foglio, di una tabella o di un grafico li mette qui.',
+  subtitle: 'Testi, fogli, tabelle e grafici che hai tenuto.',
+  none: 'Ancora niente. Il tasto «Tieni» di un foglio, di una tabella o di un grafico li mette qui, e i testi scritti con Fioca ci arrivano da soli.',
   all: 'Tutto',
-  kinds: { sheet: 'Fogli', table: 'Tabelle', chart: 'Grafici' },
-  one: { sheet: 'Foglio', table: 'Tabella', chart: 'Grafico' },
+  kinds: { text: 'Testi', sheet: 'Fogli', table: 'Tabelle', chart: 'Grafici' },
+  one: { text: 'Testo', sheet: 'Foglio', table: 'Tabella', chart: 'Grafico' },
   /** Names given when there is nothing better. */
-  nameless: { sheet: 'Foglio', table: 'Tabella', chart: 'Grafico' },
+  nameless: { text: 'Testo senza titolo', sheet: 'Foglio', table: 'Tabella', chart: 'Grafico' },
   /** @param chat The title of the chat it comes from. */
   from: (chat: string) => `dalla chat «${chat}»`,
   keep: 'Tieni',

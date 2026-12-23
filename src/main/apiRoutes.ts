@@ -16,6 +16,7 @@ const MAX_BODY: Partial<Record<OperationName, number>> = {
   importaArchivio: 32_000_000,
   tieni: KEPT_BODY_MAX,
   salvaTenuta: KEPT_BODY_MAX,
+  salvaTesto: KEPT_BODY_MAX,
   aggiungiFotoDocumento: OCR_BATCH * OCR_IMAGE_MAX,
   // Base64 takes four letters for three bytes.
   trascriviVocale: Math.ceil(VOICE_NOTE_MAX / 3) * 4 + 1000

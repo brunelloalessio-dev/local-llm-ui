@@ -2,7 +2,7 @@
 
 [Guide](../guide.md) › Writing and reading the answers. [In italiano](../../guida/chat.md)
 
-**On this page:** [Asking well with a small model](#asking-well-with-a-small-model) · [Writing](#writing) · [Exact sums, dates and checks](#exact-sums-dates-and-checks) · [The answers](#the-answers) · [More chats together](#more-chats-together) · [Tables, charts and drawings](#tables-charts-and-drawings)
+**On this page:** [Asking well with a small model](#asking-well-with-a-small-model) · [Writing](#writing) · [Exact sums, dates and checks](#exact-sums-dates-and-checks) · [The answers](#the-answers) · [Write with Fioca](#write-with-fioca) · [More chats together](#more-chats-together) · [Tables, charts and drawings](#tables-charts-and-drawings)
 
 ## Asking well with a small model
 
@@ -93,6 +93,24 @@ When a fact is missing and the possible answers are few (a unit, a language, whi
 
 **Sharing a chat from the Mac.** In the menu under an answer, **Send with AirDrop…** opens the Mac's share menu with the chat as a PDF.
 
+## Write with Fioca
+
+From the **+** of the message box, or from ⌘K (Ctrl+K), **Write with Fioca** opens a text beside the chat. You write in it, with **Bold**, **Italic**, **Title** (and small title), lists with dots and with numbers.
+
+Ask in the chat («write me a letter to the building manager», «make the opening kinder», «go on») and Fioca proposes changes inside the text: what goes out is struck through in red, what comes in is green. Each has ✓ and ✗, and there are **Accept all** and **Reject all**. Nothing enters without a click, and undo works on decisions too. If you keep writing while it answers, your words win.
+
+The text saves by itself and stays in the [Collection](#collection); it is named after its first line, until you rename it. **Word** and **PDF** save a file with real titles and lists, only from the window of the computer (Mac and Windows); changes not decided yet stay out of the file.
+
+The limits:
+
+- no tables, images or page layout;
+- while a text is open, Fioca reads it with every message you send from that window;
+- with an online model the text goes to that service, and the line under the text says so;
+- past about 30,000 characters you can write, but Fioca cannot revise it;
+- on a phone, or a window narrower than 900 px, you read and accept or reject changes, but do not write;
+- it is not there in temporary chats;
+- if the same text changes on two screens at once, the second goes on in a copy, so nothing is lost.
+
 ## More chats together
 
 ### Apri a lato
@@ -132,4 +150,4 @@ Between the values of a formula both `;` and the comma work: `=SOMMA(A1;2)` and 
 
 ### Collection
 
-**Keep**, on a table, on a chart (the icon next to the one that copies) or at the top of a sheet, puts it in the **Collection**, which opens from the left bar, on the phone too. On top you choose what to see: everything, only sheets, tables or charts. A kept sheet saves itself while you change it and opens again as it was, formulas included; a table or a chart opens as in the answer. The dots rename it or take it out. It stays even if the chat is deleted, goes into the copies, and is encrypted if you encrypt the chats. There is room for 200 things.
+**Keep**, on a table, on a chart (the icon next to the one that copies) or at the top of a sheet, puts it in the **Collection**, which opens from the left bar, on the phone too. The texts of [Write with Fioca](#write-with-fioca) arrive there by themselves. On top you choose what to see: everything, only texts, sheets, tables or charts. A kept sheet saves itself while you change it and opens again as it was, formulas included; a table or a chart opens as in the answer. The dots rename it or take it out. It stays even if the chat is deleted, goes into the copies, and is encrypted if you encrypt the chats. There is room for 200 things.

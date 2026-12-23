@@ -17,6 +17,7 @@ import { rewriteNote } from '../../shared/rewrite'
 import { computerTexts } from '../language'
 import { modelIsLoaded, ollamaStatus } from '../ollama'
 import { timeNow } from '../prompts'
+import { writingNote } from '../writing'
 import { getPrompts, getSettings, saveConversation } from '../store'
 import { photoBase64, requestDocuments, requestVersions, titleFrom } from './request'
 
@@ -85,6 +86,15 @@ export function prepareTurn(
       text,
       [...documents, ...attachedBefore].map(({ nome }) => nome)
     )
+  // Where the model has no tool to change it, the open text would only be read for nothing.
+  const beside =
+    request.writingId &&
+    request.mode === 'chat' &&
+    !request.rewrite &&
+    !conversation.automatic &&
+    !conversation.temporary
+      ? writingNote(conversation, request.writingId)
+      : null
   const note =
     codeNote +
     patchNote +
@@ -93,7 +103,8 @@ export function prepareTurn(
     hintOf(request, conversation, text, Boolean(procedure)) +
     (request.mode === 'chat' && !request.rewrite
       ? (voiceReply ? VOICE_REPLY_NOTE : '') + quotesNote(documents) + recurringNote(documents) + menuNote(text)
-      : '')
+      : '') +
+    (beside?.note ?? '')
   const body = [text, ...documents.map((doc) => `Documento «${doc.nome}»:\n${doc.testo}`)].filter(Boolean).join('\n\n')
   const bare = body || (photos[0] ? computerTexts().computer.onYourBehalf.photo : '')
   // ! Without the note: the follow-up suggestions are drawn from the user's words, not from the old answer.
@@ -113,7 +124,8 @@ export function prepareTurn(
     content: text,
     ...withPhotos(sentPhotos),
     ...withAttachments(withHeldVoice(withTakenBack(conversation.id, documents))),
-    ...(procedure ? { procedure: { id: procedure.id, nome: procedure.nome } } : {})
+    ...(procedure ? { procedure: { id: procedure.id, nome: procedure.nome } } : {}),
+    ...(beside && { writing: beside.mark })
   }
   const draft: UiMessage = {
     id: request.assistantId,

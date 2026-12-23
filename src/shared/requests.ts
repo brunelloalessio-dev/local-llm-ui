@@ -76,6 +76,7 @@ export function chatRequest(value: unknown): ChatStart | null {
     // The rest of each version is cleaned by whoever answers.
     versioni: Array.isArray(replyVersions) ? (replyVersions.filter(isObject) as ReplyVersion[]) : undefined,
     rewrite: receivedRewrite(value.rewrite),
+    writingId: boundedText(value.writingId, 80) || undefined,
     procedureId: boundedText(value.procedureId, PROCEDURE_ID_MAX) || undefined
   }
 }

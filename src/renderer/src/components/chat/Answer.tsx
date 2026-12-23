@@ -12,6 +12,7 @@ import { PatchCard } from './PatchCard'
 import { GuideCard } from './GuideCard'
 import { PdfCard } from './PdfCard'
 import { RevisionCard } from './RevisionCard'
+import { WritingCard } from '../writing/WritingCard'
 import { StudyCardsCard } from './StudyCardsCard'
 import { BillsCard } from './BillsCard'
 import { BranchNote } from './BranchNote'
@@ -90,6 +91,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.patch && <PatchCard message={message} />}
         {!streaming && message.pdf && <PdfCard message={message} />}
         {!streaming && message.revision && <RevisionCard message={message} />}
+        {!streaming && message.writing && <WritingCard writing={message.writing} />}
         {!streaming && message.bills && <BillsCard found={message.bills} />}
         {!streaming && <WarrantyCard />}
         {!streaming && message.paper && <PaperBlock card={message.paper} />}

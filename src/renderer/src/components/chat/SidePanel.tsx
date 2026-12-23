@@ -3,6 +3,7 @@ import { useReadyFrame } from '../../app/appFrame'
 import { useWideScreen } from '../../app/useWideScreen'
 import { useRevisionPanel } from './revisionOpen'
 import { SideChatBody } from './SideChatBody'
+import { useOpenWriting } from '../writing/writingStore'
 
 /**
  * The panel beside the open chat, on a window at least 900 px wide: a question asked on the side, or another
@@ -16,8 +17,9 @@ export function SidePanel() {
   const wide = useWideScreen()
   const { openId } = useRevisionPanel()
   const words = useLanguage().testi.chat
-  // A revision or a comparison takes the same place: three columns would leave no room for the chat.
-  if (!wide || !side.chat || openId) return null
+  const writing = useOpenWriting()
+  // A text, a revision or a comparison takes the same place: three columns would leave no room for the chat.
+  if (!wide || !side.chat || openId || writing) return null
   return (
     <aside
       aria-label={side.kind === 'beside' ? words.besidePanel.region(side.chat.title) : words.sidePanel.title}

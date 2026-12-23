@@ -20,7 +20,7 @@ Per installarla: [Installazione](installazione.md). Per scegliere il modello: [Q
 ## Tutte le pagine
 
 - [Primi passi](guida/primi-passi.md): lingua, primo avvio, aspetto, modello, aggiornamenti.
-- [Scrivere e leggere le risposte](guida/chat.md): chiedere bene, scorciatoie, conti esatti, rifare e riscrivere, tabelle e grafici.
+- [Scrivere e leggere le risposte](guida/chat.md): chiedere bene, scorciatoie, conti esatti, rifare e riscrivere, Scrivi con Fioca, tabelle e grafici.
 - [Documenti, PDF e studio](guida/documenti.md): allegare, tradurre, confrontare, firmare, ripassare.
 - [Casa, spese e lettere](guida/casa.md): bollette, garanzie, preventivi, 730, lettere, mail, ricette, liste.
 - [Voce, vocali e riunioni](guida/voce.md): dettare, ascoltare, vocali di WhatsApp, riunioni, traduttore a due.

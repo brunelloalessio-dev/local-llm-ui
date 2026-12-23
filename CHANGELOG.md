@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Scrivi con Fioca:** dal **+** o con ⌘K, un testo accanto alla chat; Fioca propone le modifiche dentro il testo e le accetti o rifiuti tu. Resta nella Raccolta e si salva in Word o PDF (solo dalla finestra del computer). Sul telefono si legge e si decide, non si scrive.
+
 ## 3.7.0 — 2026-12-23
 
 - **Il foglio del mattino:** nella barra, **Stamattina** mette in una pagina impegni, scadenze, promemoria e cosa hanno scritto le automazioni; meteo e notizie solo se li accendi. Non dal telefono.

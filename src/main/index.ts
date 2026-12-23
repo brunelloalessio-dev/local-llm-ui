@@ -364,12 +364,12 @@ ipcMain.on('chat:stop', () => {
   stopChat()
 })
 
-ipcMain.handle('dialog:exportPdf', (event, defaultName: unknown, content: unknown) =>
-  exportChatPdf(BrowserWindow.fromWebContents(event.sender), defaultName, content)
+ipcMain.handle('dialog:exportPdf', (event, defaultName: unknown, content: unknown, as?: unknown) =>
+  exportChatPdf(BrowserWindow.fromWebContents(event.sender), defaultName, content, as === 'writing')
 )
 
-ipcMain.handle('dialog:exportDocx', (event, defaultName: unknown, content: unknown) =>
-  exportChatDocx(BrowserWindow.fromWebContents(event.sender), defaultName, content)
+ipcMain.handle('dialog:exportDocx', (event, defaultName: unknown, content: unknown, as?: unknown) =>
+  exportChatDocx(BrowserWindow.fromWebContents(event.sender), defaultName, content, as === 'writing')
 )
 
 ipcMain.handle('share:chat', (event, defaultName: unknown, content: unknown) =>

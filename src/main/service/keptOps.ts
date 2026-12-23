@@ -4,6 +4,7 @@ import { translateLine } from '../faceToFace'
 import { holdHeard } from '../storage/heldVoice'
 import { keepThing, keptEntries, keptThing, renameKept, saveKeptSheet, takeAwayKept } from '../kept'
 import { computerTexts } from '../language'
+import { saveWriting } from '../writing'
 import type { Handler } from './common'
 
 /**
@@ -28,6 +29,7 @@ export function keptOps(): Partial<Record<OperationName, Handler>> {
       const ok = saveKeptSheet(body.id, body.grid, body.doubts)
       return { ok, errore: ok ? undefined : computerTexts().kept.notSaved }
     },
+    salvaTesto: (body) => saveWriting(body),
     rinominaTenuta: (body) => {
       renameKept(body.id, body.name)
       return keptEntries()

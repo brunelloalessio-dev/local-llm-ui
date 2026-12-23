@@ -2,9 +2,10 @@ import { app, BrowserWindow, dialog, type PrintToPDFOptions } from 'electron'
 import { mkdtempSync, rmSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { chatPdfHtml, chatPdfSource } from '../shared/chatPdf'
+import { writingHtml } from '../shared/writingPrint'
 import { EXPORT_PDF_MAX } from '../shared/limits'
 import type { ExportResult } from '../shared/types'
-import { oneLine } from '../shared/validate'
+import { cutText, oneLine } from '../shared/validate'
 import { computerTexts } from './language'
 
 // An empty header: without it the footer line would print the temporary file's path.
@@ -103,6 +104,14 @@ export async function printedPdf(html: string, options: PrintToPDFOptions): Prom
 export const chatPdfBytes = (content: unknown): Promise<Buffer> =>
   printedPdf(chatPdfHtml(chatPdfSource(content, EXPORT_PDF_MAX, computerTexts().computer.save.pdfCut)), PDF_OPTIONS)
 
+/** Prints a text written with Fioca. @param content its Markdown @returns the PDF @throws when it cannot be printed */
+const writingPdf = (content: unknown): Promise<Buffer> =>
+  printedPdf(writingHtml(cutText(content, EXPORT_PDF_MAX)), {
+    printBackground: true,
+    pageSize: 'A4',
+    preferCSSPageSize: true
+  })
+
 /** The file name for a PDF made to be shared. @param name the chat's title @returns the name, ending in `.pdf` */
 export function sharedPdfName(name: unknown): string {
   return pdfName(name, computerTexts().computer.save.chatFile)
@@ -113,19 +122,21 @@ export function sharedPdfName(name: unknown): string {
  *
  * @param parent the window the dialogs belong to
  * @param defaultName the suggested file name
- * @param content the chat as Markdown
+ * @param content the chat as Markdown, or the text
+ * @param writing true for a text written with Fioca, printed like a letter
  * @returns where it was written, or cancelled, or a failure
  */
 export async function exportChatPdf(
   parent: BrowserWindow | null,
   defaultName: unknown,
-  content: unknown
+  content: unknown,
+  writing = false
 ): Promise<ExportResult> {
   const texts = computerTexts().computer.save
-  const file = await pickPdfFile(parent, pdfName(defaultName, texts.chatFile), texts.chat)
+  const file = await pickPdfFile(parent, pdfName(defaultName, texts.chatFile), writing ? texts.writing : texts.chat)
   if (!file) return { ok: false, canceled: true }
   try {
-    writeFileSync(file, await chatPdfBytes(content))
+    writeFileSync(file, writing ? await writingPdf(content) : await chatPdfBytes(content))
     return { ok: true, path: file }
   } catch {
     await pdfFailed(parent, texts.pdfFailed)

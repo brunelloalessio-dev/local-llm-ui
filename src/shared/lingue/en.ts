@@ -64,6 +64,7 @@ import { chatImport } from './en/chatImport'
 import { dataCare } from './en/dataCare'
 import { peers } from './en/peers'
 import { usage } from './en/usage'
+import { writing } from './en/writing'
 import { year } from './en/year'
 import { setup, tries } from './en/setup'
 import { access } from './en/access'
@@ -116,6 +117,7 @@ export const en: Testi = {
   meeting,
   modelDownload,
   usage,
+  writing,
   year,
   chiEntra,
   primeScelte: {

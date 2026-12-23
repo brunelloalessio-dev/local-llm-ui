@@ -1,9 +1,21 @@
-import { BookMarked, Clock, Keyboard, Languages, Library, ListChecks, Plus, Settings, Sparkles } from 'lucide-react'
+import {
+  BookMarked,
+  Clock,
+  FilePenLine,
+  Keyboard,
+  Languages,
+  Library,
+  ListChecks,
+  Plus,
+  Settings,
+  Sparkles
+} from 'lucide-react'
 import type { Testi } from '../../../../shared/lingue'
 import { showFace } from '../face/faceStore'
 import { showKept } from '../kept/keptStore'
 import { showLists } from '../lists/listsSheetStore'
 import { OPEN_SHORTCUTS_EVENT } from './ShortcutsDialog'
+import { newWriting } from '../writing/writingStore'
 import type { PaletteItem } from './paletteItems'
 
 /**
@@ -30,6 +42,13 @@ export function paletteCommands(
     ...(onAutomations
       ? [{ id: 'automations', kind: 'command' as const, label: labels.automazioni, icon: Clock, run: onAutomations }]
       : []),
+    {
+      id: 'writing',
+      kind: 'command',
+      label: testi.writing.item,
+      icon: FilePenLine,
+      run: () => void newWriting().then((problem) => problem && window.alert(problem))
+    },
     { id: 'lists', kind: 'command', label: testi.lists.menu, icon: ListChecks, run: () => showLists(true) },
     { id: 'kept', kind: 'command', label: testi.kept.menu, icon: Library, run: () => showKept(true) },
     { id: 'face', kind: 'command', label: testi.face.title, icon: Languages, run: () => showFace(true) },

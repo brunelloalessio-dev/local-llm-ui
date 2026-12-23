@@ -33,7 +33,7 @@ export function useKeptSheet(sheet: OpenSheet, cells: Cells) {
 
   // Closed, or left for another app, before the pause was over: the last change goes now.
   useEffect(() => {
-    const flush = () => latest.current?.flush()
+    const flush = () => void latest.current?.flush()
     const leave = () => document.visibilityState === 'hidden' && flush()
     document.addEventListener('visibilitychange', leave)
     window.addEventListener('pagehide', flush)

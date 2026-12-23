@@ -5,6 +5,7 @@ import { baseNotebook } from '../../../shared/notebooks'
 import { stayOn } from '../../../shared/keepActiveChat'
 import type { Conversation, Attachment, PersistedState, ReplyVersion, Rewrite } from '../../../shared/types'
 import { newId } from '../newId'
+import { writingToSend } from '../components/writing/writingStore'
 import type { SentMessage } from './conversationState'
 import { absorbNamedFiles, keptReplies, withOutgoing } from './outgoing'
 import type { ChosenProcedure, Composer } from './useComposer'
@@ -106,6 +107,7 @@ async function deliver(
       procedure
     })
   )
+  const writingId = await writingToSend()
   window.lume.startChat({
     conversationId,
     userId,
@@ -118,6 +120,7 @@ async function deliver(
     versioni: versions?.length ? versions : undefined,
     rewrite,
     procedureId: procedure?.id,
+    writingId,
     mode,
     model,
     webSearch

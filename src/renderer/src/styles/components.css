@@ -207,3 +207,33 @@
     flex-shrink: 0;
   }
 }
+
+/* The paper of a text written with Fioca: what the editor needs, which it would otherwise add to the page by itself. */
+.writing-paper .ProseMirror {
+  min-height: 50vh;
+  outline: none;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+}
+
+.writing-paper .ProseMirror > :first-child {
+  margin-top: 0;
+}
+
+.writing-paper li > p {
+  margin: 0;
+}
+
+.writing-paper ins,
+.writing-paper del {
+  text-decoration-thickness: 1px;
+}
+
+.writing-paper img.ProseMirror-separator {
+  display: inline !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}

@@ -56,6 +56,7 @@ export const computer = {
     reply: 'Esporta la risposta',
     replyFile: 'risposta',
     chat: 'Esporta la chat',
+    writing: 'Salva il testo',
     chatFile: 'chat',
     pdfFailed: 'Non riesco a creare il PDF.',
     pdfCut: 'La chat è più lunga: il PDF si ferma qui.',

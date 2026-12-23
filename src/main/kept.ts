@@ -52,10 +52,16 @@ export function keepThing(value: Record<string, unknown>): { id: string } | { er
   // ! A temporary chat leaves nothing behind: neither its title nor its id.
   const chat = found && !found.temporary ? found : null
   // The button forgets when the page is opened again: the same thing of the same chat is not kept twice.
-  const same = chat && all().find((thing) => thing.chatId === chat.id && isDeepStrictEqual(contentOf(thing), content))
+  // ! Two empty texts of the same chat are two texts.
+  const same =
+    chat &&
+    content.kind !== 'text' &&
+    all().find((thing) => thing.chatId === chat.id && isDeepStrictEqual(contentOf(thing), content))
   if (same) return { id: same.id }
   if (all().length >= KEPT_MAX) return { error: 'full' }
-  const name = oneLine(value.name, KEPT_NAME_MAX) || oneLine(chat?.title, KEPT_NAME_MAX)
+  const name =
+    // A text is named after its first line, not after the chat beside it.
+    oneLine(value.name, KEPT_NAME_MAX) || (content.kind === 'text' ? '' : oneLine(chat?.title, KEPT_NAME_MAX))
   const id = randomUUID()
   const thing = {
     id,
@@ -93,8 +99,23 @@ export function saveKeptSheet(id: unknown, cells: unknown, places?: unknown): bo
 /** Gives a kept thing another name; an empty one changes nothing. */
 export function renameKept(id: unknown, value: unknown): void {
   const name = oneLine(value, KEPT_NAME_MAX)
-  if (name) setKept(all().map((thing) => (thing.id === id ? { ...thing, name } : thing)))
+  if (name)
+    changeKept(id, (thing) => ({
+      ...thing,
+      name,
+      // A text follows its first line only until somebody names it.
+      ...(thing.writing && { writing: { ...thing.writing, named: true } })
+    }))
 }
+
+/**
+ * Changes one kept thing.
+ *
+ * @param id - the thing, not trusted; when it is gone nothing happens
+ * @param change - gives the thing as it becomes
+ */
+export const changeKept = (id: unknown, change: (thing: KeptThing) => KeptThing): void =>
+  setKept(all().map((thing) => (thing.id === id ? change(thing) : thing)))
 
 /** Takes a thing out of the collection. */
 export const takeAwayKept = (id: unknown): void => setKept(all().filter((thing) => thing.id !== id))

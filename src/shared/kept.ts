@@ -1,5 +1,5 @@
 /**
- * The collection: sheets, tables and charts a person keeps, to find them again from any device. They stay in the
+ * The collection: sheets, tables and charts a person keeps, and the texts written with Fioca, to find them again from any device. They stay in the
  * data file, with copies and encryption like the chats. Logic only, with no Electron and no DOM.
  */
 import { parseChart } from './chart'
@@ -10,12 +10,14 @@ import {
   KEPT_NAME_MAX,
   SHEET_CELL_MAX,
   SHEET_COLUMNS_MAX,
-  SHEET_ROWS_MAX
+  SHEET_ROWS_MAX,
+  WRITING_CHARS_MAX
 } from './limits'
 import { placesFrom } from './sheetMarks'
 import { isObject, isText, oneLine } from './validate'
+import type { WritingOnDisk } from './writing'
 
-export const KEPT_KINDS = ['sheet', 'table', 'chart'] as const
+export const KEPT_KINDS = ['text', 'sheet', 'table', 'chart'] as const
 export type KeptKind = (typeof KEPT_KINDS)[number]
 
 /** One kept thing. ! Stored on disk: the names do not change. */
@@ -33,6 +35,8 @@ export type KeptThing = {
   doubts?: [number, number][]
   /** The data of a chart, as the model wrote it. */
   chart?: string
+  /** A text written with Fioca, with the changes still to decide. */
+  writing?: WritingOnDisk
 }
 
 /** A kept thing in the list: without what is inside, and with the title of its chat when it is still there. */
@@ -66,15 +70,42 @@ const sizeOf = (grid: string[][]): number => grid.reduce((sum, row) => sum + row
 export const fitsKept = (grid: string[][]): boolean => sizeOf(grid) <= KEPT_CHARS_MAX
 
 /**
+ * A text sent by a page or read from disk.
+ *
+ * @param value - not trusted
+ * @returns the text, with the proposal only when it is whole; or why not
+ */
+function writingFrom(value: unknown): WritingOnDisk | { error: KeepProblem } {
+  if (!isObject(value) || !isText(value.text)) return { error: 'wrong' }
+  if (value.text.length > WRITING_CHARS_MAX) return { error: 'big' }
+  const { proposal } = value
+  const id = isObject(proposal) ? oneLine(proposal.id, 80) : ''
+  const by = oneLine(value.by, 80)
+  return {
+    text: value.text,
+    rev: Number.isSafeInteger(value.rev) ? Number(value.rev) : 0,
+    ...(by && { by }),
+    ...(value.named === true && { named: true }),
+    ...(isObject(proposal) && id && isText(proposal.base) && isText(proposal.revised)
+      ? { proposal: { id, base: proposal.base, revised: proposal.revised } }
+      : {})
+  }
+}
+
+/**
  * What is inside a kept thing, checked for its kind.
  *
- * @param value - an object with `kind` and `grid` or `chart`, not trusted
+ * @param value - an object with `kind` and `grid`, `chart` or `writing`, not trusted
  * @returns the kind and its content, or why not
  */
 export function keptContent(
   value: Record<string, unknown>
-): Pick<KeptThing, 'kind' | 'grid' | 'doubts' | 'chart'> | { error: KeepProblem } {
+): Pick<KeptThing, 'kind' | 'grid' | 'doubts' | 'chart' | 'writing'> | { error: KeepProblem } {
   const kind = KEPT_KINDS.find((known) => known === value.kind)
+  if (kind === 'text') {
+    const writing = writingFrom(value.writing)
+    return 'error' in writing ? writing : { kind, writing }
+  }
   if (kind === 'chart') {
     const good = isText(value.chart) && value.chart.length <= CHART_SOURCE_MAX && parseChart(value.chart)
     return good ? { kind, chart: value.chart as string } : { error: 'wrong' }

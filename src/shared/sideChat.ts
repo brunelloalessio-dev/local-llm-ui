@@ -96,5 +96,6 @@ const CARDS = [
   'sheetCharts',
   'studyCards',
   'timer',
-  'warranty'
+  'warranty',
+  'writing'
 ] as const satisfies (keyof UiMessage)[]

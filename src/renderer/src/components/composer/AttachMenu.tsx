@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { AppWindow, FileText, Image as ImageIcon, Languages, Plus, Smartphone } from 'lucide-react'
+import { AppWindow, FilePenLine, FileText, Image as ImageIcon, Languages, Plus, Smartphone } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { useOpenChat } from '../chat/conversation'
 import { useAttachments } from './useAttachments'
 import { Hint } from '../common/Hint'
 import { TranslateSheet } from '../translate/TranslateSheet'
 import { WindowPhotoSheet } from './WindowPhotoSheet'
+import { newWriting } from '../writing/writingStore'
+import { useWideScreen } from '../../app/useWideScreen'
 
 /**
  * The plus button: attaches a photo or documents through the system's file picker, or a picture of an open window.
@@ -16,8 +18,10 @@ import { WindowPhotoSheet } from './WindowPhotoSheet'
  * @returns the button, its menu and the two hidden file inputs
  */
 export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void }) {
-  const { casella: labels, translate } = useLanguage().testi
-  const { busy } = useOpenChat()
+  const { casella: labels, translate, writing, kept } = useLanguage().testi
+  const { busy, conversation } = useOpenChat()
+  // On a narrow window a text is read, not written; a temporary chat leaves nothing behind.
+  const canWrite = useWideScreen() && !conversation?.temporary
   const { addPhotos, addDocuments } = useAttachments(onProblem)
   // Only the Mac's window has the helper; the phone's page and Windows do not get the line.
   const canScan = Boolean(window.lume.scanFromIphone) && navigator.userAgent.includes('Mac')
@@ -100,6 +104,19 @@ export function AttachMenu({ onProblem }: { onProblem: (problem: string) => void
               <FileText size={15} />
               {labels.documento}
             </DropdownMenu.Item>
+            {canWrite && (
+              <DropdownMenu.Item
+                onSelect={() =>
+                  void newWriting(conversation?.id)
+                    .then((problem) => problem && onProblem(problem))
+                    .catch(() => onProblem(kept.failed))
+                }
+                className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-white/10"
+              >
+                <FilePenLine size={15} />
+                {writing.item}
+              </DropdownMenu.Item>
+            )}
             {window.lume.windowPhoto && (
               <DropdownMenu.Item
                 onSelect={() => setChoosing(true)}

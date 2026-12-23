@@ -27,6 +27,7 @@ import type { ReplySpeed } from './speed'
 import type { CitedPage } from './documentCitations'
 import type { ChoiceQuestion } from './choiceQuestion'
 import type { ListProposal } from './tickList'
+import type { WritingOnMessage } from './writing'
 
 /** One tool step shown above an answer: a search, a page read or a calculation. */
 export type ToolTrace = {
@@ -114,11 +115,13 @@ export type UiMessage = {
   pdf?: PdfOnMessage
   /** A revised text the model proposed in this answer, and what was decided for each change. */
   revision?: RevisionOnMessage
-  /** Study cards the model drew from a document in this answer. */
+  /** The text open beside the chat with this message, or the one this answer proposed changes to. */
+  writing?: WritingOnMessage
   /** Things the model proposed for a list to tick; they go in only with the click. */
   listProposal?: ListProposal
   /** A question the model asked with buttons; a tap sends the choice as the next message. */
   choice?: ChoiceQuestion
+  /** Study cards the model drew from a document in this answer. */
   studyCards?: StudyCard[]
   /** The charges that come back in a bank statement, found by the program. */
   recurring?: RecurringSpending

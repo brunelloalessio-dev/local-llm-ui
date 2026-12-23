@@ -552,6 +552,10 @@ export const KEPT_TRIES_MAX = 30
 /** Bytes of a request that carries a sheet: its characters can take more than one each, plus the commas. */
 export const KEPT_BODY_MAX = 2_000_000
 
+/** A text written with Fioca: its characters, and how many paragraphs against how many are compared to pair them. */
+export const WRITING_CHARS_MAX = 200_000
+export const WRITING_PAIRS_MAX = 40_000
+
 /** The most changes between two spreadsheets written in the table; the rest is only counted. */
 export const SHEET_DIFF_MAX = 60
 
@@ -694,3 +698,7 @@ export const FIND_MATCHES_MAX = 2000
 export const PDF_PASSWORD_MAX = 127
 
 export * from './limitsPapers'
+
+/** «Do it all»: how many actions on one card, and the characters of the message to copy. */
+export const BUNDLE_ACTIONS_MAX = 12
+export const BUNDLE_MESSAGE_MAX = 2_000

@@ -1,6 +1,14 @@
 import { useState } from 'react'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { ChartColumn, FileSpreadsheet, MoreHorizontal, Table2, TextCursorInput, Trash2 } from 'lucide-react'
+import {
+  ChartColumn,
+  FilePenLine,
+  FileSpreadsheet,
+  MoreHorizontal,
+  Table2,
+  TextCursorInput,
+  Trash2
+} from 'lucide-react'
 import type { KeptEntry } from '../../../../shared/kept'
 import { KEPT_NAME_MAX } from '../../../../shared/limits'
 import { useLanguage } from '../../language'
@@ -8,7 +16,7 @@ import { Hint } from '../common/Hint'
 import { MENU, MENU_ITEM } from '../sidebar/menuStyles'
 import type { Collection } from './useCollection'
 
-const ICONS = { sheet: FileSpreadsheet, table: Table2, chart: ChartColumn }
+const ICONS = { text: FilePenLine, sheet: FileSpreadsheet, table: Table2, chart: ChartColumn }
 
 /**
  * One kept thing: its name, what it is, when it changed and the chat it comes from. A tap opens it; the dots

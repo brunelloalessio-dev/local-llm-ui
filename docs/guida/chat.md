@@ -2,7 +2,7 @@
 
 [Guida](../guida.md) › Scrivere e leggere le risposte. [In English](../en/guide/chat.md)
 
-**In questa pagina:** [Chiedere bene a un modello piccolo](#chiedere-bene-a-un-modello-piccolo) · [Scrivere](#scrivere) · [Conti, date e controlli esatti](#conti-date-e-controlli-esatti) · [Le risposte](#le-risposte) · [Più chat insieme](#più-chat-insieme) · [Tabelle, grafici e disegni](#tabelle-grafici-e-disegni)
+**In questa pagina:** [Chiedere bene a un modello piccolo](#chiedere-bene-a-un-modello-piccolo) · [Scrivere](#scrivere) · [Conti, date e controlli esatti](#conti-date-e-controlli-esatti) · [Le risposte](#le-risposte) · [Scrivi con Fioca](#scrivi-con-fioca) · [Più chat insieme](#più-chat-insieme) · [Tabelle, grafici e disegni](#tabelle-grafici-e-disegni)
 
 ## Chiedere bene a un modello piccolo
 
@@ -95,6 +95,24 @@ Se per rispondere manca un dato e le risposte possibili sono poche (un'unità, u
 
 **Condividere una chat dal Mac.** Nel menu sotto una risposta, **Manda con AirDrop…** apre la condivisione del Mac con la chat in PDF.
 
+## Scrivi con Fioca
+
+Dal **+** del riquadro del messaggio, o da ⌘K (Ctrl+K), **Scrivi con Fioca** apre un testo accanto alla chat. Ci scrivi dentro, con **Grassetto**, **Corsivo**, **Titolo** (e titolo piccolo), elenco puntato e numerato.
+
+Chiedi nella chat («scrivimi una lettera al condominio», «rendi l’inizio più gentile», «continua») e Fioca propone le modifiche dentro il testo: quello che esce è barrato in rosso, quello che entra è in verde. Ognuna ha ✓ e ✗, e ci sono **Accetta tutte** e **Rifiuta tutte**. Niente entra senza un clic, e anche una scelta si può annullare. Se continui a scrivere mentre risponde, vincono le tue parole.
+
+Il testo si salva da solo e resta nella [Raccolta](#raccolta); si chiama come la sua prima riga, finché non gli dai un nome. **Word** e **PDF** salvano un file con titoli ed elenchi veri, solo dalla finestra del computer (Mac e Windows); le modifiche non ancora decise restano fuori dal file.
+
+I limiti:
+
+- niente tabelle, immagini o impaginazione;
+- con un testo aperto, Fioca lo rilegge a ogni messaggio che mandi da quella finestra;
+- con un modello online il testo va a quel servizio, e la riga sotto il testo lo dice;
+- oltre circa 30.000 caratteri si può scrivere, ma Fioca non può rivederlo;
+- sul telefono, o in una finestra più stretta di 900 px, si legge e si accettano o rifiutano le modifiche, ma non si scrive;
+- nelle chat temporanee non c'è;
+- se lo stesso testo cambia su due schermi insieme, il secondo continua in una copia: non si perde niente.
+
 ## Più chat insieme
 
 ### Apri a lato
@@ -131,4 +149,4 @@ Tra i valori di una formula va bene sia `;` sia la virgola all'inglese: `=SOMMA(
 
 ### Raccolta
 
-**Tieni**, su una tabella, su un grafico (l'icona accanto a quella per copiare) o in alto in un foglio, lo mette nella **Raccolta**, che si apre dalla barra a sinistra, anche dal telefono. In alto scegli cosa vedere: tutto, solo i fogli, le tabelle o i grafici. Un foglio tenuto si salva da solo mentre lo cambi e si riapre com'era, con le formule; una tabella o un grafico si riaprono come nella risposta. Dai puntini lo rinomini o lo togli. Resta anche se la chat si cancella, entra nelle copie ed è cifrata se cifri le chat. Ci stanno 200 cose.
+**Tieni**, su una tabella, su un grafico (l'icona accanto a quella per copiare) o in alto in un foglio, lo mette nella **Raccolta**, che si apre dalla barra a sinistra, anche dal telefono. Ci arrivano da soli anche i testi di [Scrivi con Fioca](#scrivi-con-fioca). In alto scegli cosa vedere: tutto, solo i testi, i fogli, le tabelle o i grafici. Un foglio tenuto si salva da solo mentre lo cambi e si riapre com'era, con le formule; una tabella o un grafico si riaprono come nella risposta. Dai puntini lo rinomini o lo togli. Resta anche se la chat si cancella, entra nelle copie ed è cifrata se cifri le chat. Ci stanno 200 cose.
