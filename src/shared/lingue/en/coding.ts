@@ -124,7 +124,14 @@ export const coding: typeof model = {
   },
   empty: {
     title: (repo: string) => `What shall we do on ${repo}?`,
-    ideas: ['Explain how this repo is made', 'Run the tests and tell me what is wrong', 'Suggest a small improvement'],
+    ideas: [
+      {
+        text: 'Explain how this repo is made',
+        ask: 'Explain how this repo is made, to someone who has never seen it. Look at the map, the tree and the README first, then open the files where everything starts. Tell me in a few lines what it does, then which files to start reading from (five at most, in order, and why) and how to try it. End with a mermaid drawing of the main parts, eight boxes at most. Name only files you have seen; say so when you do not know something.'
+      },
+      { text: 'Run the tests and tell me what is wrong', ask: '' },
+      { text: 'Suggest a small improvement', ask: '' }
+    ],
     local: 'Only with a model that stays on this computer: the code does not go online.'
   },
   changes: {

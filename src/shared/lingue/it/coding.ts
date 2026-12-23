@@ -142,10 +142,14 @@ export const coding = {
   empty: {
     /** @param repo The repository's name. */
     title: (repo: string) => `Cosa facciamo su ${repo}?`,
+    /** `text` is on the button; `ask` is what is sent, when the short words are not enough for a good answer. */
     ideas: [
-      'Spiegami com’è fatta questa repo',
-      'Lancia i test e dimmi cosa non va',
-      'Proponi un piccolo miglioramento'
+      {
+        text: 'Spiegami com’è fatta questa repo',
+        ask: 'Spiegami com’è fatta questa repo, a chi non l’ha mai vista. Guarda prima la mappa, l’albero e il README, poi apri i file da cui parte tutto. Dimmi in poche righe cosa fa, poi da quali file cominciare a leggere (al massimo cinque, in ordine, con il perché) e come si prova. Chiudi con un disegno mermaid delle parti principali, al massimo otto riquadri. Nomina solo file che hai visto; quello che non sai, dillo.'
+      },
+      { text: 'Lancia i test e dimmi cosa non va', ask: '' },
+      { text: 'Proponi un piccolo miglioramento', ask: '' }
     ],
     local: 'Solo con un modello che resta su questo computer: il codice non va online.'
   },

@@ -2,9 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Prossima versione
+## Dopo la 3.9.0
 
 - **Scorciatoie nuove** nella finestra: ⌘Maiusc+R rifà l’ultima risposta, ⌘Maiusc+C la copia, ⌘Maiusc+W accende o spegne Web, ⌘B nasconde la barra a sinistra (su Windows Ctrl). Sono anche nel menu in alto; non nel browser né dal telefono.
+- **Spiegami com’è fatta questa repo:** nel Coding, la prima idea di una chat nuova ora dice cosa fa il progetto, da quali file cominciare e come si prova, con un disegno delle parti.
 
 ## 3.9.0 — 2026-12-23
 

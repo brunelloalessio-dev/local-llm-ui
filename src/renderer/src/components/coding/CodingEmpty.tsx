@@ -36,13 +36,13 @@ export function CodingEmpty({ external, onPick }: { external: string | null; onP
       <div className="mt-6 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
         {words.empty.ideas.map((idea, index) => (
           <button
-            key={idea}
+            key={idea.text}
             type="button"
-            onClick={() => onPick(idea)}
+            onClick={() => onPick(idea.ask || idea.text)}
             style={{ animationDelay: `calc(var(--accensione, 200ms) + ${90 + 80 * (index + 3)}ms)` }}
             className="sorge rounded-2xl border border-white/10 px-4 py-3 text-left text-ui text-white hover:bg-white/10 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-center sm:text-sm"
           >
-            {idea}
+            {idea.text}
           </button>
         ))}
       </div>
