@@ -23,28 +23,32 @@ test.use({
 async function drag(window: Page, grip: Locator, target: Locator, place: string) {
   await grip.hover()
   const from = (await grip.boundingBox())!
-  const to = (await target.boundingBox())!
   await window.mouse.down()
   await window.mouse.move(from.x + 4, from.y + from.height / 2 + 8, { steps: 3 })
-  await window.mouse.move(from.x + 4, to.y + to.height / 2, { steps: 10 })
-  // ! The rows step aside a moment after the pointer, later on a slow computer: let go after a fixed time, the row was one
-  // place short on Windows (22 and 23/12/2026). Each small move makes it look again from where the rows are now.
+  // ! A short list scrolls by itself while a row is dragged near its edge, so the target is looked for again each time:
+  // aimed at where it was before, the row stayed one place short on GitHub's Windows, whose screen is low.
+  // The small nudge makes the app look again even when the target has not moved.
   let nudge = 0
   await expect(async () => {
     nudge = nudge ? 0 : 2
-    await window.mouse.move(from.x + 4, to.y + to.height / 2 - nudge)
+    const to = (await target.boundingBox())!
+    await window.mouse.move(from.x + 4, to.y + to.height / 2 - nudge, { steps: 5 })
     await expect(window.getByText(place)).toBeAttached({ timeout: 300 })
   }).toPass({ timeout: 15_000 })
   await window.mouse.up()
 }
 
 test('a project is moved by its grip, and a chat still goes into a project', async ({ fioca }) => {
-  const { window } = fioca
+  const { app, window } = fioca
+  // As low as on GitHub's Windows: here the list of the chats is short, and scrolls during the drag.
+  await app.evaluate(({ BrowserWindow }, height) => {
+    const [main] = BrowserWindow.getAllWindows()
+    main.setBounds({ ...main.getBounds(), height })
+  }, 740)
   const list = window.getByRole('navigation', { name: 'Conversazioni' })
   const folders = list.getByRole('button', { name: /^(Casa|Lavoro|Viaggi)$/ })
   await expect(folders).toHaveText(['Casa', 'Lavoro', 'Viaggi'])
-  // Closed, and without the first tries below, the three are in sight together: a list that scrolls while a row is
-  // dragged would leave the target somewhere else.
+  // Closed, and without the first tries below, the three are close together.
   await window.getByRole('button', { name: 'Nascondi dalla barra' }).click()
   for (const folder of await folders.all()) await folder.click()
   await list.getByText('Viaggi').hover()
