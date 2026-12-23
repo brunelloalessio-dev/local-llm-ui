@@ -2,7 +2,7 @@
 
 [Guida](../guida.md) › Calendario, automazioni e promemoria. [In English](../en/guide/calendar.md)
 
-**In questa pagina:** [Questa settimana e oggi](#questa-settimana-e-oggi) · [Il Calendario](#il-calendario) · [Timer](#timer) · [Automazioni](#automazioni) · [Il digest](#il-digest) · [Telegram](#telegram)
+**In questa pagina:** [Questa settimana e oggi](#questa-settimana-e-oggi) · [Il foglio del mattino](#il-foglio-del-mattino) · [Il Calendario](#il-calendario) · [Timer](#timer) · [Automazioni](#automazioni) · [Il digest](#il-digest) · [Telegram](#telegram)
 
 ## Questa settimana e oggi
 
@@ -15,6 +15,16 @@ Le trova Fioca, senza il modello, e solo dove il testo le dice chiaramente: qual
 ### Oggi
 
 Nella chat nuova compaiono gli appuntamenti e i promemoria di oggi (sul Mac, con Calendario o Promemoria accesi) e le risposte che le automazioni hanno scritto oggi: un clic apre la loro chat. Dal telefono ci sono solo le automazioni. Il modello non c’entra.
+
+## Il foglio del mattino
+
+Nella barra, **Stamattina** apre una pagina sola con gli appuntamenti e i promemoria di oggi, i promemoria in ritardo, le scadenze dei documenti dei progetti nei prossimi 14 giorni, quello che le automazioni hanno scritto oggi e una bolletta nuova (aggiunta negli ultimi 7 giorni) che costa al giorno più di quella prima. Meteo di una città e notizie del giorno ci sono solo se li accendi nel foglio, sotto **Scegli cosa mostrare**. Ogni riga dice da dove viene, e la fonte apre il documento, la chat o la pagina. **Stampa** lo stampa.
+
+In cima il modello scrive due righe solo con **Scrivi due righe** o all’ora dell’automazione, e solo un modello che resta su questo computer. Le righe con un numero che nel foglio non c’è vengono buttate.
+
+L’automazione pronta **Il foglio del mattino** lo prepara all’ora che scegli (di partenza le 7:00) e una notifica lo apre; non scrive nessuna chat. Per meteo e notizie Fioca va in rete: escono solo il nome della città e «notizie di oggi».
+
+Limiti: solo nella finestra del computer, non dal telefono. Su Windows gli appuntamenti arrivano dall’indirizzo privato del Calendario e i promemoria non ci sono.
 
 ## Il Calendario
 
@@ -63,7 +73,7 @@ Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì
 
 ### Quelle già pronte
 
-Sei sono **già pronte**, tratteggiate. **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: legge il Calendario e i promemoria del Mac e ti riassume la settimana; se non può leggerli, per esempio con il Calendario spento, te lo dice e ti chiede gli impegni; chi l'aveva già salvata tiene la richiesta di prima).
+Sette sono **già pronte**, tratteggiate. Una è [Il foglio del mattino](#il-foglio-del-mattino). **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: legge il Calendario e i promemoria del Mac e ti riassume la settimana; se non può leggerli, per esempio con il Calendario spento, te lo dice e ti chiede gli impegni; chi l'aveva già salvata tiene la richiesta di prima).
 
 Poi **Digest della settimana** (la domenica alle 18:00, le notizie dei sette giorni), **Novità che mi interessano** (nei giorni feriali alle 8:00, avvisa solo se c'è qualcosa di nuovo), **Offerte della settimana** (il sabato alle 9:00) e **Controllo di una pagina** (la sua candela apre la scheda, dove incolli l'indirizzo).
 

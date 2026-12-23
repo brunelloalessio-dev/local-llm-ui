@@ -6,6 +6,27 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '3.7.0',
+      lines: [
+        {
+          icon: 'bell',
+          text: 'In the sidebar, This morning: appointments, deadlines and what waits for you on one page, ready every morning if you like.'
+        },
+        {
+          icon: 'steps',
+          text: 'Today’s cards: the study cards of every chat in one deck, the right ones each day. On the phone too.'
+        },
+        {
+          icon: 'scan',
+          text: 'Photograph an exercise: one hint at a time, and the result only if you ask.'
+        },
+        {
+          icon: 'services',
+          text: 'Photograph the fridge to get recipes, or a foreign menu to have it translated line by line.'
+        }
+      ]
+    },
+    {
       v: '3.6.0',
       lines: [
         {

@@ -8,6 +8,7 @@ import type { PaperCard } from './paper'
 import type { PhotoTable } from './photoTable'
 import type { WarrantyCard } from './warranty'
 import type { BillsFound } from './billsCompare'
+import type { Exercise } from './exercise'
 import type { StudyCard } from './studyCards'
 import type { StudyDue, StudyMemory } from './studyReview'
 import type { CodingAsk } from './coding'
@@ -133,6 +134,8 @@ export type UiMessage = {
   paper?: PaperCard
   /** What a meeting decided and left to do. */
   minutes?: Minutes
+  /** An exercise photographed, with its hints: the result stays hidden until it is asked for. */
+  exercise?: Exercise
   /** A table photographed, to open as a sheet, with the cells to check. */
   photoTable?: PhotoTable
   /** The bills of light and gas side by side, read and compared by the program. */

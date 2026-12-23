@@ -24,6 +24,7 @@ import { contractFrom } from './contract'
 import { minutesFrom } from './minutes'
 import { paperFrom } from './paper'
 import { photoTableFrom } from './photoTable'
+import { exerciseFrom } from './exercise'
 import { warrantyFrom } from './warranty'
 import { billsFrom } from './billsCompare'
 import { studyCardsFrom, studyMissedFrom } from './studyCards'
@@ -146,6 +147,7 @@ function uiMessage(value: unknown): UiMessage | null {
     listProposal: row.role === 'assistant' ? listProposalFrom(row.listProposal) : undefined,
     studyCards: studyCardsFrom(row.studyCards),
     voiceReply: row.role === 'assistant' && row.voiceReply === true ? true : undefined,
+    exercise: row.role === 'assistant' ? exerciseFrom(row.exercise) : undefined,
     warranty: row.role === 'assistant' ? warrantyFrom(row.warranty) : undefined,
     contract: row.role === 'assistant' ? contractFrom(row.contract) : undefined,
     paper: row.role === 'assistant' ? paperFrom(row.paper) : undefined,

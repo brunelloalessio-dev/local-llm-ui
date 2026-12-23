@@ -2,7 +2,10 @@
 // new one as they were. ! A warranty already in a project must not be offered again: a second click would add it twice.
 import type { UiMessage } from '../../shared/types'
 
-type Cards = Pick<UiMessage, 'warranty' | 'bills' | 'paper' | 'contract' | 'photoTable' | 'minutes'>
+type Cards = Pick<
+  UiMessage,
+  'listProposal' | 'warranty' | 'bills' | 'paper' | 'contract' | 'photoTable' | 'minutes' | 'exercise'
+>
 
 /** The cards of the last turn taken back in each chat, with the message they answered. For this run only. */
 const taken = new Map<string, Cards & { text: string; photo?: string }>()
@@ -17,9 +20,9 @@ const taken = new Map<string, Cards & { text: string; photo?: string }>()
  */
 export function noteCards(chatId: string, text: string, answers: UiMessage[], photo?: string): void {
   const last = answers.filter((message) => message.role === 'assistant').at(-1)
-  const { warranty, bills, paper, contract, photoTable, minutes } = last ?? {}
-  if (warranty || bills || paper || contract || photoTable || minutes)
-    taken.set(chatId, { text, photo, warranty, bills, paper, contract, photoTable, minutes })
+  const { listProposal, warranty, bills, paper, contract, photoTable, minutes, exercise } = last ?? {}
+  if (listProposal || warranty || bills || paper || contract || photoTable || minutes || exercise)
+    taken.set(chatId, { text, photo, listProposal, warranty, bills, paper, contract, photoTable, minutes, exercise })
   else taken.delete(chatId)
 }
 
@@ -34,6 +37,6 @@ export function noteCards(chatId: string, text: string, answers: UiMessage[], ph
 export function cardsOfBefore(chatId: string, text: string, photo?: string): Cards {
   const found = taken.get(chatId)
   if (found?.text.trim() !== text.trim() || found.photo !== photo) return {}
-  const { warranty, bills, paper, contract, photoTable, minutes } = found
-  return { warranty, bills, paper, contract, photoTable, minutes }
+  const { listProposal, warranty, bills, paper, contract, photoTable, minutes, exercise } = found
+  return { listProposal, warranty, bills, paper, contract, photoTable, minutes, exercise }
 }

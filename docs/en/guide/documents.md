@@ -30,6 +30,20 @@ Nothing is saved or added without your click. Amount and date are read twice, on
 
 Limits: it needs a model that stays on this computer. For fines and official acts Fioca says what is written, it gives no legal advice. For reminders turn on **Propose events and reminders** in Settings; from the phone **Remind me** needs the access code. On Windows there is no crop: the top of the photo is shown instead.
 
+### Help me, but don’t tell me
+
+Photograph an exercise with the camera button, or attach the photo and write “help me but don’t tell me”. The card gives one hint at a time (**Another hint**); you write your result and **Check** says whether it is right, **Tell me the result** shows it. For equations, systems and calculations Fioca works out the result itself and throws away hints that give it away; when only the model found it, the card says so.
+
+### What can I cook with this
+
+Photograph the open fridge: you get up to three recipes with what is seen. What is not in the photo is said and can go in the shopping list with a click. Salt, pepper, oil and water are taken for granted.
+
+### Translate what I see
+
+Photograph a menu or a sign in another language: the translation is under each line. A number in the translation that is not on the sign is marked “number to check”.
+
+These three work from the phone too, and only with a model that stays on the computer and sees pictures; otherwise it is an ordinary photo of the chat.
+
 ### Check the contract
 
 Under an attached contract, beside **Deadlines**, there is **Check the contract**: length, renewal, cancelling, penalties and other costs, each with the contract's own sentence and its page. A tap opens the document there. What is missing is marked “not there”; words Fioca cannot find in the document are flagged. If the document is too long and only part of it was read, it says so. For a contract among the documents of a project, in a chat of that project write “Controlla il contratto” (check the contract) and its name. It is not legal advice.
@@ -121,6 +135,7 @@ With a document attached, ask to review it or for a quiz. Under the answer come 
 
 They stay in the chat, so they stay in the copies too. **Quiz me:** under each question you can write your answer; **Correct** shows the card's answer with the words that were missing («Missing: 1648») or says everything essential was there. Fioca compares them word by word, without the model: it works from the phone and offline too.
 
-- Study cards you miss come back after 1, 3 and 7 days: in the chat menu, **Due for review today · N** opens only today's. When you know them they move on a step; after the seventh day they stop coming back.
+- **Today’s cards:** in the sidebar, on the phone too, for those who have study cards. One deck with the cards of all the chats: first those due today, then up to 10 never seen, with **I knew it** and **Review again**.
+- **When they come back:** every card you answer, under the reply too, has its day, worked out by the FSRS method: further each time you know it, tomorrow when you do not. Cards already being reviewed keep their day. In the chat menu, **Due for review today · N** opens only today’s. Temporary chats do not count; a deleted chat takes its cards away.
 - **ePub books:** an `.epub` book without protection is attached like a document or put among the documents of a project, and is read by chapters. The answer cites the chapter, and a click on “ch. 3” opens it, from the phone too. An attached book goes up to 150,000 characters; among the documents of a project up to a million, which is nearly any novel whole. Protected books (DRM) do not open, and Fioca says so.
 - **Presentations:** attach a document, or name the subject, and ask «make me 6 slides». The card shows them in small, the first one as the cover: tap one to correct its title and points (one per line), or press **Remove this one**. **Save .pptx** writes the file, on a white background, to open and finish in PowerPoint or Keynote; it has no pictures or themes.

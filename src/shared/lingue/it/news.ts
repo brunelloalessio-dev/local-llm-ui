@@ -7,6 +7,27 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '3.7.0',
+      lines: [
+        {
+          icon: 'bell',
+          text: 'Nella barra, Stamattina: impegni, scadenze e cosa aspetta te su una pagina sola, anche pronta ogni mattina.'
+        },
+        {
+          icon: 'steps',
+          text: 'Carte di oggi: le schede di studio di tutte le chat in un mazzo solo, ogni giorno quelle giuste. Anche dal telefono.'
+        },
+        {
+          icon: 'scan',
+          text: 'Fotografa un esercizio: un indizio alla volta, e il risultato solo se lo chiedi.'
+        },
+        {
+          icon: 'services',
+          text: 'Fotografa il frigo per avere le ricette, o un menù straniero per averlo tradotto riga per riga.'
+        }
+      ]
+    },
+    {
       v: '3.6.0',
       lines: [
         {

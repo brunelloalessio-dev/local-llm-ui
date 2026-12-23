@@ -2,6 +2,14 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Da pubblicare
+
+- **Il foglio del mattino:** nella barra, **Stamattina** mette in una pagina impegni, scadenze, promemoria e cosa hanno scritto le automazioni; meteo e notizie solo se li accendi. Non dal telefono.
+- **Carte di oggi:** le schede di studio di tutte le chat in un mazzo al giorno, anche dal telefono; ogni carta torna più tardi quando la sai e domani quando no.
+- **Aiutami, ma non dirmelo:** fotografa un esercizio e hai un indizio alla volta; il risultato solo se lo chiedi. Solo con un modello che resta sul computer e vede le immagini.
+- **Cosa cucino con questo:** dalla foto del frigo fino a tre ricette, e quello che manca va nella spesa. Stessi limiti.
+- **Traduci quello che vedo:** la foto di un menu o di un cartello, con la traduzione sotto ogni riga. Stessi limiti.
+
 ## 3.6.0 — 2026-12-23
 
 - **Ricordamelo sotto ogni risposta** (sul telefono in **Altro**): Fioca propone un promemoria con la prima data ancora da venire; lo correggi, ed entra solo con **Aggiungi**.

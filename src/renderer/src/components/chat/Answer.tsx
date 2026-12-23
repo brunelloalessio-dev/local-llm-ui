@@ -18,6 +18,7 @@ import { BranchNote } from './BranchNote'
 import { CodingGo } from '../coding/CodingGo'
 import { ContractCard } from './ContractCard'
 import { ContinueReply } from './ContinueReply'
+import { ExerciseCard } from './ExerciseCard'
 import { ErrorCard } from './ErrorCard'
 import { FeedbackReasons } from './FeedbackReasons'
 import { FollowUps } from './FollowUps'
@@ -93,6 +94,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && <WarrantyCard />}
         {!streaming && message.paper && <PaperBlock card={message.paper} />}
         {!streaming && message.photoTable && <PhotoTableCard table={message.photoTable} />}
+        {!streaming && message.exercise && <ExerciseCard exercise={message.exercise} />}
         {!streaming && message.minutes && <MinutesCard card={message.minutes} />}
         {!streaming && message.contract && <ContractCard check={message.contract} />}
         {!streaming && message.recurring && <RecurringCard found={message.recurring} />}

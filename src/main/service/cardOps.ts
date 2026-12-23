@@ -10,7 +10,6 @@ import { decideEvent } from '../eventDecision'
 import { decidePlan } from '../planDecision'
 import { decideRevision } from '../revisionDecision'
 import { letterPdf } from '../letterPdf'
-import { publish } from '../eventStream'
 import { answerCard, dayDeck, markStudy } from '../studyDecision'
 import { decideList } from '../tickLists'
 import { cancelTimer, startTimer } from '../timers'
@@ -120,8 +119,6 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
     rispondiCarta: async (body, caller) => {
       const [chat, message] = [boundedText(body.conversationId, 80), boundedText(body.messageId, 80)]
       const ok = await answerCard(chat, message, body.indice, body.saputa === true)
-      // The other screens count the cards of today from the chats.
-      if (ok) publish({ type: 'cambiato' })
       return { ok, state: snapshot(caller) }
     },
 

@@ -4,7 +4,30 @@ export const paper: Testi['paper'] = {
   button: 'Photograph a paper',
   request: 'What came in the mail?',
   title: 'Photographed paper',
+  exercise: {
+    title: 'Help me, but don’t tell me',
+    start: 'Write what you know and what it asks, then look for what links them.',
+    count: (at, total) => (at === total ? 'Last hint' : `Hint ${at} of ${total}`),
+    label: 'Your result',
+    check: 'Check',
+    next: 'Another hint',
+    tell: 'Tell me the result',
+    result: (result) => `Result: ${result}`,
+    right: 'Right!',
+    part: 'Right, but one is missing.',
+    wrong: 'Not this one. Try again, or take another hint.',
+    unsure: 'Only the model found this result: Fioca could not check it.'
+  },
   answer: {
+    exercise: 'I will help you, but I will not tell you the result.',
+    fridge: {
+      list: 'Shopping',
+      seen: (things) => `In the photo I see: ${things}.`,
+      all: 'You have everything.',
+      buy: (things) => `Not in the photo: **${things}**.`,
+      staples: 'I take salt, pepper, oil and water for granted.'
+    },
+    check: 'number to check',
     card: (name) => (name ? `${name}: here is what it says.` : 'Here is what it says.'),
     receipt: 'It is a receipt: check the card below.',
     table: (title) => `${title ? `${title}: here is` : 'Here is'} the table of the photo.`,

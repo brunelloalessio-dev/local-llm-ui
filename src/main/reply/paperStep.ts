@@ -3,11 +3,14 @@
 import { photosOf } from '../../shared/attachments'
 import { PAPER_TEXT_MAX } from '../../shared/limits'
 import { externalService } from '../../shared/modelLocation'
-import { asksPaper, paperForModel, type PaperCard } from '../../shared/paper'
+import { asksHints, EXERCISE_SECRET, exerciseForModel } from '../../shared/exercise'
+import { asksFridge, fridgeText, toBuy } from '../../shared/fridge'
+import { asksSign, signText } from '../../shared/signs'
+import { asksPaper, paperForModel, type PaperCard, type PaperKind } from '../../shared/paper'
 import { asksTable, tableForModel } from '../../shared/photoTable'
 import { DOCUMENT_SEARCH_TOOL } from '../../shared/projectDocuments'
 import { LEGAL_MONTHS } from '../../shared/warranty'
-import { computerTexts } from '../language'
+import { computerLanguage, computerTexts } from '../language'
 import type { StreamResult } from '../ollama'
 import { readPaper, type PaperRead } from '../paperReader'
 import { cardsOfBefore } from '../storage/cardsTakenBack'
@@ -49,9 +52,36 @@ function putOn({ draft }: Live, read: PaperRead): StreamResult | null {
     draft.content = words.table(read.table.title)
     return written(draft.content, tableForModel(read.table).slice(0, PAPER_TEXT_MAX))
   }
+  if (read.kind === 'exercise') {
+    draft.exercise = read.exercise
+    draft.content = words.exercise
+    return written(exerciseForModel(read.exercise))
+  }
+  if (read.kind === 'fridge') {
+    const items = toBuy(read.fridge)
+    if (items.length) draft.listProposal = { list: words.fridge.list, items, state: 'proposed' }
+    draft.content = fridgeText(read.fridge, words.fridge)
+    return written(draft.content)
+  }
+  if (read.kind === 'sign') {
+    draft.content = signText(read.lines, words.check)
+    return written(draft.content)
+  }
   if (read.kind !== 'contact') return null
   draft.content = `${words.contact}\n\n\`\`\`contatto\n${read.code}\n\`\`\``
   return written(draft.content)
+}
+
+/**
+ * The kind of photo the words already say, or undefined: then the model looks at which one it is. ! «Cosa mi è
+ * arrivato?» asks exactly that, whatever else is written beside it.
+ */
+export function askedKind(text: string): PaperKind | undefined {
+  if (asksTable(text)) return 'table'
+  if (asksPaper(text)) return undefined
+  if (asksHints(text)) return 'exercise'
+  if (asksFridge(text)) return 'fridge'
+  return asksSign(text, computerLanguage()) ? 'sign' : undefined
 }
 
 /** A card somebody has already used goes on the new answer as it was: a second click would add it twice. */
@@ -70,10 +100,16 @@ export async function answerPaper(live: Live): Promise<StreamResult | null> {
   const photos = userTurn.images ?? []
   if (!settings || request.mode !== 'chat' || request.unattended || conversation.automatic || request.telegram)
     return null
-  const table = asksTable(request.text)
-  if (!photos.length || !(table || asksPaper(request.text))) return null
+  const known = askedKind(request.text)
+  if (!photos.length || !(known || asksPaper(request.text))) return null
   const before = cardsOfBefore(conversation.id, request.text, photosOf(request)[0])
   if (request.rewrite && before.photoTable) draft.photoTable = before.photoTable
+  // ! The card stays, and so does its secret: said in another way, the answer must not become the solution.
+  if (request.rewrite && before.exercise) {
+    draft.exercise = before.exercise
+    userTurn.content += `\n\n${EXERCISE_SECRET}`
+  }
+  if (request.rewrite && before.listProposal) draft.listProposal = before.listProposal
   if (request.rewrite || used(before.paper)) {
     // «Più corto» and the like are for the words: the card stays as it was.
     if (before.paper) draft.paper = before.paper
@@ -85,7 +121,7 @@ export async function answerPaper(live: Live): Promise<StreamResult | null> {
   if (before.warranty && before.warranty.state !== 'proposed') return null
   if (externalService(settings, request.model, live.status?.remoti) !== null) return null
   emit({ type: 'activity', conversationId: conversation.id, text: computerTexts().activity.readingPaper })
-  const read = await readPaper(settings, request.model, photos, controller.signal, table ? { known: 'table' } : {})
+  const read = await readPaper(settings, request.model, photos, controller.signal, known ? { known } : {})
   if (!read || controller.signal.aborted) return null
   return putOn(live, read)
 }

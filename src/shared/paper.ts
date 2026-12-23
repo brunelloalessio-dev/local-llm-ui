@@ -18,6 +18,9 @@ export const PAPER_KINDS = {
   bolletta: 'bill',
   biglietto: 'contact',
   tabella: 'table',
+  esercizio: 'exercise',
+  cibo: 'fridge',
+  cartello: 'sign',
   altro: 'other'
 } as const
 export type PaperKind = (typeof PAPER_KINDS)[keyof typeof PAPER_KINDS]
@@ -83,11 +86,14 @@ const question = (words: string, schema: Record<string, unknown>) => ({
 
 /** The first request: which paper it is. */
 export const WHICH_PAPER = question(
-  'Che carta è? «lettera»: lettera o avviso, anche raccomandata, convocazione, multa, disdetta, comunicazione di banca, ' +
+  'Cosa c’è nella foto? «lettera»: lettera o avviso, anche raccomandata, convocazione, multa, disdetta, comunicazione di banca, ' +
     'scuola, Comune o condominio. «bolletta»: chiede di pagare una fornitura o un servizio (luce, gas, acqua, telefono, ' +
     'rifiuti). «scontrino»: prova di una spesa già pagata, anche ricevuta o fattura di un negozio. «biglietto»: ' +
     'biglietto da visita. «tabella»: una griglia di righe e colonne, stampata o scritta a mano (turni, orari, conti, ' +
-    'elenco con quantità). «altro»: tutto il resto (menù, appunti, libro, volantino, biglietto del treno).',
+    'elenco con quantità). «esercizio»: un compito di scuola da risolvere (equazione, problema con dei numeri). «cibo»: ' +
+    'cibo vero, non scritto: un frigo aperto, una dispensa, ingredienti su un tavolo. «cartello»: un menù, un cartello ' +
+    'o un’etichetta in una lingua straniera. «altro»: tutto il resto (menù in italiano, appunti, libro, volantino, ' +
+    'biglietto del treno).',
   shape({ tipo: { type: 'string', enum: Object.keys(PAPER_KINDS) } })
 )
 
@@ -125,8 +131,65 @@ export const TABLE_AGAIN = question(
   shape({ colonne: cells })
 )
 
+const EXERCISE = question(
+  'Chi ha scattato la foto vuole risolvere l’esercizio da solo. «testo»: copia l’esercizio. «tipo»: «equazione», ' +
+    '«sistema», «conto» se si risolve con un calcolo, anche un problema a parole, oppure «altro». «espressione»: per ' +
+    'l’equazione copiala con «=», per il sistema le equazioni separate da «;», per il conto il solo calcolo che dà il ' +
+    'risultato (120 / 1.5); moltiplicazioni con *, potenze con ^; vuoto per «altro». «risultato»: il risultato finale. ' +
+    '«indizi»: tre indizi in ordine, una frase l’uno: il primo dice da dove partire, l’ultimo qual è il passaggio ' +
+    'prima della fine. Un indizio dice cosa fare, mai il risultato né un numero che si trova solo risolvendo.',
+  shape({
+    testo: text,
+    tipo: { type: 'string', enum: ['equazione', 'sistema', 'conto', 'altro'] },
+    espressione: text,
+    risultato: text,
+    indizi: { type: 'array', items: text }
+  })
+)
+
+const FRIDGE = question(
+  '«visti»: il cibo che si vede davvero nella foto, un nome semplice per ogni cosa (uova, zucchine); quello che non si ' +
+    'riconosce non si scrive. «ricette»: tre ricette di casa diverse che usano soprattutto quelle cose, per due persone; ' +
+    'ognuna con «titolo», «persone», «ingredienti» (tutti, con la quantità) e «passi» (ognuno con «testo» e «minuti» di ' +
+    'cottura o riposo, 0 se non ce ne sono).',
+  shape({
+    visti: { type: 'array', items: text },
+    ricette: {
+      type: 'array',
+      items: shape({
+        titolo: text,
+        persone: { type: 'number' },
+        ingredienti: { type: 'array', items: text },
+        passi: { type: 'array', items: shape({ testo: text, minuti: { type: 'number' } }) }
+      })
+    }
+  })
+)
+
+/**
+ * The question about a menu or a sign.
+ *
+ * @param language - the language to translate into, as `it` or `en`
+ * @returns the question
+ */
+export const signQuestion = (language: string) =>
+  question(
+    `«lingua»: in che lingua è scritto. «righe»: ogni riga dall’alto in basso, «originale» copiata com’è, prezzi ` +
+      `compresi, e «traduzione» in ${language === 'en' ? 'inglese' : 'italiano'}, senza ripetere i prezzi. Un nome di ` +
+      `piatto si traduce dicendo cos’è. Non unire righe diverse e non aggiungerne.`,
+    shape({ lingua: text, righe: { type: 'array', items: shape({ originale: text, traduzione: text }) } })
+  )
+
 /** The second request, for each kind of paper that has one. */
-export const PAPER_QUESTIONS = { letter: LETTER, bill: LETTER, receipt: RECEIPT, contact: CONTACT, table: TABLE }
+export const PAPER_QUESTIONS = {
+  letter: LETTER,
+  bill: LETTER,
+  receipt: RECEIPT,
+  contact: CONTACT,
+  table: TABLE,
+  exercise: EXERCISE,
+  fridge: FRIDGE
+}
 
 /** Another look at the numbers only, where nothing else can read them (Windows): the other words make it a reading of its own. */
 export const NUMBERS_AGAIN = question(

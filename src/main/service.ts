@@ -38,7 +38,6 @@ const MUTATING: OperationName[] = [
   'decidiAutomazione',
   'decidiEvento',
   'decidiRevisione',
-  'carteDiOggi',
   'rispondiCarta',
   'segnaStudio',
   'decidiLista',

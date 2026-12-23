@@ -11,7 +11,34 @@ export const paper = {
     receipt: 'È uno scontrino: controlla la scheda qui sotto.',
     /** @param title The title on the photo, if any. */
     table: (title: string) => `${title ? `${title}: ecco` : 'Ecco'} la tabella della foto.`,
-    contact: 'È un biglietto da visita: controlla i dati prima di salvarlo.'
+    contact: 'È un biglietto da visita: controlla i dati prima di salvarlo.',
+    exercise: 'Ti aiuto, ma il risultato non te lo dico.',
+    /** The recipes from the photo of a fridge. */
+    fridge: {
+      list: 'Spesa',
+      seen: (things: string) => `Nella foto vedo: ${things}.`,
+      all: 'Hai già tutto.',
+      buy: (things: string) => `Nella foto non c’è: **${things}**.`,
+      staples: 'Sale, pepe, olio e acqua li do per scontati.'
+    },
+    /** Beside a translated line with a number that is not on the sign. */
+    check: 'numero da controllare'
+  },
+  /** The card of an exercise, with one hint at a time. */
+  exercise: {
+    title: 'Aiutami, ma non dirmelo',
+    start: 'Scrivi cosa sai e cosa ti chiede, poi cerca cosa li lega.',
+    /** @param at Which hint. @param total How many there are. */
+    count: (at: number, total: number) => (at === total ? 'Ultimo indizio' : `Indizio ${at} di ${total}`),
+    label: 'Il tuo risultato',
+    check: 'Controlla',
+    next: 'Un altro indizio',
+    tell: 'Dimmi il risultato',
+    result: (result: string) => `Risultato: ${result}`,
+    right: 'Giusto!',
+    part: 'Giusto, ma ne manca uno.',
+    wrong: 'Non è questo. Riprova, o prendi un altro indizio.',
+    unsure: 'Questo risultato l’ha trovato solo il modello: Fioca non l’ha potuto controllare.'
   },
   /** The card of a table photographed. */
   table: {

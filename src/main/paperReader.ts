@@ -10,6 +10,7 @@ import {
   objectIn,
   PAPER_QUESTIONS,
   PAPER_SYSTEM,
+  signQuestion,
   TABLE_AGAIN,
   WHICH_PAPER,
   whichPaper,
@@ -20,7 +21,11 @@ import { linesText, type PaperLine } from '../shared/paperLines'
 import { checkedFacts, checkedReceipt } from '../shared/paperReading'
 import { checkedTable, tableRead, twiceTable, type PhotoTable } from '../shared/photoTable'
 import { parseContact } from '../shared/contact'
+import { exerciseRead, type Exercise } from '../shared/exercise'
+import { fridgeRead, type Fridge } from '../shared/fridge'
+import { signRead, type SignLine } from '../shared/signs'
 import type { Settings } from '../shared/types'
+import { computerLanguage, computerTexts } from './language'
 import { modelSees } from './modelVision'
 import { askPhotos } from './ollama'
 import { readPhotoLines } from './visionText'
@@ -31,7 +36,13 @@ export type PaperRead =
   | { kind: 'receipt'; what: string; day: string; cents: number | null; doubts?: Doubts; text: string }
   | { kind: 'contact'; code: string; text: string }
   | { kind: 'table'; table: PhotoTable; text: string }
+  | { kind: 'exercise'; exercise: Exercise; text: string }
+  | { kind: 'fridge'; fridge: Fridge }
+  | { kind: 'sign'; lines: SignLine[] }
   | { kind: 'other'; text: string }
+
+/** What is not a paper to keep: an exercise, some food, a sign. */
+type Thing = Extract<PaperRead, { kind: 'exercise' | 'fridge' | 'sign' }>
 
 /** Asks one question about the photos. */
 type Ask = (question: { user: string; schema: Record<string, unknown> }, wait?: number) => Promise<string>
@@ -83,6 +94,29 @@ async function readTable(ask: Ask, pages: PaperLine[][] | null): Promise<PhotoTa
   return twiceTable(copied, tableRead(objectIn(await ask(TABLE_AGAIN, TABLE_TIMEOUT_MS))))
 }
 
+/**
+ * Reads an exercise, a fridge or a sign.
+ *
+ * @param kind - which one
+ * @param ask - asks the model about the photo
+ * @param text - what the Mac read
+ * @returns it, or null when there is nothing of the kind: the model then answers as for any photo
+ */
+async function readThing(kind: Thing['kind'], ask: Ask, text: string): Promise<Thing | null> {
+  const language = computerLanguage()
+  if (kind === 'exercise') {
+    const start = computerTexts().paper.exercise.start
+    const exercise = exerciseRead(objectIn(await ask(PAPER_QUESTIONS.exercise)), start)
+    return exercise && { kind, exercise, text }
+  }
+  if (kind === 'fridge') {
+    const fridge = fridgeRead(objectIn(await ask(PAPER_QUESTIONS.fridge, TABLE_TIMEOUT_MS)), language)
+    return fridge && { kind, fridge }
+  }
+  const lines = signRead(objectIn(await ask(signQuestion(language), TABLE_TIMEOUT_MS)), language)
+  return lines && { kind, lines }
+}
+
 /** What reads the lines of some photos; null from it where this computer has none (Windows). */
 type ReadLines = (photos: string[]) => Promise<PaperLine[][] | null>
 
@@ -111,6 +145,8 @@ export async function readPaper(
   const kind: PaperKind | null = ask && (known ?? whichPaper(await ask(WHICH_PAPER)))
   if (!ask || !kind || signal.aborted) return null
   if (kind === 'other') return { kind, text }
+  if (kind === 'exercise' || kind === 'fridge' || kind === 'sign')
+    return (await readThing(kind, ask, text)) ?? { kind: 'other', text }
   if (kind === 'table') {
     const table = await readTable(ask, pages)
     // A list in one column, or notes: the model answers as for any other photo.

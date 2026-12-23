@@ -62,3 +62,13 @@ export const MORNING_BILL_DAYS = 7
 export const MORNING_NEWS_MAX = 5
 export const MORNING_LINES_MAX = 400
 export const MORNING_TIMEOUT_MS = 120_000
+/** An exercise photographed: longest text, longest hint or result, and most hints. */
+export const EXERCISE_TEXT_MAX = 1200
+export const EXERCISE_LINE_MAX = 300
+export const EXERCISE_HINTS_MAX = 5
+/** The photo of a fridge: recipes given back, and things seen in it. */
+export const FRIDGE_RECIPES_MAX = 3
+export const FRIDGE_SEEN_MAX = 40
+/** A menu or a sign: lines translated, and the longest one. */
+export const SIGN_LINES_MAX = 80
+export const SIGN_LINE_MAX = 240

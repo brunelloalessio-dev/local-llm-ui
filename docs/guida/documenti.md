@@ -30,6 +30,20 @@ Niente viene salvato o aggiunto senza un tuo clic. Importo e data si leggono due
 
 Limiti: serve un modello che resta su questo computer. Di multe e atti Fioca dice cosa c'è scritto, non dà pareri legali. Per i promemoria accendi **Proponi eventi e promemoria** nelle Impostazioni; dal telefono **Ricordamelo** vuole il codice d'accesso. Su Windows il ritaglio non c'è: si vede la parte alta della foto.
 
+### Aiutami, ma non dirmelo
+
+Fotografa un esercizio con la macchina fotografica, oppure allega la foto e scrivi «aiutami ma non dirmelo». La scheda dà un indizio alla volta (**Un altro indizio**); scrivi il tuo risultato e **Controlla** dice se è giusto, **Dimmi il risultato** lo mostra. Per equazioni, sistemi e conti il risultato lo calcola Fioca, che butta gli indizi che lo svelano; quando l’ha trovato solo il modello, la scheda lo dice.
+
+### Cosa cucino con questo
+
+Fotografa il frigo aperto: arrivano fino a tre ricette con quello che si vede. Quello che nella foto non c’è è scritto e può andare nella lista della spesa con un clic. Sale, pepe, olio e acqua sono dati per scontati.
+
+### Traduci quello che vedo
+
+Fotografa un menu o un cartello in un’altra lingua: sotto ogni riga c’è la traduzione. Un numero nella traduzione che sul cartello non c’è è segnato «numero da controllare».
+
+Queste tre funzioni vanno anche dal telefono, e solo con un modello che resta sul computer e vede le immagini; altrimenti è una foto normale della chat.
+
 ### Controlla il contratto
 
 Sotto un contratto allegato, accanto a **Scadenze**, c'è **Controlla il contratto**: durata, rinnovo, disdetta, penali e altri costi, ognuno con la frase del contratto e la sua pagina. Un tocco apre il documento lì. Quello che manca è segnato «non c’è»; le parole che Fioca non ritrova nel documento sono segnalate. Se il documento è troppo lungo e ne ha letto solo una parte, lo dice. Per un contratto tra i documenti di un progetto, in una chat di quel progetto scrivi «Controlla il contratto» e il suo nome. Non è un parere legale.
@@ -125,6 +139,7 @@ Con un documento allegato, chiedi di ripassarlo o di farti un quiz. Sotto la ris
 
 Restano nella chat, quindi anche nelle copie. **Interrogami:** sotto ogni domanda puoi scrivere la tua risposta; **Correggi** mostra quella della scheda con le parole che mancavano («Mancava: 1648») o dice che c'era tutto l'essenziale. Il confronto lo fa Fioca, parola per parola, senza il modello: funziona anche dal telefono e senza rete.
 
-- Le schede di studio sbagliate tornano dopo 1, 3 e 7 giorni: nel menu della chat, **Da ripassare oggi · N** apre solo quelle di oggi. Se le sai, passano al passo dopo; dopo il settimo giorno non tornano più.
+- **Carte di oggi:** nella barra, anche dal telefono, per chi ha schede di studio. È un mazzo solo con le schede di tutte le chat: prima quelle di oggi, poi fino a 10 mai viste, con **La sapevo** e **Da ripassare**.
+- **Quando tornano:** ogni scheda a cui rispondi, anche sotto la risposta, ha il suo giorno, calcolato con il metodo FSRS: più in là ogni volta che la sai, domani quando non la sai. Quelle già in ripasso tengono il loro giorno. Nel menu della chat, **Da ripassare oggi · N** apre solo quelle di oggi. Le chat temporanee non contano; una chat cancellata porta via le sue schede.
 - **Libri ePub:** un libro `.epub` senza protezione si allega come un documento o si mette nei documenti di un progetto, e si legge a capitoli. La risposta cita il capitolo, e un clic su «cap. 3» lo apre, anche dal telefono. Un libro allegato arriva a 150.000 caratteri; nei documenti di un progetto a un milione, cioè quasi ogni romanzo intero. I libri con protezione (DRM) non si aprono, e Fioca lo dice.
 - **Presentazioni:** allega un documento, o di' l'argomento, e chiedi «fammi 6 diapositive». Sulla scheda ci sono le diapositive in piccolo, la prima è la copertina: toccane una per correggere il titolo e i punti (uno per riga) o premi **Togli questa**. **Salva .pptx** crea il file, con sfondo bianco, da aprire e rifinire in PowerPoint o Keynote; immagini e temi non ci sono.

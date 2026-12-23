@@ -18,6 +18,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Prove col modello vero sull’app, dati inventati (chiedere prima) | `npm run prova-app` (`-- -g "125"` per una sola); senza finestra `npm run prova-flussi` |
 | Venti carte inventate lette dal modello vero (chiedere prima); con una cartella, carte vere col tipo nel nome (`lettera-1.jpg`) | `npm run prova-carte` (`-- <modello> <cartella>`, `EVERY=4` per farne una su quattro) |
 | Cinque tabelle inventate, anche scritte a mano, lette dal modello vero; tre riunioni inventate, con le trappole (chiedere prima) | `npm run prova-tabelle` e `npm run prova-verbali` (`-- <modello>`) |
+| Cinque esercizi, un frigo e un menù inventati, letti dal modello vero (chiedere prima) | `npm run prova-foto` (`-- <modello>`) |
 | Copia di prova con chat finte (porta 8795) | `npm run prova` |
 | Solo interfaccia web, poi app | `npm run build:web` e `npm run build` |
 | Aggiorna l'app in `/Applications` | `npm run installa` |
@@ -69,7 +70,7 @@ Valgono in ogni chat, anche se il prompt non le ripete.
 ## Mappa
 
 - `src/main/` il computer che fa da server (`chat.ts` una risposta, `store.ts` il disco, `service.ts` le operazioni, `reply/`, `storage/`, `coding/`, `mcp/`).
-- `src/shared/` logica senza Electron né DOM, usata da tutti e due: la prima casa di ciò che si può provare con un test. Qui `limits.ts` e `validate.ts`.
+- `src/shared/` logica senza Electron né DOM, usata da tutti e due: la prima casa di ciò che si può provare con un test. Qui `limits.ts` (con `limitsPapers.ts`), `validate.ts` e `dayKey.ts` (un giorno come `aaaa-mm-gg`).
 - `src/renderer/src/` l'interfaccia, per la finestra e per la pagina web: `app/`, `styles/`, `components/<zona>/`. `src/preload/` è il ponte.
 - `e2e/`, `test/`, `scripts/`, `python/`, `resources/`, `native/`.
 - `README.md` e `docs/` con l'inglese in `README.en.md` e `docs/en/`: si aggiornano insieme. **Il README non elenca ogni funzione:** una funzione nuova va nel `CHANGELOG.md` e nella sua pagina di `docs/guida/` (con `docs/en/guide/`); il README cambia solo se nasce una categoria.
@@ -133,7 +134,7 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 
 - **Al massimo 8 `useState` per file** (lo controlla `guardrails.mjs`). Oltre, lo stato va in un hook con `useReducer` o a fette per argomento, come `app/useComposer.ts` per il messaggio che si sta scrivendo. Prima di aggiungere un `useState` in `App.tsx` ci si chiede di quale fetta è.
 - **Un hook non riceve più di 8 parametri** (lo controlla `guardrails.mjs`; un oggetto spacchettato conta per i suoi nomi): si passa la fetta intera (per esempio `composer` o `reply`), non i suoi setter uno a uno. Un hook sottoscritto una volta sola usa solo funzioni stabili della fetta, mai i suoi valori.
-- **Un limite numerico (quante cose, quanto lungo un testo) sta solo in `src/shared/limits.ts`**: un file non lo ridefinisce. Restano nel file solo le soglie interne di un formato o di un algoritmo (zip, xlsx, calcolatrice).
+- **Un limite numerico (quante cose, quanto lungo un testo) sta solo in `src/shared/limits.ts`** (quelli delle carte in `limitsPapers.ts`, che `limits.ts` riesporta: si importa sempre da `limits.ts`): un file non lo ridefinisce. Restano nel file solo le soglie interne di un formato o di un algoritmo (zip, xlsx, calcolatrice).
 - **I controlli su quello che arriva da fuori** (rete, archivio, disco, modello) usano `src/shared/validate.ts` (`boundedText`, `cutText`, `trimmedText`, `oneLine`, `isObject`): niente `typeof x === 'string'` scritto a mano. Un controllo nuovo e utile a più file si aggiunge lì.
 - **Nomi nuovi che viaggiano in rete o si salvano: in inglese.** I vecchi (`quadernoId`, `documenti`, `fissata`…) non si toccano, rompono telefoni e copie già in giro. Le operazioni nuove di `LumeApi` restano però in italiano come le altre, per non avere due vocabolari.
 - **Una funzione sopra le 80 righe di codice si divide**: `guardrails.mjs` la segnala come avviso (non blocca) in `src/`; oggi non ce ne sono.
@@ -165,6 +166,7 @@ Le controlla `scripts/guardrails.mjs`, dentro `npm run controlla`. Claude Code l
 - **Piper** (voce di «Leggi») è GPL-3.0: **mai incluso** nell'app né nell'installer, si scarica col tasto, solo dalla finestra. [Tutto](docs/regole.md#piper).
 - **Documenti del progetto:** i file si aggiungono solo dalla finestra; dal telefono si può solo fotografare un foglio (deciso il 22/12/2026), che aggiunge un testo nuovo e non sostituisce né toglie niente. Lo stesso vale per lo scontrino di una garanzia (`decidiGaranzia`). Si tiene solo il testo, fuori dalle copie e cifrato con le chat; li cerca solo un modello che resta qui. Un file illeggibile non si sovrascrive. [Tutto](docs/regole.md#documenti-del-progetto).
 - **Carte fotografate, contratti e fascicolo (deciso il 23/12/2026):** legge solo un modello che resta qui; il programma ricerca sulla carta ogni data, somma e frase, e quello che non ritrova è in ambra o si butta. Nessuna data arriva a un promemoria senza un clic. Niente pareri legali. Quello che dicono i documenti non va al telefono. [Tutto](docs/regole.md#documenti-del-progetto).
+- **Foglio del mattino (deciso il 23/12/2026):** solo nella finestra e mai in una chat, che arriverebbe al telefono; in rete escono solo il nome della città e una ricerca fissa; le due righe le scrive solo un modello che resta qui. [Tutto](docs/regole.md#foglio-del-mattino).
 - **Piano:** `scrivi_piano` e `passo_fatto` si offrono in modalità Chat; con il tasto «Piano» (`planFirst`) niente altro si esegue prima di «Vai» (`reply/planCall.ts`).
 - **Chiave API, indirizzo del modello e percorso di Python** si cambiano solo dal computer che fa da server e non escono verso gli altri dispositivi (`SERVER_ONLY_FIELDS`). Solo da lì si cambiano anche i giorni delle chat e l'apertura all'accensione, e si rimette una copia. **Unica eccezione: un computer associato** con il permesso acceso (qui sotto); percorso di Python, «esegui programmi» e «modifica i file» mai, nemmeno così.
 - **Computer associati (deciso il 22/12/2026):** un altro computer di casa entra con un codice a 6 cifre e una chiave sua, su una porta HTTPS a parte che ascolta **solo** se c'è qualcuno di associato o un codice sullo schermo. Permessi spenti di partenza, cambiati solo dal server; i segreti si scrivono e non si leggono mai. Il telefono non guadagna niente. [Tutto](docs/regole.md#computer-associati).

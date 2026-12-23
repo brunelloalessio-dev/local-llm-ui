@@ -84,6 +84,7 @@ const CARDS = [
   'choice',
   'codeRun',
   'contract',
+  'exercise',
   'listProposal',
   'minutes',
   'paper',

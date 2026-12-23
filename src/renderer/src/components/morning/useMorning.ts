@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { MorningData, MorningProblem } from '../../../../shared/morning'
+import { wantsOnline, type MorningData, type MorningProblem } from '../../../../shared/morning'
 
 /**
  * Reads the page, then what comes from outside when it is still to come.
@@ -11,7 +11,7 @@ async function readPage(show: (page: MorningData) => void): Promise<void> {
   const page = await api?.read().catch(() => null)
   if (!page) return
   show(page)
-  if (page.weather.state !== 'wait' && page.news.state !== 'wait') return
+  if (!wantsOnline(page)) return
   const whole = await api?.online().catch(() => null)
   if (whole) show(whole)
 }

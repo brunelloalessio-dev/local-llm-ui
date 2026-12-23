@@ -8,6 +8,7 @@ import {
   morningForModel,
   morningPage,
   morningPaper,
+  wantsOnline,
   type BillPaper,
   type MorningData
 } from '../src/shared/morning'
@@ -142,4 +143,11 @@ test('the model reads the page without the news, and the paper escapes what came
   const html = paperHtml(morningPaper('Oggi', '<b>due</b> righe', page), '23 dicembre')
   assert.doesNotMatch(html, /<b>due/)
   assert.match(html, /Dentista/)
+})
+
+test('weather or news that failed at seven are tried again when the sheet opens', () => {
+  assert.equal(wantsOnline(DATA), false)
+  assert.equal(wantsOnline({ weather: { state: 'off' }, news: { state: 'off' } }), false)
+  assert.equal(wantsOnline({ ...DATA, weather: { state: 'failed' } }), true)
+  assert.equal(wantsOnline({ ...DATA, news: { state: 'wait' } }), true)
 })

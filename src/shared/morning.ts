@@ -52,6 +52,16 @@ export type MorningData = {
   lines: string
 }
 
+/**
+ * Whether weather or news are still to be read. One that failed is tried again when the sheet opens: at seven, just
+ * awake, the computer may have had no network yet.
+ *
+ * @param page - the page
+ * @returns true when it is worth going online
+ */
+export const wantsOnline = ({ weather, news }: Pick<MorningData, 'weather' | 'news'>): boolean =>
+  [weather.state, news.state].some((state) => state === 'wait' || state === 'failed')
+
 /** Why the two lines were not written: the model is off or not here, it is busy, or it wrote figures of its own. */
 export type MorningProblem = 'model' | 'busy' | 'unsure'
 
