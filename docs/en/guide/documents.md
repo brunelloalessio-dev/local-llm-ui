@@ -2,7 +2,7 @@
 
 [Guide](../guide.md) › Documents, PDFs and study. [In italiano](../../guida/documenti.md)
 
-**On this page:** [Attaching](#attaching) · [Files and folders on the computer](documents.md#files-and-folders-on-the-computer) · [Translating, comparing, revising](#translating-comparing-revising) · [Working on PDFs](#working-on-pdfs) · [Study](#study)
+**On this page:** [Attaching](#attaching) · [Files and folders on the computer](documents.md#files-and-folders-on-the-computer) · [Tidy the Downloads](#tidy-the-downloads) · [Translating, comparing, revising](#translating-comparing-revising) · [Working on PDFs](#working-on-pdfs) · [Study](#study)
 
 ## Attaching
 
@@ -104,6 +104,14 @@ In the app window, on the computer, you can also write in your message the path 
 - What it reads is saved in the chat, like an attachment.
 
 To copy a path: on Mac, ⌥⌘C in the Finder; on Windows, right-click and **Copy as path**. You can also just drag the file onto the chat.
+
+### Tidy the Downloads
+
+In **More** in the sidebar, **Tidy the Downloads** puts a folder in order. Choose the folder to tidy and, if you like, where the files go (at first the same one). With **Read the files** the model on this computer reads the beginning of each one and proposes a clear name and a folder: those already there, or Home, Car, Bank and taxes and others.
+
+In the list each file has its tick; those Fioca is not sure of have none. Old installers (more than two weeks) and second copies are grouped and go in “To throw away”, inside the folder tidied. **Move N files** moves them. Nothing is ever deleted or written over, and **Undo the last time** puts everything back, also after closing Fioca.
+
+Limits: only in the computer's window (Mac and Windows), not from the phone. Photos, videos and scans stay where they are. Up to 300 files at a time; forty take a few minutes. A file changed after it was read stays where it is. A file changed after it was moved is not put back by the undo, and Fioca says so. The home folder, the whole disk and the system folders cannot be chosen.
 
 ## Translating, comparing, revising
 

@@ -2,7 +2,7 @@
 
 [Guida](../guida.md) › Documenti, PDF e studio. [In English](../en/guide/documents.md)
 
-**In questa pagina:** [Allegare](#allegare) · [File e cartelle del computer](documenti.md#file-e-cartelle-del-computer) · [Tradurre, confrontare, rivedere](#tradurre-confrontare-rivedere) · [Lavorare sui PDF](#lavorare-sui-pdf) · [Studio](#studio)
+**In questa pagina:** [Allegare](#allegare) · [File e cartelle del computer](documenti.md#file-e-cartelle-del-computer) · [Smista i Download](#smista-i-download) · [Tradurre, confrontare, rivedere](#tradurre-confrontare-rivedere) · [Lavorare sui PDF](#lavorare-sui-pdf) · [Studio](#studio)
 
 ## Allegare
 
@@ -104,6 +104,14 @@ Nella finestra, sul computer, si può anche scrivere nel messaggio il percorso d
 - Quello che legge resta salvato nella chat, come un allegato.
 
 Per copiare un percorso: sul Mac ⌥⌘C nel Finder, su Windows **Copia come percorso** con il tasto destro. Si può anche trascinare il file sulla chat.
+
+### Smista i Download
+
+In **Altro**, nella barra, **Smista i Download** mette in ordine una cartella. Scegli la cartella da smistare e, se vuoi, dove mettere i file (all’inizio la stessa). Con **Leggi i file** il modello su questo computer legge l’inizio di ognuno e propone un nome chiaro e una cartella: quelle che ci sono già, oppure Casa, Auto, Banca e tasse e altre.
+
+Nell’elenco ogni file ha la sua spunta; quelli di cui Fioca non è sicura non ce l’hanno. Gli installer vecchi (più di due settimane) e le copie doppie sono raggruppati e vanno in «Da buttare», dentro la cartella smistata. **Sposta N file** li sposta. Niente viene cancellato o sovrascritto, e **Annulla l’ultima volta** rimette tutto a posto, anche dopo aver chiuso Fioca.
+
+Limiti: solo nella finestra del computer (Mac e Windows), non dal telefono. Foto, video e scansioni restano dove sono. Fino a 300 file alla volta; per una quarantina ci vuole qualche minuto. Un file cambiato dopo che è stato letto resta dov’è. Un file cambiato dopo lo spostamento non torna indietro con l’annullamento, e Fioca lo dice. La cartella utente, il disco intero e le cartelle di sistema non si possono scegliere.
 
 ## Tradurre, confrontare, rivedere
 

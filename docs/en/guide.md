@@ -21,7 +21,7 @@ To install it: [Installation](installation.md). To choose a model: [Which model]
 
 - [First steps](guide/first-steps.md): language, first run, looks, model, updates.
 - [Writing and reading the answers](guide/chat.md): asking well, shortcuts, exact sums, redoing and rewriting, Write with Fioca, tables and charts.
-- [Documents, PDFs and study](guide/documents.md): attaching, translating, comparing, signing, studying.
+- [Documents, PDFs and study](guide/documents.md): attaching, tidying the Downloads, translating, comparing, signing, studying.
 - [Home, money and letters](guide/home.md): bills, warranties, quotes, receipts, letters, mail, recipes, lists.
 - [Voice, voice notes and meetings](guide/voice.md): dictating, listening, WhatsApp voice notes, meetings, translator for two.
 - [Calendar, automations and reminders](guide/calendar.md): the week, events and deadlines, the digest, requests that start by themselves, Telegram.
