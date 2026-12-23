@@ -16,6 +16,7 @@ export const activity: Testi['activity'] = {
   readingPhotoText: 'The model cannot see photos: reading their text…',
   thisChatEarlier: (count) => `This chat, before the summary · ${count}`,
   searchedMemory: (query) => `I searched the chats: ${query}`,
+  mendingCard: 'Fixing the card…',
   unknownTool: 'Unknown tool…',
   searching: (query) => `Searching: ${query}`,
   reading: (site) => `Reading ${site}…`,

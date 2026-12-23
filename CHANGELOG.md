@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Da pubblicare
+
+- **Le schede vengono più spesso:** se il modello scrive una ricetta, un preventivo, un grafico o un'altra scheda in una forma che non si legge, Fioca gliela richiede da sola una volta. Si aspetta qualche secondo in più, e solo in quel caso.
+
 ## 3.1.0 — 2026-12-22
 
 - **Traduci un documento intero:** da **+ › Traduci un documento…** un Word o un PDF si traduce tutto e si salva in Word, con titoli, elenchi e tabelle al loro posto. Si ferma e si riprende. Fioca controlla che non manchi un paragrafo e che numeri, date e nomi siano gli stessi.

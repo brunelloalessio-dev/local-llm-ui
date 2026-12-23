@@ -23,6 +23,7 @@ export const activity = {
   thisChatEarlier: (count: number) => `Questa chat, prima del riassunto · ${count}`,
   /** @param query What was searched in the past chats. */
   searchedMemory: (query: string) => `Ho cercato nelle chat: ${query}`,
+  mendingCard: 'Sistemo la scheda…',
   unknownTool: 'Strumento sconosciuto…',
   /** @param query What is being searched. */
   searching: (query: string) => `Cerco: ${query}`,

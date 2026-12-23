@@ -41,6 +41,7 @@ import { isListCall, runListCall } from './listCall'
 import { suggest } from './suggestions'
 import { searchAgain } from './deepNudge'
 import { writeNotesFirst } from './notesNudge'
+import { mendCard } from './cardRepairStep'
 import { markUnwrittenClaim } from './unwrittenClaim'
 import { markUncheckedFigures } from './uncheckedFigures'
 import { finishError, aborted, markStopped } from './outcome'
@@ -394,6 +395,8 @@ async function acceptAnswer(live: Live, result: StreamResult): Promise<void> {
   live.detach()
   if (!live.draft.paused) finishPlan(live.draft)
   live.draft.content = withoutPlanText(live.draft.content)
+  await mendCard(live)
+  if (live.controller.signal.aborted) return
   markUnwrittenClaim(live)
   markUncheckedFigures(live)
   choiceFromAnswerText(live)
