@@ -63,6 +63,31 @@ Se `answer` è vuoto, la chiave `errore` dice perché. Se il comando smette di a
 
 Con il **codice** acceso: in Impostazioni › Telefono copia il link. Nel comando aggiungi l’intestazione `Authorization` con valore `Bearer ` seguito dal pezzo del link dopo `accesso=`.
 
+### Manda a Fioca, dal foglio di condivisione
+
+Un comando manda un file al computer e mostra la risposta. Fioca è aperta sul computer, l’iPhone è sulla stessa Wi-Fi, e **Solo questo computer** è spento. Non è ancora provato su un iPhone vero.
+
+- **Un vocale di WhatsApp** torna scritto. Il modello non si usa, e le parole restano in una chat «Vocale», con giorno e ora.
+- **A una foto** Fioca chiede «Cosa mi è arrivato?»: una lettera, una bolletta o uno scontrino hanno la loro scheda, che ti aspetta in Fioca.
+- **Un PDF, Word, Excel, epub o testo** viene riassunto.
+
+Se servono più di 50 secondi il telefono lo dice, e la risposta la trovi in Fioca.
+
+1. In **Comandi Rapidi** crea un comando e chiamalo **Manda a Fioca**. Nei dettagli attiva **Mostra nel foglio di condivisione** e accetta immagini, file, PDF, audio (file multimediali) e testo.
+2. Aggiungi **Ottieni contenuto dell’URL**, indirizzo `http://lume.local:8787/api/send`, metodo **POST**.
+3. Corpo della richiesta: **File**, e come file **Input delle scorciatoie**.
+4. Aggiungi **Ottieni valore del dizionario**, chiave `answer`, poi **Mostra risultato**.
+5. In WhatsApp tieni premuto il vocale, **Inoltra** › **Condividi**, poi **Manda a Fioca**.
+
+Se `answer` è vuoto, la chiave `errore` dice perché. Con il **codice** acceso, aggiungi la stessa intestazione `Authorization` di **Chiedi a Fioca**.
+
+I limiti:
+
+- Un file alla volta, fino a 20 MB (i vocali fino a 16 MB). I video no.
+- Foto e documenti solo con un modello che resta sul computer.
+- I vocali li legge il Mac. Su Windows serve whisper.cpp, che legge solo i `.wav`: un vocale di WhatsApp lì non si legge.
+- Su Windows le foto dell’iPhone (HEIC) vanno prima convertite: nel comando, prima di mandarle, aggiungi **Converti immagine** in JPEG.
+
 ### Quattro comandi pronti
 
 Hanno tutti la stessa forma di **Chiedi a Fioca** (passi 2–6): cambia solo il testo che mandi. Al posto di **Input delle scorciatoie** metti il testo qui sotto, scritto a mano nel campo `text`; per il primo aggiungi prima **Detta testo** e usa il suo risultato.

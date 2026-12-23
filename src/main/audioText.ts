@@ -109,10 +109,28 @@ export async function transcribeVoiceNote(
   const kind = boundedText(extension, 5).toLowerCase()
   if (!encoded || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || !AUDIO_EXTENSIONS.includes(kind))
     return { error: 'failed' }
+  return readVoiceNote(new Uint8Array(Buffer.from(encoded, 'base64')), kind, locale, read)
+}
+
+/**
+ * The same, for a file already in bytes. ! One at a time, whoever sends it.
+ *
+ * @param bytes the recording
+ * @param extension its extension
+ * @param locale a language code
+ * @param read the reader; a test passes its own
+ * @returns the text, or why there is none
+ */
+export async function readVoiceNote(
+  bytes: Uint8Array,
+  extension: string,
+  locale: unknown,
+  read: typeof transcribeAudio = transcribeAudio
+): Promise<AudioAnswer> {
   if (reading) return { error: 'busy' }
   reading = true
   try {
-    return await read(new Uint8Array(Buffer.from(encoded, 'base64')), kind, locale)
+    return await read(bytes, extension, locale)
   } finally {
     reading = false
   }

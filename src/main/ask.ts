@@ -3,7 +3,8 @@ import type { AskInput } from '../shared/requests'
 import { busyMessage, replyInProgress, startChat } from './chat'
 import { computerTexts } from './language'
 import { publish } from './eventStream'
-import { createConversation, getConversation } from './store'
+import type { ReadAttachment } from './receivedFile'
+import { createConversation, getConversation, saveConversation } from './store'
 
 /**
  * The sentence for a question that never reached the model.
@@ -21,12 +22,17 @@ function refused(kind: 'vuoto' | 'lungo'): string {
  * The chat does not become the open one: someone may be writing in the window.
  *
  * @param input the question, already checked, or why it was refused
+ * @param attached a photo or a document sent from the share sheet of a phone; then the Web stays off
  * @returns the answer, or why there is none. The chat stays either way once it was created.
  */
-export async function askFioca(input: AskInput): Promise<AskResult> {
+export async function askFioca(input: AskInput, attached?: ReadAttachment): Promise<AskResult> {
   if ('errore' in input) return { ok: false, errore: refused(input.errore) }
   if (replyInProgress()) return { ok: false, errore: busyMessage() }
   const chat = createConversation({ attiva: false })
+  if (attached) {
+    chat.webSearch = false
+    saveConversation(chat)
+  }
   const assistantId = crypto.randomUUID()
   await startChat(
     publish,
@@ -35,6 +41,8 @@ export async function askFioca(input: AskInput): Promise<AskResult> {
       userId: crypto.randomUUID(),
       assistantId,
       text: input.text,
+      ...attached,
+      ...(attached && { sent: true }),
       mode: chat.mode,
       model: chat.model,
       webSearch: chat.webSearch,

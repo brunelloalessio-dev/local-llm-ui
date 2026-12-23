@@ -50,6 +50,10 @@ export const USAGE_WEEK_MIN = 3
 
 /** Biggest file read from the computer or from a drop, in bytes. */
 export const FILE_MAX = 20 * 1024 * 1024
+/** Most points of a photo sent from a phone: the biggest an iPhone takes has 48 millions. */
+export const SENT_PHOTO_PIXELS_MAX = 64_000_000
+/** How long a phone waits for the answer about a file it sent. A shortcut gives up after a minute. */
+export const SENT_WAIT_MS = 50_000
 /** Longest time an old `.doc` or `.xls` may take to read, before its thread is thrown away. */
 export const OLD_OFFICE_TIMEOUT_MS = 20_000
 /** Memory the thread reading an old `.doc` or `.xls` may use, in megabytes: a file made on purpose stops there. */

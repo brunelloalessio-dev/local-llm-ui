@@ -8,11 +8,15 @@ import { createConversation, getConversation, getSettings, saveConversation, sor
 import { isAllowed, splitReply } from '../../shared/telegram'
 import { oneLine } from '../../shared/validate'
 import type { Conversation } from '../../shared/types'
-import { fileOf, readTelegramFile, type ReadAttachment, type TelegramAttachments } from './telegramFiles'
+import { readVoiceNote } from '../audioText'
+import type { ReadAttachment } from '../receivedFile'
+import { fileOf, readTelegramFile, readTelegramVoice, type TelegramAttachments } from './telegramFiles'
 
 /** What of a Telegram update this bot reads: a private message, a text, a photo or a file. */
 type TelegramMessage = TelegramAttachments & {
   caption?: string
+  /** Where a forwarded message comes from; only whether it is there matters. */
+  forward_origin?: unknown
   date?: number
   text?: string
   chat?: { id?: number; type?: string }
@@ -101,6 +105,32 @@ async function statusLine(): Promise<string> {
 }
 
 /**
+ * Reads a voice note. One spoken to the bot is a question; one of somebody else, forwarded, or a sound file is not:
+ * only its words go back, without the model.
+ *
+ * @param message - the message with the voice note
+ * @param api - how to get the file
+ * @param listen - the reader
+ * @returns what to ask the model, or what to answer at once
+ */
+async function heard(
+  message: TelegramMessage,
+  api: TelegramApi,
+  listen: typeof readVoiceNote
+): Promise<{ ask: string } | { say: string }> {
+  const { telegram: words, sent, allegati } = computerTexts()
+  const file = message.voice ?? message.audio
+  if (!file || !api.download) return { say: words.noDownload }
+  const read = await readTelegramVoice(file, api.download, listen, allegati.voiceNotes.locale).catch(() => null)
+  if (!read) return { say: words.noDownload }
+  if (read === 'tooBig') return { say: words.tooBig }
+  if ('error' in read) return { say: sent.voiceProblems[read.error] }
+  const text = read.text.trim()
+  if (!text) return { say: sent.silence }
+  return message.voice && !message.forward_origin ? { ask: text } : { say: text }
+}
+
+/**
  * Handles one update: only a private message from an allowed id gets an answer.
  * ! Anyone else is ignored without a word, so the bot does not tell strangers that it exists.
  *
@@ -108,20 +138,23 @@ async function statusLine(): Promise<string> {
  * @param api - how to answer
  * @param now - the current moment, in milliseconds
  * @param answer - how the model answers; the real one unless a test replaces it
+ * @param listen - how a voice note is read; the real one unless a test replaces it
  * @returns resolves when the answer is sent
  */
 export async function handleUpdate(
   update: TelegramUpdate,
   api: TelegramApi,
   now = Date.now(),
-  answer: typeof answerInChat = answerInChat
+  answer: typeof answerInChat = answerInChat,
+  listen: typeof readVoiceNote = readVoiceNote
 ): Promise<void> {
   const message = update.message
   const senderId = message?.from?.id
   const chatId = message?.chat?.id
   const found = message ? fileOf(message) : null
   let text = (message?.text ?? message?.caption)?.trim() ?? ''
-  if (!message || (!text && !found) || senderId === undefined || chatId === undefined) return
+  const spoken = Boolean(message?.voice?.file_id || message?.audio?.file_id)
+  if (!message || (!text && !found && !spoken) || senderId === undefined || chatId === undefined) return
   if (message.chat?.type !== 'private' || message.from?.is_bot) return
   if (!isAllowed(getSettings().telegramUsers, senderId)) return
   if (message.date && now - message.date * 1000 > STALE_MS) return
@@ -143,6 +176,15 @@ export async function handleUpdate(
     if (!last) return api.send(chatId, words.noLast)
     for (const piece of splitReply(last.content)) await api.send(chatId, piece)
     return
+  }
+  if (spoken) {
+    const voice = await heard(message, api, listen)
+    if ('say' in voice) {
+      for (const piece of splitReply(voice.say)) await api.send(chatId, piece)
+      return
+    }
+    // What is written with it goes first: «translate this», and then the voice.
+    text = text ? `${text}\n\n${voice.ask}` : voice.ask
   }
   if (replyInProgress()) return api.send(chatId, words.busy)
   const chat = chatFor(String(senderId), message.from?.first_name ?? '')

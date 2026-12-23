@@ -53,6 +53,7 @@ import { paper } from './it/paper'
 import { warranty } from './it/warranty'
 import { quick } from './it/quick'
 import { talk } from './it/talk'
+import { sent } from './it/sent'
 import { telegram } from './it/telegram'
 import { health } from './it/health'
 import { encryption } from './it/encryption'
@@ -81,6 +82,7 @@ export const it = {
   quick,
   talk,
   telegram,
+  sent,
   health,
   encryption,
   lock,

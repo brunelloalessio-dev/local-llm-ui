@@ -63,6 +63,31 @@ If `answer` is empty, the key `errore` says why. If the shortcut stops waiting, 
 
 With the **code** on: in Settings › Phone, copy the link. In the shortcut add a header `Authorization` with value `Bearer ` followed by the part of the link after `accesso=`.
 
+### Send to Fioca, from the share sheet
+
+A shortcut sends one file to the computer and shows the answer. Fioca is open on the computer, the iPhone is on the same Wi-Fi, and **This computer only** is off. It is not yet tested on a real iPhone.
+
+- **A WhatsApp voice note** comes back as text. The model is not used, and the words stay in a chat titled “Voice note”, with day and time.
+- **A photo** is asked about, “What came in the mail?”: a letter, a bill or a receipt get their card, waiting for you in Fioca.
+- **A PDF, Word, Excel, epub or text** is summed up.
+
+If it takes more than 50 seconds the phone says so, and you find the answer in Fioca.
+
+1. In **Shortcuts** create a shortcut and name it **Send to Fioca**. In its details turn on **Show in Share Sheet** and accept images, files, PDFs, audio (media) and text.
+2. Add **Get Contents of URL**, address `http://lume.local:8787/api/send`, method **POST**.
+3. Request body: **File**, and as the file **Shortcut Input**.
+4. Add **Get Dictionary Value**, key `answer`, then **Show Result**.
+5. In WhatsApp hold the voice note, **Forward** › **Share**, then **Send to Fioca**.
+
+If `answer` is empty, the key `errore` says why. With the **code** on, add the same `Authorization` header as in **Ask Fioca**.
+
+The limits:
+
+- One file at a time, up to 20 MB (voice notes up to 16 MB). No videos.
+- Photos and documents only with a model that stays on the computer.
+- Voice notes are read on the Mac. Windows needs whisper.cpp, which reads only `.wav`: a WhatsApp voice note is not read there.
+- On Windows the photos of an iPhone (HEIC) must be converted first: in the shortcut, before sending, add **Convert Image** to JPEG.
+
 ### Four ready-made shortcuts
 
 They all have the same shape as **Ask Fioca** (steps 2–6): only the text you send changes. Instead of **Shortcut Input**, put the text below by hand in the `text` field; for the first one add **Dictate Text** first and use its result.

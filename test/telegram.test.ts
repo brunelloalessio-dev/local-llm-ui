@@ -202,3 +202,32 @@ test('an automation reaches the bot only with the switch on, and private reading
   assert.doesNotMatch(hidden.sent[0], /Tre notizie/)
   updateSettings({ telegramOn: false, telegramToken: '', telegramUsers: '', telegramAutomations: false })
 })
+
+test('a voice note spoken to the bot is a question; one forwarded only comes back as words', async () => {
+  updateSettings({ telegramUsers: '42' })
+  const asked: string[] = []
+  const reply = async (_chat: unknown, text: string) => (asked.push(text), 'Domani piove.')
+  const listen = async (bytes: Uint8Array, extension: string) => ({
+    text: ` Che tempo fa (${extension}, ${bytes.length}) `
+  })
+  /** The bot with a voice note of three bytes. */
+  const send = async (extra: Record<string, unknown>, ear: typeof listen = listen) => {
+    const { api, sent } = recorder()
+    const update = message(42, '')
+    delete update.message!.text
+    Object.assign(update.message!, extra)
+    await handleUpdate(update, { ...api, download: async () => new Uint8Array(3) }, Date.now(), reply, ear)
+    return sent
+  }
+  assert.deepEqual(await send({ voice: { file_id: 'v' } }), ['Domani piove.'])
+  assert.deepEqual(asked, ['Che tempo fa (ogg, 3)'])
+  await send({ voice: { file_id: 'v' }, caption: 'Traduci in inglese' })
+  assert.equal(asked[1], 'Traduci in inglese\n\nChe tempo fa (ogg, 3)')
+
+  assert.deepEqual(await send({ voice: { file_id: 'v' }, forward_origin: { type: 'user' } }), ['Che tempo fa (ogg, 3)'])
+  assert.deepEqual(await send({ audio: { file_id: 'a', file_name: 'nota.mp3' } }), ['Che tempo fa (mp3, 3)'])
+  assert.match((await send({ voice: { file_id: 'v' } }, async () => ({ text: ' ' })))[0], /non ho sentito parole/)
+  assert.match((await send({ voice: { file_id: 'v', file_size: 50_000_000 } }))[0], /troppo grande/)
+  assert.equal(asked.length, 2)
+  updateSettings({ telegramUsers: '' })
+})

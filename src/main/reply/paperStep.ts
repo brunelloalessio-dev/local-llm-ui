@@ -98,8 +98,8 @@ const used = (card: PaperCard | undefined): card is PaperCard => Boolean(card?.d
 export async function answerPaper(live: Live): Promise<StreamResult | null> {
   const { request, conversation, userTurn, draft, settings, controller, emit } = live
   const photos = userTurn.images ?? []
-  if (!settings || request.mode !== 'chat' || request.unattended || conversation.automatic || request.telegram)
-    return null
+  const unattended = request.unattended && !request.sent
+  if (!settings || request.mode !== 'chat' || unattended || conversation.automatic || request.telegram) return null
   const known = askedKind(request.text)
   if (!photos.length || !(known || asksPaper(request.text))) return null
   const before = cardsOfBefore(conversation.id, request.text, photosOf(request)[0])

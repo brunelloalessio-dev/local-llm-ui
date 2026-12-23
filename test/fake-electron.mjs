@@ -35,6 +35,9 @@ export const app = {
   getPreferredSystemLanguages: () => ['it-IT']
 }
 
+/** No picture can be opened here: the tests of the photos pass their own reader. */
+export const nativeImage = { createFromBuffer: () => ({ isEmpty: () => true }) }
+
 export const shell = { openPath: async () => '', openExternal: async () => {} }
 export const net = { fetch: (...args) => fetch(...args) }
 export const dialog = {}

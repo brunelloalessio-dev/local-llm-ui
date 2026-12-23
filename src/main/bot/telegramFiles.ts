@@ -1,25 +1,24 @@
 // A photo or a file sent to the Telegram bot, turned into what a chat message carries.
-import { DOCUMENT_MAX, cleanDocumentText } from '../../shared/documentParts'
-import { FILE_MAX, IMAGE_URL_MAX } from '../../shared/limits'
-import { OFFICE_EXTENSIONS, officeText } from '../../shared/office/officeText'
-import { OLD_OFFICE_EXTENSIONS, oldOfficeText } from '../oldOffice'
-import type { Attachment } from '../../shared/types'
+import { FILE_MAX, IMAGE_URL_MAX, VOICE_NOTE_MAX } from '../../shared/limits'
 import { oneLine } from '../../shared/validate'
-import { pdfPlainText } from '../pdfText'
+import { AUDIO_EXTENSIONS, type AudioAnswer } from '../../shared/voiceNotes'
+import type { readVoiceNote } from '../audioText'
+import { isReadable, readDocument, type ReadAttachment } from '../receivedFile'
 
 /** A file as Telegram describes it, not trusted. */
 export type TelegramFile = { file_id?: string; file_name?: string; mime_type?: string; file_size?: number }
 
 /** The parts of a message that carry a file. A photo comes in several sizes, the largest last. */
-export type TelegramAttachments = { photo?: TelegramFile[]; document?: TelegramFile }
-
-/** What the message will carry: one photo as a data URL, or one document. */
-export type ReadAttachment = { images?: string[]; documenti?: Attachment[] }
+export type TelegramAttachments = {
+  photo?: TelegramFile[]
+  document?: TelegramFile
+  voice?: TelegramFile
+  audio?: TelegramFile
+}
 
 /** Why a file cannot be used: the key of the sentence the bot answers with. */
 export type FileProblem = 'tooBig' | 'unknownFile' | 'noText'
 
-const TEXT_EXTENSIONS = ['txt', 'md', 'markdown', 'csv', 'json']
 const PICTURE_TYPES = ['image/jpeg', 'image/png']
 
 /**
@@ -51,14 +50,7 @@ export async function readTelegramFile(
   const ext = name.split('.').pop()?.toLowerCase() ?? ''
   const type = photo ? 'image/jpeg' : (file.mime_type ?? '')
   const picture = PICTURE_TYPES.includes(type)
-  const known =
-    picture ||
-    ext === 'pdf' ||
-    OFFICE_EXTENSIONS.includes(ext) ||
-    OLD_OFFICE_EXTENSIONS.includes(ext) ||
-    TEXT_EXTENSIONS.includes(ext) ||
-    type.startsWith('text/')
-  if (!known) return 'unknownFile'
+  if (!picture && !isReadable(ext) && !type.startsWith('text/')) return 'unknownFile'
   if ((file.file_size ?? 0) > FILE_MAX) return 'tooBig'
   const bytes = await download(String(file.file_id))
   if (bytes.byteLength > FILE_MAX) return 'tooBig'
@@ -66,16 +58,29 @@ export async function readTelegramFile(
     const url = `data:${type};base64,${Buffer.from(bytes).toString('base64')}`
     return url.length > IMAGE_URL_MAX ? 'tooBig' : { images: [url] }
   }
-  let raw = ''
-  try {
-    if (ext === 'pdf') raw = await pdfPlainText(bytes)
-    else if (OFFICE_EXTENSIONS.includes(ext)) raw = await officeText(bytes, ext)
-    else if (OLD_OFFICE_EXTENSIONS.includes(ext)) raw = await oldOfficeText(bytes, ext)
-    else raw = new TextDecoder().decode(bytes)
-  } catch {
-    return 'noText'
-  }
-  const text = cleanDocumentText(raw)
-  if (!text) return 'noText'
-  return { documenti: [{ nome: name, testo: text.slice(0, DOCUMENT_MAX), tagliato: text.length > DOCUMENT_MAX }] }
+  return (await readDocument(bytes, ext, name)) ?? 'noText'
+}
+
+/**
+ * Downloads a voice note and turns it into its words, on this computer.
+ *
+ * @param file - the voice note
+ * @param download - how to get the bytes from Telegram
+ * @param listen - the reader
+ * @param locale - the language it is expected in
+ * @returns the words, or why there are none
+ * @throws if Telegram does not give the file
+ */
+export async function readTelegramVoice(
+  file: TelegramFile,
+  download: (fileId: string) => Promise<Uint8Array>,
+  listen: typeof readVoiceNote,
+  locale: string
+): Promise<AudioAnswer | 'tooBig'> {
+  if ((file.file_size ?? 0) > VOICE_NOTE_MAX) return 'tooBig'
+  const bytes = await download(String(file.file_id))
+  if (bytes.byteLength > VOICE_NOTE_MAX) return 'tooBig'
+  const ext = oneLine(file.file_name, 120).split('.').pop()?.toLowerCase() ?? ''
+  // What is recorded in Telegram has no name, and is always this kind.
+  return listen(bytes, AUDIO_EXTENSIONS.includes(ext) ? ext : 'ogg', locale)
 }

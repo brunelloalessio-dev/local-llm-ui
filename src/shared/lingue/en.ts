@@ -54,6 +54,7 @@ import { paper } from './en/paper'
 import { warranty } from './en/warranty'
 import { quick } from './en/quick'
 import { talk } from './en/talk'
+import { sent } from './en/sent'
 import { telegram } from './en/telegram'
 import { health } from './en/health'
 import { encryption } from './en/encryption'
@@ -82,6 +83,7 @@ export const en: Testi = {
   quick,
   talk,
   telegram,
+  sent,
   health,
   encryption,
   lock,

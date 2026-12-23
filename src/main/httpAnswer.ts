@@ -90,9 +90,9 @@ export function json(req: IncomingMessage, res: ServerResponse, status: number, 
  *
  * @param req - the request
  * @param max - bytes allowed
- * @returns the text; rejects and closes the connection if too big
+ * @returns the bytes; rejects and closes the connection if too big
  */
-function readBody(req: IncomingMessage, max = 1_000_000): Promise<string> {
+export function readBody(req: IncomingMessage, max = 1_000_000): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = []
     let size = 0
@@ -105,7 +105,7 @@ function readBody(req: IncomingMessage, max = 1_000_000): Promise<string> {
       }
       chunks.push(chunk)
     })
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')))
+    req.on('end', () => resolve(Buffer.concat(chunks)))
     req.on('error', reject)
   })
 }
@@ -119,7 +119,7 @@ function readBody(req: IncomingMessage, max = 1_000_000): Promise<string> {
  * @throws on invalid JSON or an oversized body
  */
 export async function bodyJson(req: IncomingMessage, max?: number): Promise<Record<string, unknown>> {
-  const raw = await readBody(req, max)
+  const raw = (await readBody(req, max)).toString('utf8')
   if (!raw) return {}
   const parsed = JSON.parse(raw) as unknown
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}

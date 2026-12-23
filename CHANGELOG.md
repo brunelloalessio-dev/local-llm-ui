@@ -7,6 +7,8 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Scrivi con Fioca:** dal **+** o con ⌘K, un testo accanto alla chat; Fioca propone le modifiche dentro il testo e le accetti o rifiuti tu. Resta nella Raccolta e si salva in Word o PDF (solo dalla finestra del computer). Sul telefono si legge e si decide, non si scrive.
 - **Fai tutto:** «Organizza la festa di Luca sabato 9 gennaio dalle 16 alle 19» dà una scheda sola con evento, promemoria, lista e messaggio da copiare. Togli o correggi una riga, poi un clic. Se una cosa non riesce, si riprova solo quella. Su Windows evento e promemoria si aprono come file del calendario.
 - **Barra a sinistra più corta:** in alto restano poche voci (all'inizio **Stamattina** e **Liste**; sul telefono solo **Liste**), le altre stanno in **Altro**, dove **Scegli le voci in alto** decide cosa resta in vista su quel dispositivo. Si trovano tutte anche con ⌘K (Ctrl+K su Windows).
+- **Manda a Fioca:** con un comando dal foglio di condivisione dell'iPhone mandi un vocale, una foto o un documento al computer sulla stessa Wi-Fi, e leggi la risposta sul telefono. Foto e documenti solo con un modello che resta sul computer; su Windows i vocali di WhatsApp così non si leggono.
+- **Vocali al bot Telegram:** detto al bot è una domanda; di un vocale inoltrato o di un file audio tornano solo le parole. Su Windows i vocali di Telegram e di WhatsApp così non si leggono.
 
 ## 3.7.0 — 2026-12-23
 

@@ -217,6 +217,8 @@ export type ChatStart = {
   unattended?: boolean
   /** Written through the Telegram bot: nothing is read from this computer (Calendar, Reminders). Set only here, never by a request from the network. */
   telegram?: boolean
+  /** A file sent from the share sheet of a phone: nobody is in front, but its card waits in the chat. Set only here, never by a request from the network. */
+  sent?: boolean
   /** Written in the panel beside the open chat: answering must not open this one. */
   beside?: boolean
   mode: Mode
