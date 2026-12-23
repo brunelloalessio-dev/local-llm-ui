@@ -22,6 +22,7 @@ import { letter } from './en/letter'
 import { mail } from './en/mail'
 import { bookReview } from './en/bookReview'
 import { birthdays } from './en/birthdays'
+import { tidy } from './en/tidy'
 import { fill } from './en/fill'
 import { listen } from './en/listen'
 import { marks } from './en/marks'
@@ -115,6 +116,7 @@ export const en: Testi = {
   mail,
   bookReview,
   birthdays,
+  tidy,
   fill,
   listen,
   marks,

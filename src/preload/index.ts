@@ -233,6 +233,19 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     },
     close: (projectId, name, chapter, how) => ipcRenderer.invoke('review:close', projectId, name, chapter, how)
   },
+  tidy: {
+    state: () => ipcRenderer.invoke('tidy:state'),
+    pick: (which) => ipcRenderer.invoke('tidy:pick', which),
+    read: () => ipcRenderer.invoke('tidy:read'),
+    stop: () => ipcRenderer.send('tidy:stop'),
+    onPart: (listener) => {
+      const heard = (_event: unknown, done: number, total: number) => listener(done, total)
+      ipcRenderer.on('tidy:part', heard)
+      return () => ipcRenderer.removeListener('tidy:part', heard)
+    },
+    move: (ids) => ipcRenderer.invoke('tidy:move', ids),
+    undo: () => ipcRenderer.invoke('tidy:undo')
+  },
   fill: {
     pickWord: () => ipcRenderer.invoke('fill:pick-word'),
     pickSheet: () => ipcRenderer.invoke('fill:pick-sheet'),

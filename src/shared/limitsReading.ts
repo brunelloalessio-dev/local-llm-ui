@@ -37,3 +37,15 @@ export const BIRTHDAYS_MAX = 2000
 export const BIRTHDAY_NAME_MAX = 80
 /** Longest life: a card with an older year is a mistake, and its age is not said. */
 export const BIRTHDAY_AGE_MAX = 125
+/** Tidying a folder: files listed, letters of each one shown to the model, files asked about together, longest name. */
+export const TIDY_FILES_MAX = 300
+export const TIDY_TEXT_MAX = 1200
+export const TIDY_ASK_FILES = 5
+export const TIDY_NAME_MAX = 90
+export const TIDY_FOLDERS_MAX = 40
+export const TIDY_TIMEOUT_MS = 180_000
+/** Pages of a PDF read to understand what it is, and days after which an installer is old. */
+export const TIDY_PDF_PAGES = 2
+export const TIDY_INSTALLER_DAYS = 14
+/** A file changed less than this long ago may still be arriving. */
+export const TIDY_FRESH_MS = 60_000

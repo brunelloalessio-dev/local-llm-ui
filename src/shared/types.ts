@@ -10,6 +10,7 @@ import type { DeadlinesApi } from './deadlines'
 import type { BookReviewApi } from './bookReview'
 import type { DossierApi } from './dossier'
 import type { FillApi } from './fillTemplate'
+import type { TidyApi } from './tidy'
 import type { LedgerApi } from './ledger'
 import type { MorningApi } from './morning'
 import type { FaceApi } from './faceToFace'
@@ -345,6 +346,7 @@ export type LumeApi = CardApi &
   BookReviewApi &
   DossierApi &
   FillApi &
+  TidyApi &
   LedgerApi &
   MorningApi &
   PairingApi &

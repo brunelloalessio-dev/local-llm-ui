@@ -2,6 +2,7 @@ import {
   BookMarked,
   CalendarDays,
   Clock,
+  FolderInput,
   GraduationCap,
   Library,
   ListChecks,
@@ -17,6 +18,7 @@ import { showLists } from '../lists/listsSheetStore'
 import { showMorning } from '../morning/morningStore'
 import { usePrompts } from '../prompts/promptsState'
 import { showStudy } from '../study/studyStore'
+import { showTidy } from '../tidy/tidyStore'
 import { useStudyCount } from '../study/useStudyCount'
 import { useSidebarCommands } from './sidebarState'
 import { showWeek } from './weekSheetStore'
@@ -32,8 +34,8 @@ export type HeadEntry = {
 }
 
 /**
- * The entries this device has, in the order they are shown. The morning sheet and the spending are only in the
- * window (the Calendar and what the documents say do not travel), the cards only for who has some.
+ * The entries this device has, in the order they are shown. The morning sheet, the spending and the
+ * Downloads are only in the window (the Calendar, what the documents say and the names of the files do not travel), the cards only for who has some.
  *
  * @returns the entries
  */
@@ -63,6 +65,7 @@ export function useHeadEntries(): HeadEntry[] {
       label: testi.ledger.menu,
       run: () => showLedger(true)
     },
+    tidy: Boolean(window.lume.tidy) && { icon: FolderInput, label: testi.tidy.menu, run: () => showTidy(true) },
     prompts: { icon: BookMarked, label: testi.prompts.title, run: onManage }
   }
   return HEAD_ENTRY_IDS.flatMap((id) => {

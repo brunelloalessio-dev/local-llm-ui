@@ -1,7 +1,17 @@
 // Which entries stay in sight at the top of the sidebar; the others are in the «More» menu.
 
 /** The entries of the sidebar, in the order they are shown, in sight or in the menu. */
-export const HEAD_ENTRY_IDS = ['morning', 'week', 'study', 'lists', 'automations', 'kept', 'ledger', 'prompts'] as const
+export const HEAD_ENTRY_IDS = [
+  'morning',
+  'week',
+  'study',
+  'lists',
+  'automations',
+  'kept',
+  'ledger',
+  'tidy',
+  'prompts'
+] as const
 
 export type HeadEntryId = (typeof HEAD_ENTRY_IDS)[number]
 
