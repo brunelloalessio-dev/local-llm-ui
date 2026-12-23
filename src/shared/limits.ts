@@ -328,6 +328,8 @@ export const NOTE_TIDY_DAYS = 30
 export const EXPORT_PDF_MAX = 500_000
 /** Characters of an answer drawn as a picture: more would be too small to read. */
 export const EXPORT_IMAGE_MAX = 12_000
+/** Tallest picture of an answer, in real pixels: beyond this Chromium draws nothing. */
+export const IMAGE_PIXELS_MAX = 16_000
 
 /** Most external programs (MCP) that can be added. */
 export const MCP_SERVERS_MAX = 5

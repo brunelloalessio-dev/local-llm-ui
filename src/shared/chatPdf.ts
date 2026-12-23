@@ -1,3 +1,4 @@
+import { IMAGE_PIXELS_MAX } from './limits'
 import { cutText } from './validate'
 
 // Paper, not the dark window: the file is meant to be read and printed.
@@ -51,8 +52,6 @@ export function chatPdfHtml(markdown: string): string {
 
 /** Width of the picture of an answer, in the units of the page: a phone shows it whole, with the text still easy to read. */
 export const IMAGE_WIDTH = 640
-/** Tallest picture, in real pixels: beyond this Chromium draws nothing. */
-const IMAGE_PIXELS_MAX = 16_000
 
 /** Warm light paper, with some air around: it is looked at on a phone, not printed. */
 const IMAGE_CSS = `
