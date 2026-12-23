@@ -37,6 +37,14 @@ Un'**email salvata** (`.eml`) viene scritta con mittente, destinatari, data, ogg
 - **Cercare nel documento aperto:** ⌘F (Ctrl+F su Windows) o la lente, anche dal telefono. Maiuscole e accenti non contano. Invio va al risultato dopo, Maiusc+Invio a quello prima, Esc chiude la ricerca e lascia aperto il documento. Le pagine che sono solo un'immagine si cercano nel testo che Fioca ha letto, senza colore.
 - **PDF con la password:** Fioca la chiede quando lo alleghi, quando ne riapri le pagine e quando lo aggiungi a un progetto. La usa per aprire il file e la dimentica: non finisce nelle chat, sul disco né in quello che legge il modello. Dal telefono il PDF si apre nel telefono e la password resta lì. Di una scansione protetta, i progetti non leggono il testo: allegala alla chat.
 
+### Chiedere su una frase
+
+Apri un PDF o un libro allegato a un messaggio, seleziona una frase e scrivi la domanda nel campo in basso: la finestrella si chiude e la domanda va in chat con la frase, il nome del file e la pagina (o il capitolo), così la risposta può citarla. Con il campo vuoto chiede di spiegarla. Di una pagina che è solo un'immagine Fioca dice che non c'è testo da selezionare. Non c'è nei documenti dei progetti.
+
+### Copia senza dati personali
+
+In un documento aperto (un allegato o un documento di un progetto), **Copia senza dati personali** copre IBAN, codici fiscali, email e telefoni e mostra che cosa ha coperto. **Salva Word…** crea un Word nuovo con il solo testo, senza impaginazione; l'originale non si tocca. **Nomi e indirizzi restano**, e qualcosa può sfuggire: rileggi prima di mandarlo. Funziona anche su Windows.
+
 ### Testo da una foto (Mac)
 
 Sulla miniatura di una foto allegata il tasto **Aa** legge il testo con il riconoscimento di Apple, sul computer, e lo scrive nel messaggio sotto quello che c'è già. Se il modello della chat non vede le immagini (per esempio `qwen2.5-coder`), Fioca lo fa da sola: legge il testo delle foto e lo passa al modello al posto delle foto, che restano nella chat. Una foto senza scritte arriva come «nessun testo leggibile», e il modello lo dice.

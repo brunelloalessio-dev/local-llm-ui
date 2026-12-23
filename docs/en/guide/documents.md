@@ -37,6 +37,14 @@ A **saved e-mail** (`.eml`) is written out with sender, recipients, date, subjec
 - **Finding words in the open document:** ⌘F (Ctrl+F on Windows) or the lens, on the phone too. Capitals and accents do not matter. Enter goes to the next match, Shift+Enter to the one before, Esc closes the search and leaves the document open. Pages that are only a picture are searched in the text Fioca read, without colour.
 - **PDFs with a password:** Fioca asks for it when you attach the file, when you open its pages again and when you add it to a project. It uses it to open the file and forgets it: it does not end up in the chats, on the disk or in what the model reads. From the phone the PDF is opened on the phone and the password stays there. Projects cannot read a locked scan: attach it to the chat.
 
+### Asking about a sentence
+
+Open a PDF or a book attached to a message, select a sentence and write your question in the field at the bottom: the viewer closes and the question goes into the chat with the sentence, the file name and the page (or the chapter), so the answer can cite it. With an empty field it asks to explain it. For a page that is only a picture Fioca says there is no text to select. Project documents do not have this.
+
+### Copy without personal data
+
+In an opened document (an attachment or a project document), **Copy without personal data** covers IBANs, tax codes, e-mail addresses and telephone numbers and shows what it covered. **Save Word…** makes a new Word file with the text only, without the layout; the original is not touched. **Names and addresses stay**, and something may slip through: reread it before sending it. It works on Windows too.
+
 ### Text from a photo (Mac)
 
 On the thumbnail of an attached photo the **Aa** button reads the text with Apple's recognition, on the computer, and writes it in the message under what is already there. If the chat's model cannot see pictures (for example `qwen2.5-coder`), Fioca does it by itself: it reads the text of the photos and gives it to the model in their place; the photos stay in the chat. A photo without writing arrives as “no readable text”, and the model says so.

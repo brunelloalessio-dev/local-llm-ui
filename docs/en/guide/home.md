@@ -10,7 +10,7 @@
 
 Put the bills among the documents of a project (or attach two or more) and write “compare the bills”. One line for each, with its period, use, total, euros a kWh or Smc and fixed part, and on top what changed: the price, the use or the fixed part. Fioca reads and compares them, by the day, with the bill of a year before if there is one, otherwise with the one before.
 
-A figure it does not find is said, never guessed; a bill that settles past months is left out. Click a figure to open the document at its page (in the window). With **Web** on, the documents of the project are not read. The bills are read in the Italian format.
+A figure it does not find is said, never guessed; a bill that settles past months is left out. Click a figure to open the document at its page (in the window). With **Web** on, the documents of the project are not read. The bills are read in the Italian format. Under the card, **Write to the supplier (electricity)** or **(gas)** opens a letter asking for an explanation: numbers, dates and the customer or supply code come from the card, the model does not rewrite them. Correct it before using it.
 
 ### Charges that come back
 
@@ -18,7 +18,7 @@ Attach your bank statement as CSV or Excel and press **Charges that come back**,
 
 ### Comparing quotes
 
-Attach two or three quotes and press **Compare the quotes**. The model puts the same items next to each other, even when their names differ, and Fioca does the sums again: the total with VAT when it is known, next to the one written. Under the table it says if a total does not add up, whether VAT is included, excluded or not said, what is missing in one, and if an amount is not in the documents (then check it). **Open as sheet**, **Excel** and **Keep** take the table elsewhere.
+Attach two or three quotes and press **Compare the quotes**. The model puts the same items next to each other, even when their names differ, and Fioca does the sums again: the total with VAT when it is known, next to the one written. Under the table it says if a total does not add up, whether VAT is included, excluded or not said, what is missing in one, and if an amount is not in the documents (then check it). **Open as sheet**, **Excel** and **Keep** take the table elsewhere. For each firm, **Write to** and its name opens a letter asking about what is unclear: numbers and totals come from the card, the model does not rewrite them.
 
 ### Receipts and warranties
 

@@ -2,6 +2,15 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Da pubblicare
+
+- **Grafici dal foglio:** chiedi un grafico di un Excel o CSV allegato: il modello sceglie colonne e tipo, i valori li mette Fioca. Un tocco su una voce mostra le sue righe.
+- **Chiedi su una frase:** in un PDF o un libro allegato selezioni una frase e la domanda parte dal campo in basso, con la pagina. Non nei documenti dei progetti.
+- **⌘K cerca dentro i documenti:** trova anche le parole scritte nei documenti dei progetti. Solo nella finestra del computer che fa da server.
+- **Lettera alla ditta:** sotto le bollette **Scrivi al fornitore**, sotto i preventivi **Scrivi a** e il nome della ditta. Numeri, date e codice vengono dalla scheda.
+- **Copia senza dati personali:** da un documento aperto salva un Word con IBAN, codici fiscali, email e telefoni coperti. Nomi e indirizzi restano: rileggila.
+- **Vocali dal telefono:** con **Riascolta i vocali** acceso, ora resta anche il loro suono. Si riascolta solo dalla finestra del computer.
+
 ## 3.2.0 — 2026-12-23
 
 - **Riascolta i vocali:** con l’interruttore in **Impostazioni › Dati** (spento di partenza), il suono dei vocali allegati dal computer resta 30 giorni, cifrato con le chat: un clic su una frase la fa risentire. Solo Mac.

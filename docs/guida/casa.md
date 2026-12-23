@@ -8,7 +8,7 @@
 
 ### Bollette di luce e gas
 
-Metti le bollette tra i documenti di un progetto (o allegane due o più) e scrivi «confronta le bollette». Una riga per bolletta con periodo, consumo, totale, euro per kWh o Smc e quota fissa, e sopra cosa è cambiato: il prezzo, il consumo o la quota fissa. Le legge e le confronta Fioca, al giorno, con la bolletta di un anno prima se c'è, altrimenti con quella precedente. Un dato che non trova lo dice e non lo indovina; una bolletta con conguaglio resta fuori dal confronto. Un clic su un numero apre il documento alla sua pagina (nella finestra). Con **Web** acceso i documenti del progetto non si leggono.
+Metti le bollette tra i documenti di un progetto (o allegane due o più) e scrivi «confronta le bollette». Una riga per bolletta con periodo, consumo, totale, euro per kWh o Smc e quota fissa, e sopra cosa è cambiato: il prezzo, il consumo o la quota fissa. Le legge e le confronta Fioca, al giorno, con la bolletta di un anno prima se c'è, altrimenti con quella precedente. Un dato che non trova lo dice e non lo indovina; una bolletta con conguaglio resta fuori dal confronto. Un clic su un numero apre il documento alla sua pagina (nella finestra). Con **Web** acceso i documenti del progetto non si leggono. Sotto la scheda, **Scrivi al fornitore (luce)** o **(gas)** apre una lettera che chiede chiarimenti: numeri, date e codice cliente o di fornitura vengono dalla scheda, non li riscrive il modello. Correggila prima di usarla.
 
 ### Spese che tornano
 
@@ -16,7 +16,7 @@ Allega l'estratto conto della banca in CSV o Excel e premi **Spese che tornano**
 
 ### Confrontare i preventivi
 
-Allega due o tre preventivi e premi **Confronta i preventivi**. Il modello mette accanto le stesse voci, anche se hanno nomi diversi, e Fioca rifà i conti: il totale con l'IVA quando si sa, accanto a quello scritto. Sotto la tabella dice se un totale non torna, se l'IVA è compresa, esclusa o non detta, cosa manca in uno e se un importo non si trova nei documenti (allora va controllato). **Apri nel foglio**, **Excel** e **Tieni** portano fuori la tabella.
+Allega due o tre preventivi e premi **Confronta i preventivi**. Il modello mette accanto le stesse voci, anche se hanno nomi diversi, e Fioca rifà i conti: il totale con l'IVA quando si sa, accanto a quello scritto. Sotto la tabella dice se un totale non torna, se l'IVA è compresa, esclusa o non detta, cosa manca in uno e se un importo non si trova nei documenti (allora va controllato). **Apri nel foglio**, **Excel** e **Tieni** portano fuori la tabella. Per ogni ditta, **Scrivi a** e il suo nome apre una lettera con le domande sui punti poco chiari: numeri e totali vengono dalla scheda, non li riscrive il modello.
 
 ### Scontrini e garanzie
 
