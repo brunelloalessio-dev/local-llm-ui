@@ -33,7 +33,9 @@ export function PagedText({ text, page }: { text: string; page?: number | null }
             {chapters ? labels.chapterShort(part.page) : labels.pageShort(part.page)}
           </h3>
         )}
-        <p className="selezionabile whitespace-pre-wrap text-sm leading-6">{part.text}</p>
+        <p data-part={index} className="selezionabile whitespace-pre-wrap text-sm leading-6">
+          {part.text}
+        </p>
       </section>
     )
   })

@@ -10,7 +10,12 @@ export type VoiceApi = {
   installa: () => Promise<PiperState>
   /** Removes Piper and its voices from this computer. */
   togli: () => Promise<PiperState>
-  /** Reads the pieces aloud; false when Piper is not there and the screen must use its own voice. */
-  leggi: (pieces: string[], language: Lingua) => Promise<boolean>
+  /**
+   * Reads the pieces aloud; false when Piper is not there and the screen must use its own voice. `speed` is 1 for the
+   * voice as it is; `turn` names this reading in what `pezzo` hears.
+   */
+  leggi: (pieces: string[], language: Lingua, options?: { speed: number; turn: number }) => Promise<boolean>
+  /** Hears which piece of which reading is about to be played. Returns what stops hearing. */
+  pezzo: (listener: (turn: number, index: number) => void) => () => void
   ferma: () => Promise<void>
 }

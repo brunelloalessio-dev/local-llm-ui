@@ -4,6 +4,9 @@ import type { ProjectDocumentPlace } from '../chat/useCitation'
 import { PROJECT_DOCUMENT_CHARS } from '../../../../shared/limits'
 import { PagedText } from './PagedText'
 import { RedactedCopy } from './RedactedCopy'
+import { ListenableDocument } from './ListenableDocument'
+import { ListenBar } from './ListenBar'
+import { ListenButton } from './ListenButton'
 import { DocumentFind } from './DocumentFind'
 import { SearchedText } from './SearchedText'
 import { ViewerFrame } from './ViewerFrame'
@@ -35,24 +38,28 @@ export function ProjectDocumentViewer({ place, onClose }: { place: ProjectDocume
   }, [read, projectId, name])
 
   return (
-    <DocumentFind words={place.find}>
-      <ViewerFrame title={name} onClose={onClose}>
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-          <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">
-            {text === null ? labels.gone : labels.textOnly}
-          </p>
-          {text && (
-            <div className="mb-3 flex justify-center">
-              <RedactedCopy doc={{ nome: name, testo: text, tagliato: text.length >= PROJECT_DOCUMENT_CHARS }} />
-            </div>
-          )}
-          {text && (
-            <SearchedText>
-              <PagedText text={text} page={page} />
-            </SearchedText>
-          )}
-        </div>
-      </ViewerFrame>
-    </DocumentFind>
+    <ListenableDocument doc={text ? { name, text, cut: text.length >= PROJECT_DOCUMENT_CHARS } : null}>
+      <DocumentFind words={place.find}>
+        <ViewerFrame title={name} onClose={onClose}>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+            <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">
+              {text === null ? labels.gone : labels.textOnly}
+            </p>
+            {text && (
+              <div className="mb-3 flex flex-wrap justify-center gap-2">
+                <ListenButton />
+                <RedactedCopy doc={{ nome: name, testo: text, tagliato: text.length >= PROJECT_DOCUMENT_CHARS }} />
+              </div>
+            )}
+            {text && (
+              <SearchedText>
+                <PagedText text={text} page={page} />
+              </SearchedText>
+            )}
+          </div>
+          <ListenBar />
+        </ViewerFrame>
+      </DocumentFind>
+    </ListenableDocument>
   )
 }

@@ -20,6 +20,7 @@ import { face } from './en/face'
 import { kept } from './en/kept'
 import { letter } from './en/letter'
 import { mail } from './en/mail'
+import { listen } from './en/listen'
 import { marks } from './en/marks'
 import { menu } from './en/menu'
 import { devices } from './en/devices'
@@ -109,6 +110,7 @@ export const en: Testi = {
   kept,
   letter,
   mail,
+  listen,
   marks,
   menu,
   devices,

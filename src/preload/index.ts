@@ -275,7 +275,12 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     stato: () => ipcRenderer.invoke('voce', 'stato'),
     installa: () => ipcRenderer.invoke('voce', 'installa'),
     togli: () => ipcRenderer.invoke('voce', 'togli'),
-    leggi: (pieces, language) => ipcRenderer.invoke('voce', 'leggi', pieces, language),
+    leggi: (pieces, language, options) => ipcRenderer.invoke('voce', 'leggi', pieces, language, options),
+    pezzo: (listener) => {
+      const heard = (_event: unknown, turn: number, index: number) => listener(turn, index)
+      ipcRenderer.on('voce:pezzo', heard)
+      return () => ipcRenderer.removeListener('voce:pezzo', heard)
+    },
     ferma: () => ipcRenderer.invoke('voce', 'ferma')
   },
   preparazione: {

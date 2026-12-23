@@ -2,7 +2,7 @@
 // downloaded only when the person asks, into a folder of its own, and never shipped with Fioca: so the
 // rule on permissive licences, which is about the libraries inside the app, does not reach it.
 // The voices are public: Italian «paola» (CC0) and English «ljspeech» (public domain).
-import { app, ipcMain } from 'electron'
+import { app, ipcMain, type WebContents } from 'electron'
 import { spawn, type ChildProcess } from 'child_process'
 import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
@@ -10,7 +10,7 @@ import { join } from 'path'
 import type { Lingua } from '../shared/lingue/index'
 import type { PiperState } from '../shared/voiceApi'
 import { SPEECH_PIECE_MAX, SPEECH_PIECES_MAX } from '../shared/limits'
-import { cutText } from '../shared/validate'
+import { cutText, isObject } from '../shared/validate'
 import { computerTexts } from './language'
 import { isVersionEnough } from '../shared/python'
 import { defaultPython } from './paths'
@@ -188,13 +188,23 @@ export function stopPiper(): void {
  *
  * @param pieces - the text, already cleaned and cut by the screen
  * @param language - the voice to use
+ * @param options.speed - 1 is the voice as it is, 2 twice as fast
+ * @param options.onPiece - hears which piece is about to be played
  * @returns true when the reading ended or was stopped, false when Piper is not there or wrote nothing, and the screen must use its own voice
  */
-export async function readWithPiper(pieces: string[], language: Lingua): Promise<boolean> {
+export async function readWithPiper(
+  pieces: string[],
+  language: Lingua,
+  options: { speed?: number; onPiece?: (index: number) => void } = {}
+): Promise<boolean> {
   stopPiper()
   if (!piperState().installed || pieces.length === 0) return false
   const dir = mkdtempSync(join(tmpdir(), 'fioca-voce-'))
-  const piper = spawn(python(), ['-I', '-m', 'piper', '-m', voiceFile(language), '-d', dir], { windowsHide: true })
+  // The length of each sound: the voice goes faster without a higher pitch.
+  const length = String(1 / (options.speed ?? 1))
+  const piper = spawn(python(), ['-I', '-m', 'piper', '-m', voiceFile(language), '-d', dir, '--length-scale', length], {
+    windowsHide: true
+  })
   const mine = { piper, player: null as ChildProcess | null, stopped: false, dir }
   reading = mine
   const ready: string[] = []
@@ -228,6 +238,7 @@ export async function readWithPiper(pieces: string[], language: Lingua): Promise
   while (!mine.stopped) {
     const next = ready.shift()
     if (next) {
+      options.onPiece?.(played)
       played += 1
       const { player, ended } = play(next)
       mine.player = player
@@ -251,17 +262,25 @@ export function handleVoice(): void {
     stato: async () => piperState(),
     installa: installPiper,
     togli: async () => removePiper(),
-    leggi: (pieces: unknown, language: unknown) =>
-      readWithPiper(
+    leggi: (sender: WebContents, pieces: unknown, language: unknown, options: unknown) => {
+      const { speed, turn } = isObject(options) ? options : {}
+      return readWithPiper(
         Array.isArray(pieces)
           ? pieces.slice(0, SPEECH_PIECES_MAX).map((piece) => cutText(piece, SPEECH_PIECE_MAX))
           : [],
-        language === 'en' ? 'en' : 'it'
-      ),
+        language === 'en' ? 'en' : 'it',
+        {
+          speed: typeof speed === 'number' && speed >= 0.5 && speed <= 3 ? speed : 1,
+          // ! With the turn of the reading: a piece of the one just stopped may still be on its way.
+          onPiece: (index) => !sender.isDestroyed() && sender.send('voce:pezzo', turn, index)
+        }
+      )
+    },
     ferma: async () => stopPiper()
   }
-  ipcMain.handle('voce', (_event, name: string, ...values: unknown[]) => {
+  ipcMain.handle('voce', (event, name: string, ...values: unknown[]) => {
     if (!Object.hasOwn(handlers, name)) throw new Error(computerTexts().errors.unknownOperation)
-    return (handlers[name as keyof typeof handlers] as (...args: unknown[]) => unknown)(...values)
+    if (name === 'leggi') return handlers.leggi(event.sender, values[0], values[1], values[2])
+    return (handlers[name as keyof typeof handlers] as () => unknown)()
   })
 }

@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowUp, X } from 'lucide-react'
+import { ArrowUp, Headphones, X } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { useChatCommands, useOpenChat } from '../chat/conversation'
 import { Hint } from '../common/Hint'
+import { useListeningHere } from './useListening'
 import { MarkPassage } from './MarkPassage'
 import { useSelectedPassage } from './useSelectedPassage'
 
@@ -19,7 +20,9 @@ export function AskPassage({ name, onClose }: { name: string; onClose: () => voi
   const [question, setQuestion] = useState('')
   const { busy } = useOpenChat()
   const { onQuote } = useChatCommands()
-  const { viewer: words, explainRequest } = useLanguage().testi.chat
+  const { chat, listen } = useLanguage().testi
+  const { viewer: words, explainRequest } = chat
+  const listening = useListeningHere()
 
   if (!passage) return null
   const place = passage.page
@@ -50,6 +53,21 @@ export function AskPassage({ name, onClose }: { name: string; onClose: () => voi
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <MarkPassage passage={passage} onDone={drop} />
+          {listening && (
+            <Hint text={listen.fromHere}>
+              <button
+                type="button"
+                className="btn-icon"
+                aria-label={listen.fromHere}
+                onClick={() => {
+                  listening.beginAt({ text: passage.text, page: passage.page ?? passage.chapter })
+                  drop()
+                }}
+              >
+                <Headphones size={16} aria-hidden="true" />
+              </button>
+            </Hint>
+          )}
           <input
             value={question}
             onChange={(event) => setQuestion(event.target.value)}

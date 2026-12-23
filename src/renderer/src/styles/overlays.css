@@ -230,6 +230,11 @@
   background-color: rgb(var(--accent));
 }
 
+/* The sentence being listened to. */
+::highlight(document-spoken) {
+  background-color: rgb(var(--accent) / 0.3);
+}
+
 /* The words of a PDF page, laid over its picture and seen only where one is found. The rules are those of the text
    layer of pdf.js, whose own style sheet is large and sits in its viewer. */
 .pdf-words {

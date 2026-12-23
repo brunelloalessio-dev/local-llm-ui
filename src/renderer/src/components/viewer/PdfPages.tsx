@@ -12,6 +12,7 @@ import { usePdfTextLayer } from './usePdfTextLayer'
 import { usePdfNotes } from './usePdfNotes'
 import { PageMarks } from './PageMarks'
 import { useMarking } from './marking'
+import { useSpokenInPdf } from './spokenPlace'
 import { markHas } from '../../../../shared/pdfMarks'
 
 /**
@@ -35,6 +36,7 @@ export function PdfPages({ data, startPage, doc }: { data: Uint8Array; startPage
   const { layer, shown, picture } = usePdfTextLayer(pdf, page, canvas)
   usePdfFind({ pdf, page, setPage, read }, shown)
   const notes = usePdfNotes(pdf, page)
+  useSpokenInPdf({ page, setPage, layer, ready: shown?.page === page })
   const marking = useMarking()
 
   /** A click on the words of a mark opens it: the words lie over the mark, so it never feels the click itself. */

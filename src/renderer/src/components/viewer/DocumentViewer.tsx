@@ -14,6 +14,9 @@ import { SearchedText } from './SearchedText'
 import { SpokenText } from './SpokenText'
 import { ViewerFrame } from './ViewerFrame'
 import { MarkingContext, useMarks } from './marking'
+import { ListenableDocument } from './ListenableDocument'
+import { ListenBar } from './ListenBar'
+import { ListenButton } from './ListenButton'
 import { MarksBar } from './MarksBar'
 import { SaveMarked } from './SaveMarked'
 import { hasPicked, pickedPdf } from '../../pickedPdfs'
@@ -59,48 +62,55 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
 
   return (
     <MarkingContext value={marking}>
-      <DocumentFind words={place.find}>
-        <ViewerFrame title={doc.nome} onClose={onClose}>
-          <div className="flex flex-wrap items-center gap-3 px-4 py-2 text-sm empty:hidden">
-            <OpenAsSheet doc={doc} onOpen={onClose} />
-            <RedactedCopy doc={doc} />
-            <SaveMarked />
-            {originals && doc.originalPath && !isKeptVoice(doc.originalPath) && (
-              <button type="button" onClick={() => void show()} className="btn btn-outline gap-2">
-                <FolderOpen size={15} aria-hidden="true" />
-                {labels.show}
-              </button>
+      <ListenableDocument doc={spoken ? null : { name: doc.nome, text: doc.testo, cut: doc.tagliato }}>
+        <DocumentFind words={place.find}>
+          <ViewerFrame title={doc.nome} onClose={onClose}>
+            <div className="flex flex-wrap items-center gap-3 px-4 py-2 text-sm empty:hidden">
+              <OpenAsSheet doc={doc} onOpen={onClose} />
+              <RedactedCopy doc={doc} />
+              <SaveMarked />
+              <ListenButton />
+              {originals && doc.originalPath && !isKeptVoice(doc.originalPath) && (
+                <button type="button" onClick={() => void show()} className="btn btn-outline gap-2">
+                  <FolderOpen size={15} aria-hidden="true" />
+                  {labels.show}
+                </button>
+              )}
+              {gone && <span className="text-white/70">{labels.gone}</span>}
+            </div>
+            {pages ? (
+              <PdfPages data={pages} startPage={place.page} doc={doc} />
+            ) : (
+              pages === null && (
+                <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+                  <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">{labels.textOnly}</p>
+                  {spoken ? (
+                    <SpokenText place={place} />
+                  ) : (
+                    <div data-quotable>
+                      <SearchedText>
+                        {/\.epub$/i.test(doc.nome) || /^\[pagina \d/m.test(doc.testo) ? (
+                          <PagedText text={doc.testo} page={place.page} />
+                        ) : (
+                          <p
+                            data-part={0}
+                            className="selezionabile mx-auto max-w-2xl whitespace-pre-wrap text-sm leading-6"
+                          >
+                            {doc.testo}
+                          </p>
+                        )}
+                      </SearchedText>
+                    </div>
+                  )}
+                </div>
+              )
             )}
-            {gone && <span className="text-white/70">{labels.gone}</span>}
-          </div>
-          {pages ? (
-            <PdfPages data={pages} startPage={place.page} doc={doc} />
-          ) : (
-            pages === null && (
-              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-                <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">{labels.textOnly}</p>
-                {spoken ? (
-                  <SpokenText place={place} />
-                ) : (
-                  <div data-quotable>
-                    <SearchedText>
-                      {/\.epub$/i.test(doc.nome) || /^\[pagina \d/m.test(doc.testo) ? (
-                        <PagedText text={doc.testo} page={place.page} />
-                      ) : (
-                        <p className="selezionabile mx-auto max-w-2xl whitespace-pre-wrap text-sm leading-6">
-                          {doc.testo}
-                        </p>
-                      )}
-                    </SearchedText>
-                  </div>
-                )}
-              </div>
-            )
-          )}
-          <MarksBar />
-          {!spoken && <AskPassage name={doc.nome} onClose={onClose} />}
-        </ViewerFrame>
-      </DocumentFind>
+            <ListenBar />
+            <MarksBar />
+            {!spoken && <AskPassage name={doc.nome} onClose={onClose} />}
+          </ViewerFrame>
+        </DocumentFind>
+      </ListenableDocument>
     </MarkingContext>
   )
 }

@@ -154,13 +154,37 @@ function voiceFor(language: Lingua): SpeechSynthesisVoice | undefined {
   return local || voices[0]
 }
 
-/** One reading: its pieces, and which of them comes next. `mine` is the turn that owns it. */
-type Reading = {
-  mine: number
+/** What to read: its pieces, how fast, and who wants to know where the voice is. */
+export type SpokenPieces = {
+  /** Names the reading, for `isReading`. */
+  id: string
   pieces: string[]
   language: Lingua
+  /** 1 when missing: the voice as it is. */
+  speed?: number
+  /** Hears which piece begins. */
+  onPiece?: (index: number) => void
+  /** The last piece was said. Not called when the reading is stopped, or replaced by another. */
+  onEnd?: () => void
+}
+
+/**
+ * One reading of the browser's voice: what it says, a piece at a time, each with its place among those asked, and
+ * which comes next. `mine` is the turn that owns it.
+ */
+type Reading = {
+  mine: number
+  said: { text: string; index: number }[]
+  asked: SpokenPieces
   synth: SpeechSynthesis
   step: number
+}
+
+/** The last piece was said: nothing is being read, unless who asked goes on with something else. */
+function finish(asked: SpokenPieces): void {
+  activeId = null
+  asked.onEnd?.()
+  notify()
 }
 
 /**
@@ -170,18 +194,19 @@ type Reading = {
  */
 function speakNext(reading: Reading): void {
   if (turn !== reading.mine) return
-  if (reading.step >= reading.pieces.length) {
-    activeId = null
-    notify()
-    return
-  }
+  if (reading.step >= reading.said.length) return finish(reading.asked)
   const index = reading.step
-  const utterance = new SpeechSynthesisUtterance(reading.pieces[index])
-  utterance.lang = SPEECH_CODES[reading.language]
-  utterance.rate = 1
+  const piece = reading.said[index]
+  // A long piece is said in parts: only the first one is news.
+  if (reading.said[index - 1]?.index !== piece.index) reading.asked.onPiece?.(piece.index)
+  // ! Who listens may have stopped the reading, or started another.
+  if (turn !== reading.mine) return
+  const utterance = new SpeechSynthesisUtterance(piece.text)
+  utterance.lang = SPEECH_CODES[reading.asked.language]
+  utterance.rate = reading.asked.speed ?? 1
   utterance.pitch = 1
   utterance.volume = 1
-  const voice = voiceFor(reading.language)
+  const voice = voiceFor(reading.asked.language)
   if (voice) utterance.voice = voice
   keepAlive(utterance)
   reading.step += 1
@@ -265,61 +290,66 @@ export function readAloud(id: string, text: string, language: Lingua): void {
     stopReading()
     return
   }
+  readPieces({ id, pieces: splitForSpeech(cleanForSpeech(text), SPEECH_PIECE_MAX), language })
+}
+
+/** The same words without what makes no sense aloud; a piece made only of that stays, to keep its place. */
+export const spokenWords = (text: string): string => cleanForSpeech(text) || text
+
+/**
+ * Reads some pieces aloud, in order: with Piper on the computer when it is installed, otherwise with the voice of the
+ * browser. A reading already going is replaced.
+ *
+ * @param asked - the pieces, at most `SPEECH_PIECES_MAX`, each at most `SPEECH_PIECE_MAX` letters
+ */
+export function readPieces(asked: SpokenPieces): void {
+  if (asked.pieces.length === 0) return
   const voice = window.lume?.voce
-  if (voice) {
-    readWithPiper(id, text, language, voice)
-    return
-  }
-  readWithBrowser(id, text, language)
+  if (voice) readWithPiper(asked, voice)
+  else readWithBrowser(asked)
 }
 
 /**
  * Reads with Piper on the computer; when Piper is not installed, with the browser's voice instead.
  *
- * @param id Message identifier.
- * @param text Markdown of the message.
- * @param language Language of the screen, which picks the voice.
- * @param voice The window's bridge to Piper.
+ * @param asked - what to read
+ * @param voice - the window's bridge to Piper
  */
-function readWithPiper(id: string, text: string, language: Lingua, voice: NonNullable<typeof window.lume.voce>): void {
-  const pieces = splitForSpeech(cleanForSpeech(text), SPEECH_PIECE_MAX)
-  if (pieces.length === 0) return
+function readWithPiper(asked: SpokenPieces, voice: NonNullable<typeof window.lume.voce>): void {
   window.speechSynthesis?.cancel()
   turn += 1
   const mine = turn
-  activeId = id
+  activeId = asked.id
   notify()
+  const stopHearing = voice.pezzo((of, index) => {
+    if (of === mine && turn === mine) asked.onPiece?.(index)
+  })
   void voice
-    .leggi(pieces, language)
+    .leggi(asked.pieces, asked.language, { speed: asked.speed ?? 1, turn: mine })
     .catch(() => false)
     .then((read) => {
+      stopHearing()
       if (turn !== mine) return
-      if (read) {
-        activeId = null
-        notify()
-        return
-      }
+      if (read) return finish(asked)
       activeId = null
-      readWithBrowser(id, text, language)
+      readWithBrowser(asked)
     })
 }
 
 /**
  * Reads with the speech synthesis of the browser, one piece after another.
  *
- * @param id Message identifier.
- * @param text Markdown of the message.
- * @param language Language of the screen, which picks the voice.
+ * @param asked - what to read
  */
-function readWithBrowser(id: string, text: string, language: Lingua): void {
+function readWithBrowser(asked: SpokenPieces): void {
   const synth = window.speechSynthesis
   if (!synth) return
-  const pieces = splitForSpeech(cleanForSpeech(text))
-  if (pieces.length === 0) return
+  const said = asked.pieces.flatMap((piece, index) => splitForSpeech(piece).map((text) => ({ text, index })))
+  if (said.length === 0) return
   const wasReading = activeId !== null
   turn += 1
-  const reading: Reading = { mine: turn, pieces, language, synth, step: 0 }
-  activeId = id
+  const reading: Reading = { mine: turn, said, asked, synth, step: 0 }
+  activeId = asked.id
   notify()
 
   // Cancel only when something is playing (see the top of the file), then give the browser a moment.
