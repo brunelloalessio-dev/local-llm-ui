@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 3.5.0 — 2026-12-23
 
 - **Fotografa una carta:** con la macchina fotografica accanto al **+**, Fioca dice cos'è: di una lettera o una bolletta cosa dice, entro quando e cosa fare. Solo con un modello che resta sul computer; nessun parere legale.
 - **Numeri letti due volte:** su scontrini, bollette e lettere fotografate importo e data si leggono due volte. Se non tornano il numero è ambra e tocchi quello giusto.
