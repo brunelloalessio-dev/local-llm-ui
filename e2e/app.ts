@@ -277,6 +277,8 @@ export async function openEntry(page: Page, name: string, more = 'Altro'): Promi
     .first()
     .click()
   await page.getByRole('menuitem', { name }).click()
+  // The sheet opens once the menu is gone: a key pressed before would reach neither.
+  await page.getByRole('dialog').first().waitFor()
 }
 
 /**
