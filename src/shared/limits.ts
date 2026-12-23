@@ -247,6 +247,9 @@ export const PROJECT_DOCUMENT_CHARS = 1_000_000
 /** Characters of each piece a project document is searched in, and how many pieces one search gives back. */
 export const DOCUMENT_PIECE_CHARS = 1500
 export const DOCUMENT_SEARCH_RESULTS = 5
+/** The quick jump looks inside the documents from this many letters, and shows this many documents. */
+export const PALETTE_QUERY_MIN = 3
+export const PALETTE_DOCUMENT_HITS = 6
 /** How deep a folder added to the project documents is read, and how many entries are looked at in all. */
 export const PROJECT_FOLDER_DEPTH_MAX = 6
 export const PROJECT_FOLDER_SCAN_MAX = 5000

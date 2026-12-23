@@ -6,7 +6,7 @@ import { excerpt, listParts } from '../sidebar/chatList'
 /** One line of the palette: a chat or another thing to open, or a command to run. */
 export type PaletteItem = {
   id: string
-  kind: 'chat' | 'thing' | 'command'
+  kind: 'chat' | 'thing' | 'inside' | 'command'
   label: string
   /** Small grey text after the label: where the words were found. */
   hint?: string

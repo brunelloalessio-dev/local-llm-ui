@@ -6,10 +6,12 @@ import { randomUUID } from 'crypto'
 import { app, BrowserWindow, dialog, ipcMain, type WebContents } from 'electron'
 import { basename, join } from 'path'
 import { DOCUMENT_NAME_MAX, PROJECT_DOCUMENT_CHARS, PROJECT_DOCUMENTS_MAX, SEMANTIC_QUERY_MAX } from '../shared/limits'
+import { findInDocuments } from '../shared/documentFind'
 import { pickFolderFiles } from '../shared/folderPick'
 import { searchDocuments, type DocumentHit, type ProjectDocument } from '../shared/projectDocuments'
 import { oneLine } from '../shared/validate'
 import { publish } from './eventStream'
+import { getSettings } from './store'
 import { readOneFile } from './folderRead'
 import { walkFolder } from './projectDocumentFolder'
 import { computerTexts } from './language'
@@ -177,6 +179,14 @@ function searchInProject(projectIdValue: unknown, queryValue: unknown): Document
 ipcMain.handle('project-docs:search', (_event, projectIdValue: unknown, queryValue: unknown) =>
   searchInProject(projectIdValue, queryValue)
 )
+
+// ! Only the window: every document of every project, read here and never sent on the home network.
+ipcMain.handle('project-docs:find', (_event, queryValue: unknown) => {
+  const query = oneLine(queryValue, SEMANTIC_QUERY_MAX)
+  if (!query || isLocked()) return []
+  const projects = getSettings().quaderni.map(({ id }) => ({ id, documents: projectDocuments(id) }))
+  return findInDocuments(projects, query)
+})
 
 /**
  * The whole text of one document, for the viewer a citation opens. Null when the project or the

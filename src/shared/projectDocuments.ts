@@ -11,6 +11,7 @@ import {
   PROJECT_DOCUMENT_CHARS,
   PROJECT_DOCUMENTS_MAX
 } from './limits'
+import type { DocumentMatch } from './documentFind'
 import { fold, searchWords } from './memorySearch'
 import { splitIntoParts } from './documentParts'
 import { LEADING_MARK } from './partMark'
@@ -329,6 +330,8 @@ export type ProjectDocumentsApi = {
     remove: (projectId: string, documentId: string) => Promise<boolean>
     /** The pieces that match the words. Their text stays in the window: it is not an operation. */
     search: (projectId: string, query: string) => Promise<DocumentHit[]>
+    /** Every document of every project that holds the words, for the quick jump. */
+    find: (query: string) => Promise<DocumentMatch[]>
     /** The whole text of a document, by name, for the viewer a citation opens; null when it is gone. */
     read: (projectId: string, name: string) => Promise<string | null>
   }

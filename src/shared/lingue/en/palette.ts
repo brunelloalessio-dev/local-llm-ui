@@ -3,6 +3,7 @@ export const palette = {
   cerca: 'Search all of Fioca',
   chat: 'Chats',
   cose: 'Your things',
+  dentro: 'Inside your documents',
   comandi: 'Commands',
   nessunRisultato: 'Nothing with these words.',
   senzaTitolo: 'Untitled',

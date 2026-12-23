@@ -33,7 +33,7 @@ export function ProjectDocumentViewer({ place, onClose }: { place: ProjectDocume
   }, [read, projectId, name])
 
   return (
-    <DocumentFind>
+    <DocumentFind words={place.find}>
       <ViewerFrame title={name} onClose={onClose}>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
           <p className="mx-auto mb-3 max-w-2xl text-xs text-white/70">

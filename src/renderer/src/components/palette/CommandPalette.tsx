@@ -5,6 +5,8 @@ import { showFace } from '../face/faceStore'
 import { showKept } from '../kept/keptStore'
 import { showLists } from '../lists/listsSheetStore'
 import { useThings } from './useThings'
+import { useDocumentMatches, type FoundPlace } from './useDocumentMatches'
+import { ProjectDocumentViewer } from '../viewer/ProjectDocumentViewer'
 import { useLanguage } from '../../language'
 import { isScreenLocked } from '../common/screenLock'
 import { usePrompts } from '../prompts/promptsState'
@@ -33,6 +35,9 @@ export function CommandPalette() {
   const { prompts, onUse, onManage } = usePrompts()
   const [open, setOpen] = useState(false)
   const things = useThings(open)
+  const [query, setQuery] = useState('')
+  const [shown, setShown] = useState<FoundPlace | null>(null)
+  const inside = useDocumentMatches(open ? query : '', setShown)
 
   // ⌘K on the Mac, Ctrl+K elsewhere; the same key closes it. Over another sheet it stays off.
   useEffect(() => {
@@ -47,10 +52,14 @@ export function CommandPalette() {
       if (!command || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'k') return
       if (isScreenLocked() || document.querySelector('.sheet-panel')) return
       event.preventDefault()
+      setQuery('')
       setOpen((now) => !now)
     }
     // The phone has no keyboard shortcut: the field at the top of the list asks for it this way.
-    const onAsk = () => setOpen(true)
+    const onAsk = () => {
+      setQuery('')
+      setOpen(true)
+    }
     window.addEventListener('keydown', onKey)
     window.addEventListener(OPEN_PALETTE_EVENT, onAsk)
     return () => {
@@ -59,6 +68,7 @@ export function CommandPalette() {
     }
   }, [])
 
+  if (shown) return <ProjectDocumentViewer place={shown} onClose={() => setShown(null)} />
   if (!open) return null
   const labels = testi.barra
   const commands: PaletteItem[] = [
@@ -102,8 +112,9 @@ export function CommandPalette() {
         const place = found.findIndex((line) => line.kind === 'command')
         const at = place < 0 ? found.length : place
         // In the order of the sections: the arrows walk the list as it is seen.
-        return [...found.slice(0, at), ...things(query), ...found.slice(at)]
+        return [...found.slice(0, at), ...things(query), ...inside, ...found.slice(at)]
       }}
+      typed={{ query, setQuery }}
       onClose={() => setOpen(false)}
     />,
     document.body

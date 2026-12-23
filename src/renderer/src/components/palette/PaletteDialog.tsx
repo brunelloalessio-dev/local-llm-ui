@@ -11,11 +11,20 @@ import type { PaletteItem } from './paletteItems'
  *
  * @param props.items builds the lines for what was typed
  * @param props.onClose closes the palette, after a line was chosen or not
+ * @param props.typed the words in the field, kept by the caller to search inside the documents
  * @returns the shade and the dialog
  */
-export function PaletteDialog({ items, onClose }: { items: (query: string) => PaletteItem[]; onClose: () => void }) {
+export function PaletteDialog({
+  items,
+  onClose,
+  typed
+}: {
+  items: (query: string) => PaletteItem[]
+  onClose: () => void
+  typed: { query: string; setQuery: (query: string) => void }
+}) {
   const labels = useLanguage().testi.palette
-  const [query, setQuery] = useState('')
+  const { query, setQuery } = typed
   const [current, setCurrent] = useState(0)
   const list = useRef<HTMLDivElement>(null)
   const lines = items(query)
@@ -49,6 +58,7 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
 
   const chats = lines.filter((line) => line.kind === 'chat')
   const things = lines.filter((line) => line.kind === 'thing')
+  const inside = lines.filter((line) => line.kind === 'inside')
   const commands = lines.filter((line) => line.kind === 'command')
   /** One heading and its lines. */
   const section = (title: string, group: PaletteItem[]) =>
@@ -115,6 +125,7 @@ export function PaletteDialog({ items, onClose }: { items: (query: string) => Pa
           >
             {section(labels.chat, chats)}
             {section(labels.cose, things)}
+            {section(labels.dentro, inside)}
             {section(labels.comandi, commands)}
             {lines.length === 0 && (
               <p className="px-3 py-6 text-center text-sm text-white/70">{labels.nessunRisultato}</p>

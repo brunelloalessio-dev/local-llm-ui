@@ -13,11 +13,12 @@ const FOUND_NOW = 'document-found-now'
 /**
  * The search of one document. ⌘F or Ctrl+F opens it; Escape closes the search alone, and the document stays open.
  *
+ * @param words - searched from the start
  * @returns the find field, and what the viewer of the document reads and says
  */
-export function useDocumentFind() {
-  const [open, setOpen] = useState(false)
-  const [text, setText] = useState('')
+export function useDocumentFind(words = '') {
+  const [open, setOpen] = useState(words !== '')
+  const [text, setText] = useState(words)
   const [cursor, setCursor] = useState(0)
   const [total, setTotal] = useState<number | null>(0)
   const label = useLanguage().testi.chat.viewer.find

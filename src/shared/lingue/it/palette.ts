@@ -4,6 +4,7 @@ export const palette = {
   chat: 'Chat',
   /** Lists, documents, meetings, instructions and kept things. */
   cose: 'Le tue cose',
+  dentro: 'Dentro i documenti',
   comandi: 'Comandi',
   nessunRisultato: 'Niente con queste parole.',
   senzaTitolo: 'Senza titolo',
