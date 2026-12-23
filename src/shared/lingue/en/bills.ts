@@ -35,5 +35,21 @@ export const bills: Testi['bills'] = {
     'Settlement',
     'Document'
   ],
-  yes: 'yes'
+  yes: 'yes',
+  write: (supply) => `Write to the supplier (${supply.toLowerCase()})`,
+  letter: {
+    hello: 'Good morning,',
+    subject: (kind, code) =>
+      `${kind === 'gas' ? 'Gas' : 'Electricity'} bill${code ? ` (${code})` : ''}: request for clarification`,
+    account: (what, code) =>
+      `${{ client: 'customer code', contract: 'contract number', pod: 'POD', pdr: 'PDR' }[what]} ${code}`,
+    supply: (kind, account) =>
+      `I am writing about my ${kind === 'gas' ? 'gas' : 'electricity'} supply${account ? `, ${account}` : ''}.`,
+    period: (from, to) => ` from ${from} to ${to}`,
+    bill: (period, total, use) => `The bill${period} is €${total}${use ? `, for ${use} used` : ''}.`,
+    moved: (amount, up, against) =>
+      `Compared with ${against === 'year' ? 'a year before' : 'the previous bill'} the cost went ${up ? 'up' : 'down'} by €${amount} a day.`,
+    ask: 'Please tell me how it is worked out and which price conditions apply to my contract.',
+    closing: 'Kind regards'
+  }
 }

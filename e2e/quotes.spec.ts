@@ -33,6 +33,12 @@ test('three quotes become a table with the totals done again', async ({ fioca })
   await expect(window.getByText('Nota di Fioca')).toHaveCount(0)
   if (process.env.SHOT) await card.screenshot({ path: `${process.env.SHOT}/quotes.png` })
 
+  await window.getByRole('button', { name: 'Scrivi a Verdi' }).click()
+  const letter = window.getByRole('region', { name: 'Lettera', exact: true })
+  await expect(letter.getByRole('textbox', { name: 'Testo' })).toHaveValue(/non trovo: Smaltimento, Box doccia/)
+  await expect(letter.getByRole('textbox', { name: 'Destinatario' })).toHaveValue('Verdi')
+  if (process.env.SHOT) await letter.screenshot({ path: `${process.env.SHOT}/quote-letter.png` })
+
   const browser = await webkit.launch()
   try {
     const phone = await browser.newPage({ ...devices['iPhone 15'], serviceWorkers: 'block' })

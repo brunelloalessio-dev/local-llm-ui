@@ -43,5 +43,23 @@ export const bills = {
     'Conguaglio',
     'Documento'
   ],
-  yes: 'sì'
+  yes: 'sì',
+  write: (supply: string) => `Scrivi al fornitore (${supply.toLowerCase()})`,
+  /** The letter to the firm, written from the figures of the card. */
+  letter: {
+    hello: 'Buongiorno,',
+    subject: (kind: BillKind, code: string) =>
+      `Bolletta ${kind === 'gas' ? 'del gas' : 'della luce'}${code ? ` (${code})` : ''}: richiesta di chiarimenti`,
+    account: (what: 'client' | 'contract' | 'pod' | 'pdr', code: string) =>
+      `${{ client: 'codice cliente', contract: 'numero di contratto', pod: 'POD', pdr: 'PDR' }[what]} ${code}`,
+    supply: (kind: BillKind, account: string) =>
+      `scrivo per la fornitura ${kind === 'gas' ? 'di gas' : 'di energia elettrica'}${account ? `, ${account}` : ''}.`,
+    period: (from: string, to: string) => ` del periodo dal ${from} al ${to}`,
+    bill: (period: string, total: string, use: string) =>
+      `La bolletta${period} è di ${total} €${use ? `, con un consumo di ${use}` : ''}.`,
+    moved: (amount: string, up: boolean, against: 'year' | 'before') =>
+      `Rispetto ${against === 'year' ? 'a un anno prima' : 'alla bolletta precedente'} il costo è ${up ? 'salito' : 'sceso'} di ${amount} € al giorno.`,
+    ask: 'Vi chiedo di spiegarmi come è calcolata e quali condizioni economiche sono applicate al mio contratto.',
+    closing: 'Cordiali saluti'
+  }
 }

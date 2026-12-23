@@ -3,10 +3,12 @@ import { Scale } from 'lucide-react'
 import { attachmentsOf } from '../../../../shared/attachments'
 import { moneyText } from '../../../../shared/expenses'
 import { looksLikeQuote, parseQuotes, quotesGrid, unknownAmounts, type Quotes } from '../../../../shared/quotes'
+import { quoteLetter } from '../../../../shared/letterDrafts'
 import { useLanguage } from '../../language'
 import { CodeBlock } from './CodeBlock'
 import { useOpenChat } from './conversation'
 import { GridActions } from './GridActions'
+import { LetterDraft } from './LetterDraft'
 import { QuotesTable } from './QuotesTable'
 
 /**
@@ -55,27 +57,39 @@ function useQuoteNotes(quotes: Quotes | null): string[] {
  * @returns the card, or plain code when it cannot be read
  */
 export function QuotesBlock({ code }: { code: string }) {
-  const words = useLanguage().testi.quotes
+  const { lingua, testi } = useLanguage()
+  const words = testi.quotes
   const quotes = useMemo(() => parseQuotes(code), [code])
   const notes = useQuoteNotes(quotes)
   if (!quotes) return <CodeBlock code={code} lang="json" />
   return (
-    <section className="answer-card not-prose" aria-label={words.title}>
-      <p className="card-head">
-        <Scale size={14} aria-hidden="true" />
-        {words.title}
-      </p>
-      {quotes.title && <h3 className="mt-2 text-ui font-semibold">{quotes.title}</h3>}
-      <QuotesTable quotes={quotes} />
-      {notes.length > 0 && (
-        <ul className="mt-3 space-y-1 text-sm leading-6 text-amber-100/80">
-          {notes.map((note) => (
-            <li key={note}>{note}</li>
-          ))}
-        </ul>
-      )}
-      <p className="mt-2 text-xs text-white/70">{words.note}</p>
-      <GridActions name={quotes.title || words.title} cells={() => quotesGrid(quotes, words)} />
-    </section>
+    <>
+      <section className="answer-card not-prose" aria-label={words.title}>
+        <p className="card-head">
+          <Scale size={14} aria-hidden="true" />
+          {words.title}
+        </p>
+        {quotes.title && <h3 className="mt-2 text-ui font-semibold">{quotes.title}</h3>}
+        <QuotesTable quotes={quotes} />
+        {notes.length > 0 && (
+          <ul className="mt-3 space-y-1 text-sm leading-6 text-amber-100/80">
+            {notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-2 text-xs text-white/70">{words.note}</p>
+        <GridActions name={quotes.title || words.title} cells={() => quotesGrid(quotes, words)} />
+      </section>
+      <div className="not-prose">
+        {quotes.firms.map((firm, index) => (
+          <LetterDraft
+            key={firm.name}
+            label={words.write(firm.name)}
+            code={quoteLetter(quotes, index, words.letter, (cents) => moneyText(cents, lingua))}
+          />
+        ))}
+      </div>
+    </>
   )
 }

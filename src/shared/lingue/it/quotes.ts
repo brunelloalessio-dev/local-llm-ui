@@ -22,5 +22,20 @@ export const quotes = {
   noVat: (firm: string) => `${firm}: non dice se l’IVA è compresa. Chiedilo prima di confrontare i totali.`,
   /** @param amounts Prices no quote says. */
   unknown: (amounts: string) => `Controlla questi importi: non li trovo nei documenti (${amounts}).`,
-  note: 'Le voci le ha abbinate il modello, i conti li ha fatti Fioca.'
+  note: 'Le voci le ha abbinate il modello, i conti li ha fatti Fioca.',
+  write: (firm: string) => `Scrivi a ${firm}`,
+  /** The letter to a firm, with what is unclear in its quote. */
+  letter: {
+    hello: 'Buongiorno,',
+    subject: (title: string) => `Preventivo${title ? `: ${title}` : ''}`,
+    about: (title: string, total: string) =>
+      `in merito al vostro preventivo${title ? ` («${title}»)` : ''} di ${total} €:`,
+    wrong: (total: string, written: string) =>
+      `le voci sommano ${total} €, ma il totale scritto è ${written} €. Quale vale?`,
+    noVat: 'il prezzo comprende l’IVA?',
+    noRate: 'l’IVA è da aggiungere: quale aliquota si applica?',
+    lacks: (items: string) => `non trovo: ${items}. Sono comprese o si aggiungono al prezzo?`,
+    confirm: 'vi chiedo di confermarmi il prezzo e i tempi del lavoro.',
+    closing: 'Cordiali saluti'
+  }
 }

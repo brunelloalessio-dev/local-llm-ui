@@ -10,6 +10,8 @@ import { oneLine } from './validate'
 
 export type BillKind = 'light' | 'gas'
 
+export type AccountKind = 'client' | 'contract' | 'pod' | 'pdr'
+
 /** Where a figure is: its page, or null in a text without pages. */
 type OnPage<T> = T & { page: number | null }
 
@@ -22,6 +24,8 @@ export type Bill = {
   use?: OnPage<{ amount: number; unit: string }>
   total?: OnPage<{ cents: number }>
   fixed?: OnPage<{ cents: number }>
+  /** The number that says which customer, contract or meter it is, to write to the firm with. */
+  account?: OnPage<{ what: AccountKind; code: string }>
   /** It also settles the months before: its total says nothing of this period. */
   settled?: true
 }
@@ -46,6 +50,14 @@ const USE = [
   /\bconsum[oi]\b(?! annu)/gi
 ]
 const FIXED = [/\bquot[ae] fiss[ae](?: e (?:quota )?potenza)?\b/gi, /\b(?:standing|fixed) charge\b/gi]
+/** The words before each account number, the one a firm asks first at the top. */
+const ACCOUNTS: [AccountKind, RegExp][] = [
+  ['client', /\bcodice cliente\b|\bcustomer (?:code|number)\b/gi],
+  ['contract', /\b(?:numero|codice|n[.°]) (?:di |del )?contratto\b|\bcontratto n[.°]|\bcontract (?:no\.?|number)/gi],
+  ['pod', /\b(?:codice )?pod\b/gi],
+  ['pdr', /\b(?:codice )?pdr\b/gi]
+]
+const CODE = /^\s*[:.]?\s*(?=[A-Z0-9/-]*\d)([A-Z0-9][A-Z0-9/-]{4,23})(?![\w/-])/i
 const SETTLED = [/\bconguagli[oa]?\b|\bricalcol[oi]\b/gi]
 const SETTLED_BILL = /\b(?:bolletta|fattura) di conguaglio\b/i
 
@@ -107,6 +119,18 @@ function moneyAfter(after: string): { cents: number } | null {
  */
 export const moneyIn = (text: string, labels: RegExp[]): number | null =>
   only([{ page: null, text }], labels, moneyAfter)?.cents ?? null
+
+/** The first account number found, by the order of `ACCOUNTS`; undefined when none is there, or two differ. */
+function accountOf(pages: Page[]): Bill['account'] {
+  for (const [what, label] of ACCOUNTS) {
+    const found = only(pages, [label], (after) => {
+      const code = CODE.exec(after)?.[1]
+      return code ? { what, code } : null
+    })
+    if (found) return found
+  }
+  return undefined
+}
 
 /** What was used, after a label, when it is of this supply. */
 const useAfter =
@@ -204,6 +228,7 @@ export function readBill({ name, text }: { name: string; text: string }): Bill[]
   const alone = supplies.length === 1
   const total = alone ? only(plain, TOTAL, moneyAfter) : undefined
   const fixed = alone ? only(plain, FIXED, moneyAfter) : undefined
+  const account = accountOf(plain)
   const settled =
     SETTLED_BILL.test(text) ||
     plain.some((page) =>
@@ -220,6 +245,7 @@ export function readBill({ name, text }: { name: string; text: string }): Bill[]
     ...(use && { use }),
     ...(total && { total }),
     ...(fixed && { fixed }),
+    ...(account && { account }),
     ...(settled && { settled: true as const })
   }))
 }

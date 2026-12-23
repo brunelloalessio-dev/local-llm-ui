@@ -40,11 +40,12 @@ function useKnownWords() {
 /**
  * The state of the card of a letter.
  *
- * @param code - the JSON the model wrote
+ * @param code - the JSON of the letter
+ * @param own - text whose numbers Fioca knows are right
  * @returns the letter as it stands, what is missing in it, the last day to send it and what changes it; null when
  * the block cannot be read
  */
-export function useLetter(code: string) {
+export function useLetter(code: string, own = '') {
   const { lingua } = useLanguage()
   const { documents, words, loose } = useKnownWords()
   // Only what was corrected: until then the card shows what the answer says, also while it is being written.
@@ -56,8 +57,8 @@ export function useLetter(code: string) {
 
   const written = useMemo(() => {
     const parsed = parseLetter(code)
-    return parsed && checkLetter(parsed, `${words}\n${kept ?? ''}`, loose)
-  }, [code, words, kept, loose])
+    return parsed && checkLetter(parsed, `${words}\n${kept ?? ''}\n${own}`, loose && !own)
+  }, [code, words, kept, loose, own])
   const [today] = useState(() => new Date())
   if (!written) return null
 

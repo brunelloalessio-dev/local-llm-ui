@@ -208,6 +208,15 @@ const onPage = (value: unknown): { page: number | null } | null =>
     ? { page: value.page as number | null }
     : null
 
+/** A saved account number with its page, or undefined: without it the card is still right. */
+function accountFrom(value: unknown): Bill['account'] {
+  const page = onPage(value)
+  if (!page || !isObject(value)) return undefined
+  const what = (['client', 'contract', 'pod', 'pdr'] as const).find((known) => known === value.what)
+  const code = oneLine(value.code, BILL_FIRM_MAX)
+  return what && code ? { what, code, ...page } : undefined
+}
+
 /** A saved bill, checked, or null when something is wrong. */
 function billFrom(value: unknown, kind: BillKind): BillGroup['bills'][number] | null {
   if (!isObject(value) || value.kind !== kind) return null
@@ -229,6 +238,7 @@ function billFrom(value: unknown, kind: BillKind): BillGroup['bills'][number] | 
   if (isObject(period) && (!day(period.from) || !day(period.to))) return null
   if (isObject(use) && (!Number.isFinite(use.amount) || !['kWh', 'Smc'].includes(use.unit as string))) return null
   const project = boundedText(value.project, 80)
+  const account = accountFrom(value.account)
   return {
     kind,
     firm: oneLine(value.firm, BILL_FIRM_MAX),
@@ -237,6 +247,7 @@ function billFrom(value: unknown, kind: BillKind): BillGroup['bills'][number] | 
     ...(isObject(use) && usePage && { use: { amount: use.amount as number, unit: use.unit as string, ...usePage } }),
     ...(total && { total }),
     ...(fixed && { fixed }),
+    ...(account && { account }),
     ...(value.settled === true && { settled: true as const }),
     ...(project && { project })
   }

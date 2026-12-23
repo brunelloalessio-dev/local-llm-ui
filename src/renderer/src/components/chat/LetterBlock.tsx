@@ -11,12 +11,13 @@ import { useLetter } from './useLetter'
  * A «lettera» block of an answer (proposal A of 22/12/2026): every part of the letter to correct, what is still to
  * write by hand, the last day to send it when it ends a contract attached to the chat, and the buttons that save it.
  *
- * @param props.code the JSON the model wrote
+ * @param props.code the JSON of the letter
+ * @param props.trusted true when Fioca wrote it from the documents: its numbers are not to be doubted
  * @returns the card, or plain code when it cannot be read
  */
-export function LetterBlock({ code }: { code: string }) {
+export function LetterBlock({ code, trusted }: { code: string; trusted?: boolean }) {
   const words = useLanguage().testi.letter
-  const card = useLetter(code)
+  const card = useLetter(code, trusted ? code : '')
   if (!card) return <CodeBlock code={code} lang="json" />
   const { letter, gaps, deadline, change } = card
   const line = { most: LETTER_LINE_MAX }

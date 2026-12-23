@@ -19,5 +19,17 @@ export const quotes: Testi['quotes'] = {
   noRate: (firm) => `${firm}: VAT is to be added, but the quote does not say how much.`,
   noVat: (firm) => `${firm}: it does not say whether VAT is included. Ask before comparing the totals.`,
   unknown: (amounts) => `Check these amounts: I can’t find them in the documents (${amounts}).`,
-  note: 'The model matched the items, Fioca did the sums.'
+  note: 'The model matched the items, Fioca did the sums.',
+  write: (firm) => `Write to ${firm}`,
+  letter: {
+    hello: 'Good morning,',
+    subject: (title) => `Quote${title ? `: ${title}` : ''}`,
+    about: (title, total) => `about your quote${title ? ` (“${title}”)` : ''} of €${total}:`,
+    wrong: (total, written) => `the items add up to €${total}, but the total written is €${written}. Which one holds?`,
+    noVat: 'is VAT included in the price?',
+    noRate: 'VAT is to be added: at which rate?',
+    lacks: (items) => `I cannot find: ${items}. Are they included, or added to the price?`,
+    confirm: 'please confirm the price and how long the work takes.',
+    closing: 'Kind regards'
+  }
 }
