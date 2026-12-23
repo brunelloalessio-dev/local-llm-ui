@@ -54,7 +54,7 @@ export function DocumentViewer({ place, onClose }: { place: AttachmentPlace; onC
       <ViewerFrame title={doc.nome} onClose={onClose}>
         <div className="flex flex-wrap items-center gap-3 px-4 py-2 text-sm empty:hidden">
           <OpenAsSheet doc={doc} onOpen={onClose} />
-          <RedactedCopy name={doc.nome} text={doc.testo} />
+          <RedactedCopy doc={doc} />
           {originals && doc.originalPath && !isKeptVoice(doc.originalPath) && (
             <button type="button" onClick={() => void show()} className="btn btn-outline gap-2">
               <FolderOpen size={15} aria-hidden="true" />

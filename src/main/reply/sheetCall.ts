@@ -150,12 +150,14 @@ const DRAWN_NOTE =
  *
  * @param args - the arguments of the call, not trusted
  * @param files - the spreadsheets that may be read
+ * @param kept - those attached to the chat, whose rows may be saved with a chart
  * @returns the text for the model, the question when it could be computed, the charges that come back and the
  * charts when asked
  */
 function answerFor(
   args: Record<string, unknown>,
-  files: SheetFile[]
+  files: SheetFile[],
+  kept: SheetFile[] = []
 ): { answer: string; question?: SheetQuestion; recurring?: RecurringSpending; charts?: SheetChart[] } {
   if (args.operazione === RECURRING) {
     const file = oneLine(args.file, 200).toLowerCase()
@@ -175,7 +177,11 @@ function answerFor(
   if (!results.length) return { answer: `Non c’è una colonna «${column}». Le colonne sono:\n${sheetColumns(files)}` }
   const several = results.length > 1 ? '\nSono fogli diversi: non sommarli se uno riassume l’altro.' : ''
   const kind = CHART_KINDS.find((item) => item === args.grafico)
-  const charts = kind ? sheetChartsOf(read, question, kind) : []
+  // ! The rows of a project's document stay out of the chats, so of the copies and of the phone too.
+  const elsewhere = new Set(files.filter((file) => !kept.includes(file)).map(({ name }) => name))
+  const charts = (kind ? sheetChartsOf(read, question, kind) : []).map((chart) =>
+    elsewhere.has(chart.file) ? { ...chart, points: chart.points.map((point) => ({ ...point, lines: [] })) } : chart
+  )
   const note = charts.length ? DRAWN_NOTE : ''
   return { answer: results.map(resultLine).join('\n') + several + note, question, ...(note && { charts }) }
 }
@@ -209,7 +215,11 @@ export async function runSheetCall(live: Live, call: OllamaToolCall, settings: S
   const { emit, conversation, draft } = live
   const words = computerTexts().activity
   emit({ type: 'activity', conversationId: conversation.id, text: words.maths })
-  const { answer, question, recurring, charts } = answerFor(call.function.arguments || {}, [...attached, ...project])
+  const { answer, question, recurring, charts } = answerFor(
+    call.function.arguments || {},
+    [...attached, ...project],
+    attached
+  )
   const trace: ToolTrace = {
     id: `${draft.id}-sheet-${draft.traces?.length ?? 0}`,
     name: SHEET_TOOL,

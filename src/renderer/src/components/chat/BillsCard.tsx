@@ -33,7 +33,8 @@ export function BillsCard({ found }: { found: BillsFound }) {
     `${cause === 'same' ? '' : `${words.perDay(euros(day, 'never'), day > 0)} `}${words.against[against]}.`
   const writers = {
     day: (key: string) => new Date(`${key}T00:00:00Z`).toLocaleDateString(testi.recurring.locale, { timeZone: 'UTC' }),
-    money: (cents: number) => moneyText(cents, lingua)
+    money: (cents: number) => moneyText(cents, lingua),
+    number: (value: number) => value.toLocaleString(lingua)
   }
   return (
     <>
@@ -85,6 +86,7 @@ export function BillsCard({ found }: { found: BillsFound }) {
           key={group.kind}
           label={words.write(words.kinds[group.kind])}
           code={billLetter(group, words.letter, writers)}
+          trusted
         />
       ))}
     </>

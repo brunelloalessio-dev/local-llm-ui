@@ -11,5 +11,6 @@ export const sheetChart: Testi['sheetChart'] = {
   cut: 'The file was cut short: this covers only the part read.',
   rows: (name, count, total) => `${name} · ${count === 1 ? 'one row' : `${count} rows`} · ${total}`,
   more: (count) => `Rows not shown: ${count}.`,
+  notKept: 'The rows of a project’s document are not kept in the chat.',
   close: 'Close the rows'
 }

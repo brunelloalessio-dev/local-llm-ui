@@ -274,6 +274,7 @@ export const chat: typeof model = {
     },
     warning:
       'Something may slip through, and names and addresses stay: read it before sending. The layout is not kept.',
+    cut: 'The document was too long: the copy holds only its first part.',
     save: 'Save Word…',
     fileWord: 'without data'
   },

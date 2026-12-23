@@ -39,7 +39,9 @@ export function SheetChartRows({
           </li>
         ))}
       </ul>
-      {more > 0 && <p className="mt-1 text-xs text-white/70">{words.more(more)}</p>}
+      {more > 0 && (
+        <p className="mt-1 text-xs text-white/70">{point.lines.length ? words.more(more) : words.notKept}</p>
+      )}
     </section>
   )
 }

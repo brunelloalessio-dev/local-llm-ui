@@ -23,7 +23,8 @@ const HEADER = 44
  * @returns true for mono, 16 bits, at `HELD_RATE`
  */
 export function isJoinable(bytes: Uint8Array): boolean {
-  if (bytes.length <= HEADER) return false
+  // Two bytes a sample: half of one would make the joining fail.
+  if (bytes.length <= HEADER || (bytes.length - HEADER) % 2) return false
   const view = new DataView(bytes.buffer, bytes.byteOffset, HEADER)
   const tag = (at: number) => String.fromCharCode(...bytes.subarray(at, at + 4))
   return (

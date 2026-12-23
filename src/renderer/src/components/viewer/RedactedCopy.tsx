@@ -2,15 +2,15 @@ import { useState } from 'react'
 import { EyeOff } from 'lucide-react'
 import { RedactedSheet } from './RedactedSheet'
 import { useLanguage } from '../../language'
+import type { Attachment } from '../../../../shared/types'
 
 /**
  * The button of the viewer that makes a copy of the document with the personal data covered.
  *
- * @param props.name the name of the document
- * @param props.text the text Fioca read from it
+ * @param props.doc the document
  * @returns the button, and the window with the copy while it is open
  */
-export function RedactedCopy({ name, text }: { name: string; text: string }) {
+export function RedactedCopy({ doc }: { doc: Attachment }) {
   const [open, setOpen] = useState(false)
   const words = useLanguage().testi.chat.redacted
   return (
@@ -19,7 +19,7 @@ export function RedactedCopy({ name, text }: { name: string; text: string }) {
         <EyeOff size={15} aria-hidden="true" />
         {words.button}
       </button>
-      {open && <RedactedSheet name={name} text={text} onClose={() => setOpen(false)} />}
+      {open && <RedactedSheet doc={doc} onClose={() => setOpen(false)} />}
     </>
   )
 }

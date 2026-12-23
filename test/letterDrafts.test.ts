@@ -8,7 +8,7 @@ import { it } from '../src/shared/lingue/it'
 import { parseQuotes } from '../src/shared/quotes'
 import { BILLS, billText } from './billFiles'
 
-const writers = { day: (key: string) => key, money: (cents: number) => (cents / 100).toFixed(2) }
+const writers = { day: (key: string) => key, money: (cents: number) => (cents / 100).toFixed(2), number: String }
 
 test('the account number of a bill is read and survives the saved card', () => {
   const [bill] = readBill({ name: 'b.pdf', text: 'Bolletta luce. Codice cliente: 00123456. Totale da pagare 50,00 €' })

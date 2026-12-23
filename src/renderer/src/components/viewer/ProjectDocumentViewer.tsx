@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLanguage } from '../../language'
 import type { ProjectDocumentPlace } from '../chat/useCitation'
+import { PROJECT_DOCUMENT_CHARS } from '../../../../shared/limits'
 import { PagedText } from './PagedText'
 import { RedactedCopy } from './RedactedCopy'
 import { DocumentFind } from './DocumentFind'
@@ -42,7 +43,7 @@ export function ProjectDocumentViewer({ place, onClose }: { place: ProjectDocume
           </p>
           {text && (
             <div className="mb-3 flex justify-center">
-              <RedactedCopy name={name} text={text} />
+              <RedactedCopy doc={{ nome: name, testo: text, tagliato: text.length >= PROJECT_DOCUMENT_CHARS }} />
             </div>
           )}
           {text && (

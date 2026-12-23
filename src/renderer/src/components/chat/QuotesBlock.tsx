@@ -16,9 +16,9 @@ import { QuotesTable } from './QuotesTable'
  * are in none of the attached quotes.
  *
  * @param quotes the comparison, or null
- * @returns the lines
+ * @returns the lines, and whether a price is in none of the quotes
  */
-function useQuoteNotes(quotes: Quotes | null): string[] {
+function useQuoteNotes(quotes: Quotes | null): { notes: string[]; unsure: boolean } {
   const { lingua, testi } = useLanguage()
   const words = testi.quotes
   const money = (cents: number) => moneyText(cents, lingua)
@@ -31,10 +31,10 @@ function useQuoteNotes(quotes: Quotes | null): string[] {
         .map(({ testo }) => testo),
     [conversation]
   )
-  if (!quotes) return []
+  if (!quotes) return { notes: [], unsure: false }
   const { firms, items } = quotes
   const unknown = unknownAmounts(quotes, texts)
-  return [
+  const notes = [
     ...firms.flatMap(({ name, wrong, total, written }) =>
       wrong && written !== null ? [words.wrong(name, money(total), money(written))] : []
     ),
@@ -47,6 +47,7 @@ function useQuoteNotes(quotes: Quotes | null): string[] {
     }),
     ...(unknown.length ? [words.unknown(unknown.map((cents) => `${money(cents)} €`).join(', '))] : [])
   ]
+  return { notes, unsure: unknown.length > 0 }
 }
 
 /**
@@ -60,7 +61,7 @@ export function QuotesBlock({ code }: { code: string }) {
   const { lingua, testi } = useLanguage()
   const words = testi.quotes
   const quotes = useMemo(() => parseQuotes(code), [code])
-  const notes = useQuoteNotes(quotes)
+  const { notes, unsure } = useQuoteNotes(quotes)
   if (!quotes) return <CodeBlock code={code} lang="json" />
   return (
     <>
@@ -87,6 +88,7 @@ export function QuotesBlock({ code }: { code: string }) {
             key={firm.name}
             label={words.write(firm.name)}
             code={quoteLetter(quotes, index, words.letter, (cents) => moneyText(cents, lingua))}
+            trusted={!unsure}
           />
         ))}
       </div>

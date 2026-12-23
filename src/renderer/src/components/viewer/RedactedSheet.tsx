@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { docxFromMarkdown } from '../../../../shared/office/docxWrite'
 import { redactedCopy, type CoveredKind } from '../../../../shared/redactedCopy'
+import type { Attachment } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { saveFile } from '../common/saveFile'
 import { DocumentFindContext } from './useDocumentFind'
@@ -12,12 +13,12 @@ const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.doc
  * The copy to read over before saving it (proposal A of 23/12/2026): what was covered, a warning that something may
  * have slipped through, and the text as it will be saved, in a new Word file.
  *
- * @param props.name the name of the document
- * @param props.text the text Fioca read from it
+ * @param props.doc the document: its name, the text Fioca read from it and whether that was cut
  * @param props.onClose closes the window
  * @returns the window
  */
-export function RedactedSheet({ name, text, onClose }: { name: string; text: string; onClose: () => void }) {
+export function RedactedSheet({ doc, onClose }: { doc: Attachment; onClose: () => void }) {
+  const { nome: name, testo: text } = doc
   const words = useLanguage().testi.chat.redacted
   const copy = useMemo(() => redactedCopy(text), [text])
   const kinds = (['IBAN', 'CF', 'EMAIL', 'TEL'] satisfies CoveredKind[])
@@ -44,6 +45,7 @@ export function RedactedSheet({ name, text, onClose }: { name: string; text: str
               </ul>
             )}
             <p className="mt-2 text-sm text-amber-100/80">{words.warning}</p>
+            {doc.tagliato && <p className="text-sm text-amber-100/80">{words.cut}</p>}
             <p className="selezionabile mt-3 whitespace-pre-wrap border-t border-white/10 pt-3 text-sm leading-6">
               {copy.text}
             </p>

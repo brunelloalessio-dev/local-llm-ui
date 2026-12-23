@@ -1,6 +1,7 @@
 /**
- * The letter to a firm, written by the program from a card: every name, number and date is the one read from the
- * documents, so none is copied by the model. The person corrects it on the card of the letter. Logic only.
+ * The letter to a firm, written by the program from a card: the figures are those of the card. Those of a bill are
+ * read from the document; those of a quote are in the block the model wrote, and the card says which ones it
+ * cannot find in any quote. The person corrects the letter on its card. Logic only.
  */
 import type { Bill } from './bills'
 import type { BillGroup } from './billsCompare'
@@ -8,7 +9,11 @@ import type { Testi } from './lingue/index'
 import type { Quotes } from './quotes'
 
 /** How a day and a sum are written, in the language of the screen. */
-export type Writers = { day: (key: string) => string; money: (cents: number) => string }
+export type Writers = {
+  day: (key: string) => string
+  money: (cents: number) => string
+  number: (value: number) => string
+}
 
 /** The block the card of a letter reads. */
 const block = (recipient: string, subject: string, paragraphs: (string | false)[], closing: string): string =>
@@ -40,10 +45,12 @@ export function billLetter(group: BillGroup, words: Testi['bills']['letter'], wr
     words.bill(
       period ? words.period(writers.day(period.from), writers.day(period.to)) : '',
       writers.money(total.cents),
-      use ? `${use.amount} ${use.unit}` : ''
+      use ? `${writers.number(use.amount)} ${use.unit}` : ''
     )
+  // The change is between the last bills that are whole: not always the one quoted.
   const moved =
     change &&
+    change.to === period?.to &&
     change.cause !== 'same' &&
     words.moved(writers.money(Math.round(Math.abs(change.day) * 100)), change.day > 0, change.against)
   return block(

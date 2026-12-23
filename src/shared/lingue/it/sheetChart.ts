@@ -11,5 +11,6 @@ export const sheetChart = {
   rows: (name: string, count: number, total: string) =>
     `${name} · ${count === 1 ? 'una riga' : `${count} righe`} · ${total}`,
   more: (count: number) => `Altre righe non mostrate: ${count}.`,
+  notKept: 'Le righe di un documento del progetto non si tengono nella chat.',
   close: 'Chiudi le righe'
 }

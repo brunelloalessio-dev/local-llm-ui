@@ -315,6 +315,7 @@ export const chat = {
     },
     warning:
       'Qualcosa può sfuggire, e nomi e indirizzi restano: rileggi prima di mandarla. L’impaginazione non si tiene.',
+    cut: 'Il documento era troppo lungo: la copia ne ha solo la prima parte.',
     save: 'Salva Word…',
     fileWord: 'senza dati'
   },
