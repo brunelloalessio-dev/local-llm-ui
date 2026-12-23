@@ -37,6 +37,10 @@ test('a project is moved by its grip, and a chat still goes into a project', asy
   const list = window.getByRole('navigation', { name: 'Conversazioni' })
   const folders = list.getByRole('button', { name: /^(Casa|Lavoro|Viaggi)$/ })
   await expect(folders).toHaveText(['Casa', 'Lavoro', 'Viaggi'])
+  // Closed, and without the first tries below, the three are in sight together: a list that scrolls while a row is
+  // dragged would leave the target somewhere else.
+  await window.getByRole('button', { name: 'Nascondi dalla barra' }).click()
+  for (const folder of await folders.all()) await folder.click()
   await list.getByText('Viaggi').hover()
   if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/reorder.png` })
   await drag(window, list.getByRole('button', { name: 'Sposta «Viaggi»' }), folders.first())
