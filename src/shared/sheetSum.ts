@@ -3,7 +3,8 @@
  * what to compute; the numbers are read and added here, from the text of the file.
  */
 import { parseCsv } from './exact/formats'
-import { SHEET_GROUPS_MAX, SHEET_HEADERS_MAX } from './limits'
+import { SHEET_CHART_LINE_MAX, SHEET_CHART_ROWS_MAX, SHEET_GROUPS_MAX, SHEET_HEADERS_MAX } from './limits'
+import { cutText } from './validate'
 
 /** A spreadsheet the model may ask about: an Excel file as `officeText` writes it, or a CSV. */
 export type SheetFile = { name: string; text: string; cut: boolean }
@@ -20,10 +21,12 @@ export type SheetQuestion = {
   contains: string
   /** Another column: one result for each of its values (by month for a date). */
   by?: string
+  /** For a chart: every group is kept, each with the text of its rows. */
+  keepRows?: boolean
 }
 
 /** One group of a result asked «per» another column. */
-export type SheetGroup = { name: string; value: number | null; rows: number }
+export type SheetGroup = { name: string; value: number | null; rows: number; lines?: string[] }
 
 /** The result on one sheet: the number, or null when no cell of the column held one. */
 export type SheetResult = {
@@ -152,10 +155,12 @@ function onSheet(sheet: Sheet, question: SheetQuestion) {
   const words = plain(question.contains).split(' ').filter(Boolean)
   const by = question.by ? findColumn(sheet.rows, question.by) : null
   const members = new Map<string, number[]>()
+  const lines = new Map<string, string[]>()
   /** Puts a row in its group, when a «per» column was found. */
   const join = (cells: string[], value: number) => {
     if (!by) return
     const name = groupName(cells[by.at] ?? '')
+    if (question.keepRows) keepLine(lines, name, cells)
     const group = members.get(name)
     if (group) group.push(value)
     else members.set(name, [value])
@@ -195,14 +200,37 @@ function onSheet(sheet: Sheet, question: SheetQuestion) {
   const grouped = question.by
     ? by
       ? {
-          groups: groupResults(members, question.operation),
-          ...(members.size > SHEET_GROUPS_MAX ? { groupsLeft: members.size - SHEET_GROUPS_MAX } : {})
+          groups: question.keepRows
+            ? groupResults(members, question.operation, Infinity).map((group) => ({
+                ...group,
+                lines: lines.get(group.name) ?? []
+              }))
+            : groupResults(members, question.operation),
+          ...(!question.keepRows && members.size > SHEET_GROUPS_MAX
+            ? { groupsLeft: members.size - SHEET_GROUPS_MAX }
+            : {})
         }
       : { byMissing: true as const }
     : {}
   if (question.operation === 'conta') return { value: rows, rows, skipped, totals, ...grouped }
   const value = values.length ? compute(values, question.operation) : null
   return { value, rows: values.length, skipped, totals, ...grouped }
+}
+
+/** Keeps the text of a row for the chart, up to `SHEET_CHART_ROWS_MAX` in each group. */
+function keepLine(lines: Map<string, string[]>, group: string, cells: string[]): void {
+  const kept = lines.get(group) ?? []
+  if (kept.length >= SHEET_CHART_ROWS_MAX) return
+  kept.push(
+    cutText(
+      cells
+        .map((cell) => cell.trim())
+        .filter(Boolean)
+        .join(' · '),
+      SHEET_CHART_LINE_MAX
+    )
+  )
+  lines.set(group, kept)
 }
 
 /**
@@ -225,10 +253,15 @@ function groupName(cell: string): string {
  *
  * @param members - for each group, the numbers (or, when counting, one zero per written cell)
  * @param operation - what to compute
- * @returns one result per group, at most `SHEET_GROUPS_MAX`
+ * @param max - how many groups at most
+ * @returns one result per group
  */
-function groupResults(members: Map<string, number[]>, operation: SheetOperation): SheetGroup[] {
-  return [...members].slice(0, SHEET_GROUPS_MAX).map(([name, values]) => ({
+function groupResults(
+  members: Map<string, number[]>,
+  operation: SheetOperation,
+  max: number = SHEET_GROUPS_MAX
+): SheetGroup[] {
+  return [...members].slice(0, max).map(([name, values]) => ({
     name,
     value: operation === 'conta' ? values.length : values.length ? compute(values, operation) : null,
     rows: values.length

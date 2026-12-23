@@ -24,6 +24,7 @@ import { menu } from './en/menu'
 import { devices } from './en/devices'
 import { quotes } from './en/quotes'
 import { recurring } from './en/recurring'
+import { sheetChart } from './en/sheetChart'
 import { recipe } from './en/recipe'
 import { slides } from './en/slides'
 import { lists } from './en/lists'
@@ -101,6 +102,7 @@ export const en: Testi = {
   devices,
   quotes,
   recurring,
+  sheetChart,
   recipe,
   slides,
   lists,

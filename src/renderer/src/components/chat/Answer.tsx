@@ -26,6 +26,7 @@ import { MemoryProposal } from './MemoryProposal'
 import { PlanChoice } from './PlanChoice'
 import { PlanList } from './PlanList'
 import { RecurringCard } from './RecurringCard'
+import { SheetChartCard } from './SheetChartCard'
 import { RetryEmpty } from './RetryEmpty'
 import { Sources } from './Sources'
 import { ToolAskCard } from './ToolAskCard'
@@ -86,6 +87,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && message.bills && <BillsCard found={message.bills} />}
         {!streaming && <WarrantyCard />}
         {!streaming && message.recurring && <RecurringCard found={message.recurring} />}
+        {!streaming && message.sheetCharts?.map((chart, index) => <SheetChartCard key={index} chart={chart} />)}
         {!streaming && message.studyCards && <StudyCardsCard message={message} />}
         {!streaming && !message.error && <GuideCard message={message} />}
         <AnswerToolbar />

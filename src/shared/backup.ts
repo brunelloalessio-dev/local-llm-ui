@@ -19,6 +19,7 @@ import {
   IMAGE_URL_MAX
 } from './limits'
 import { recurringFrom } from './recurring'
+import { sheetChartsFrom } from './sheetChart'
 import { warrantyFrom } from './warranty'
 import { billsFrom } from './billsCompare'
 import { studyCardsFrom, studyMissedFrom } from './studyCards'
@@ -144,6 +145,7 @@ function uiMessage(value: unknown): UiMessage | null {
     warranty: row.role === 'assistant' ? warrantyFrom(row.warranty) : undefined,
     bills: row.role === 'assistant' ? billsFrom(row.bills) : undefined,
     recurring: row.role === 'assistant' ? recurringFrom(row.recurring) : undefined,
+    sheetCharts: row.role === 'assistant' ? sheetChartsFrom(row.sheetCharts) : undefined,
     studyMissed: studyMissedFrom(row.studyMissed, studyCardsFrom(row.studyCards)?.length ?? 0),
     studyDue: studyDueFrom(row.studyDue, studyCardsFrom(row.studyCards)?.length ?? 0),
     starred: row.starred === true ? true : undefined,

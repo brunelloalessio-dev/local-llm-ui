@@ -88,6 +88,7 @@ const CARDS = [
   'pdf',
   'recurring',
   'revision',
+  'sheetCharts',
   'studyCards',
   'timer',
   'warranty'

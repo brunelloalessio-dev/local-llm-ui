@@ -10,7 +10,7 @@ export type ChartPoint = { name: string; value: number }
 /** A chart the model described as data. Fioca draws it; nothing the model wrote is ever run. */
 export type Chart = { kind: ChartKind; title: string; points: ChartPoint[] }
 
-const KINDS: ChartKind[] = ['barre', 'linee', 'torta']
+export const CHART_KINDS: readonly ChartKind[] = ['barre', 'linee', 'torta']
 
 /**
  * A number the model wrote: a real number, or a text such as «1.234,5».
@@ -42,7 +42,7 @@ export function parseChart(source: string): Chart | null {
     return null
   }
   if (!isObject(parsed) || !Array.isArray(parsed.dati)) return null
-  const kind = KINDS.find((candidate) => candidate === parsed.tipo)
+  const kind = CHART_KINDS.find((candidate) => candidate === parsed.tipo)
   if (!kind) return null
   const points: ChartPoint[] = []
   for (const row of parsed.dati) {

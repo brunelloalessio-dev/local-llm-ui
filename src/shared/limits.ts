@@ -614,6 +614,11 @@ export const SHEET_UNDO_MAX = 100
 /** Most groups a sum «per» another column of a spreadsheet gives back to the model. */
 export const SHEET_GROUPS_MAX = 40
 
+/** A chart drawn from a spreadsheet: how many charts in one answer, rows kept for all its bars, and length of one. */
+export const SHEET_CHARTS_MAX = 3
+export const SHEET_CHART_ROWS_MAX = 300
+export const SHEET_CHART_LINE_MAX = 120
+
 /** Longest expression the «risolvi» tool reads. */
 export const SOLVE_TEXT_MAX = 300
 

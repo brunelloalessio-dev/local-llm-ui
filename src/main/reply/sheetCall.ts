@@ -2,7 +2,8 @@
 // column and which rows, Fioca reads the numbers and computes.
 import { attachmentsOf } from '../../shared/attachments'
 import { DOCUMENT_MAX } from '../../shared/documentParts'
-import { SHEET_COLUMN_MAX } from '../../shared/limits'
+import { CHART_KINDS } from '../../shared/chart'
+import { SHEET_CHARTS_MAX, SHEET_COLUMN_MAX } from '../../shared/limits'
 import { centsText } from '../../shared/expenses'
 import { recurringIn, type RecurringSpending } from '../../shared/recurring'
 import { DOCUMENT_SEARCH_TOOL } from '../../shared/projectDocuments'
@@ -15,6 +16,7 @@ import {
   type SheetQuestion,
   type SheetResult
 } from '../../shared/sheetSum'
+import { sheetChartsOf, type SheetChart } from '../../shared/sheetChart'
 import type { OllamaToolCall, Settings, ToolTrace } from '../../shared/types'
 import { oneLine } from '../../shared/validate'
 import { computerTexts } from '../language'
@@ -65,20 +67,21 @@ export function sheetToolsFor(live: Live, settings: Settings): ToolDef[] {
       function: {
         name: SHEET_TOOL,
         description:
-          'Conti esatti su fogli Excel o CSV, anche a gruppi: usalo invece di sommare a mente e riporta i numeri come sono. ' +
+          'Conti e grafici esatti di fogli Excel o CSV, anche a gruppi: mai a mente. ' +
           `«${RECURRING}»: spese che tornano in un estratto conto. ` +
           `Fogli: ${[...new Set(names)].join(', ')}.`,
         parameters: {
           type: 'object',
           properties: {
-            colonna: { type: 'string', description: 'Il nome della colonna, come nell’intestazione.' },
+            colonna: { type: 'string', description: 'Come nell’intestazione.' },
             operazione: { type: 'string', enum: [...SHEET_OPERATIONS, RECURRING] },
             contiene: {
               type: 'string',
-              description: 'Solo le righe con tutte queste parole: «gasolio»; un mese è 2026-11.'
+              description: 'Righe con queste parole; un mese è 2026-11.'
             },
             per: { type: 'string', description: 'Altra colonna: un risultato per valore (le date per mese).' },
-            file: { type: 'string', description: 'Il nome del file, se ce n’è più di uno.' }
+            grafico: { type: 'string', enum: [...CHART_KINDS] },
+            file: { type: 'string', description: 'Se i file sono più di uno.' }
           },
           required: ['operazione']
         }
@@ -138,17 +141,22 @@ function recurringAnswer(found: RecurringSpending | null): string {
   )
 }
 
+/** What the model reads under the numbers when Fioca has drawn them. */
+const DRAWN_NOTE =
+  '\nIl grafico è già mostrato all’utente, con i valori del foglio: non scrivere un blocco grafico e non ripetere i numeri uno per uno; una o due frasi.'
+
 /**
  * Computes the answer for one call.
  *
  * @param args - the arguments of the call, not trusted
  * @param files - the spreadsheets that may be read
- * @returns the text for the model, the question when it could be computed, and the charges that come back when asked
+ * @returns the text for the model, the question when it could be computed, the charges that come back and the
+ * charts when asked
  */
 function answerFor(
   args: Record<string, unknown>,
   files: SheetFile[]
-): { answer: string; question?: SheetQuestion; recurring?: RecurringSpending } {
+): { answer: string; question?: SheetQuestion; recurring?: RecurringSpending; charts?: SheetChart[] } {
   if (args.operazione === RECURRING) {
     const file = oneLine(args.file, 200).toLowerCase()
     const named = files.filter(({ name }) => name.toLowerCase().includes(file))
@@ -162,10 +170,14 @@ function answerFor(
   const chosen = files.filter((file) => file.name.toLowerCase().includes(named))
   const by = oneLine(args.per, SHEET_COLUMN_MAX)
   const question = { column, operation, contains: oneLine(args.contiene, SHEET_COLUMN_MAX), ...(by ? { by } : {}) }
-  const results = sheetResults(chosen.length ? chosen : files, question)
+  const read = chosen.length ? chosen : files
+  const results = sheetResults(read, question)
   if (!results.length) return { answer: `Non c’è una colonna «${column}». Le colonne sono:\n${sheetColumns(files)}` }
   const several = results.length > 1 ? '\nSono fogli diversi: non sommarli se uno riassume l’altro.' : ''
-  return { answer: results.map(resultLine).join('\n') + several, question }
+  const kind = CHART_KINDS.find((item) => item === args.grafico)
+  const charts = kind ? sheetChartsOf(read, question, kind) : []
+  const note = charts.length ? DRAWN_NOTE : ''
+  return { answer: results.map(resultLine).join('\n') + several + note, question, ...(note && { charts }) }
 }
 
 /**
@@ -197,7 +209,7 @@ export async function runSheetCall(live: Live, call: OllamaToolCall, settings: S
   const { emit, conversation, draft } = live
   const words = computerTexts().activity
   emit({ type: 'activity', conversationId: conversation.id, text: words.maths })
-  const { answer, question, recurring } = answerFor(call.function.arguments || {}, [...attached, ...project])
+  const { answer, question, recurring, charts } = answerFor(call.function.arguments || {}, [...attached, ...project])
   const trace: ToolTrace = {
     id: `${draft.id}-sheet-${draft.traces?.length ?? 0}`,
     name: SHEET_TOOL,
@@ -209,6 +221,7 @@ export async function runSheetCall(live: Live, call: OllamaToolCall, settings: S
     detail: answer
   }
   if (recurring) draft.recurring = recurring
+  if (charts) draft.sheetCharts = [...(draft.sheetCharts || []), ...charts].slice(-SHEET_CHARTS_MAX)
   const index = draft.traces?.length ?? 0
   draft.traces = [...(draft.traces || []), trace]
   emit({ type: 'trace', conversationId: conversation.id, messageId: draft.id, trace, indice: index })

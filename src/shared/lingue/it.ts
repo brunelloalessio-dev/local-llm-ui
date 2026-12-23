@@ -23,6 +23,7 @@ import { menu } from './it/menu'
 import { devices } from './it/devices'
 import { quotes } from './it/quotes'
 import { recurring } from './it/recurring'
+import { sheetChart } from './it/sheetChart'
 import { recipe } from './it/recipe'
 import { slides } from './it/slides'
 import { lists } from './it/lists'
@@ -100,6 +101,7 @@ export const it = {
   devices,
   quotes,
   recurring,
+  sheetChart,
   recipe,
   slides,
   lists,
