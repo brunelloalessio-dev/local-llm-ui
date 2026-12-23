@@ -60,6 +60,7 @@ import { busyMessage, replyInProgress, startChat, stopChat } from './chat'
 import { inspectPaths } from './computerFiles'
 import { stopServers } from './mcp/servers'
 import { handleMcp } from './mcp/ipc'
+import { exportAnswerImage } from './exportImage'
 import { exportChatPdf } from './exportPdf'
 import { exportChatDocx } from './exportDocx'
 import { shareChat } from './shareChat'
@@ -386,6 +387,10 @@ ipcMain.on('chat:stop', () => {
 
 ipcMain.handle('dialog:exportPdf', (event, defaultName: unknown, content: unknown, as?: unknown) =>
   exportChatPdf(BrowserWindow.fromWebContents(event.sender), defaultName, content, as === 'writing')
+)
+
+ipcMain.handle('dialog:exportImage', (event, defaultName: unknown, content: unknown) =>
+  exportAnswerImage(BrowserWindow.fromWebContents(event.sender), defaultName, content)
 )
 
 ipcMain.handle('dialog:exportDocx', (event, defaultName: unknown, content: unknown, as?: unknown) =>

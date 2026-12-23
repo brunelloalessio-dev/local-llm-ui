@@ -480,6 +480,8 @@ export type LumeApi = CardApi &
     exportDocx: (defaultName: string, content: string, as?: 'writing') => Promise<ExportResult>
     /** Saves the whole chat as a PDF. Only the window: the phone has no menu line for it. */
     exportPdf: (defaultName: string, content: string, as?: 'writing') => Promise<ExportResult>
+    /** Saves an answer as a picture (PNG). Only the window: missing elsewhere. */
+    exportImage?: (defaultName: string, content: string) => Promise<ExportResult>
     /** Opens the Mac's share menu (AirDrop…) with the chat as a PDF. Only the window, on the Mac. */
     shareChat: (defaultName: string, content: string) => Promise<ExportResult>
     /** Reads the text in pictures with Apple's Vision (Mac). null when it cannot. Only the window. */

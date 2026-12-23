@@ -64,6 +64,8 @@ export const computer = {
     chatFile: 'chat',
     pdfFailed: 'Non riesco a creare il PDF.',
     pdfCut: 'La chat è più lunga: il PDF si ferma qui.',
+    imageFailed: 'Non riesco a creare l’immagine.',
+    imageCut: 'La risposta è più lunga: l’immagine si ferma qui.',
     copy: 'Salva la copia',
     copyFolderTitle: 'Scegli la cartella per le copie',
     watchedFolderTitle: 'Scegli la cartella che l’automazione può leggere',

@@ -67,6 +67,8 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
     ipcRenderer.invoke('dialog:exportDocx', defaultName, content, as),
   exportPdf: (defaultName: string, content: string, as?: 'writing'): Promise<ExportResult> =>
     ipcRenderer.invoke('dialog:exportPdf', defaultName, content, as),
+  exportImage: (defaultName: string, content: string): Promise<ExportResult> =>
+    ipcRenderer.invoke('dialog:exportImage', defaultName, content),
   shareChat: (defaultName: string, content: string): Promise<ExportResult> =>
     ipcRenderer.invoke('share:chat', defaultName, content),
   originals: {

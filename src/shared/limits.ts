@@ -326,6 +326,8 @@ export const NOTE_TIDY_DAYS = 30
  * The Markdown export stays whole.
  */
 export const EXPORT_PDF_MAX = 500_000
+/** Characters of an answer drawn as a picture: more would be too small to read. */
+export const EXPORT_IMAGE_MAX = 12_000
 
 /** Most external programs (MCP) that can be added. */
 export const MCP_SERVERS_MAX = 5

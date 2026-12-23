@@ -49,6 +49,38 @@ export function chatPdfHtml(markdown: string): string {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${PRINT_CSS}</style></head><body>${markdownBody(markdown)}</body></html>`
 }
 
+/** Width of the picture of an answer, in the units of the page: a phone shows it whole, with the text still easy to read. */
+export const IMAGE_WIDTH = 640
+/** Tallest picture, in real pixels: beyond this Chromium draws nothing. */
+const IMAGE_PIXELS_MAX = 16_000
+
+/** Warm light paper, with some air around: it is looked at on a phone, not printed. */
+const IMAGE_CSS = `
+html { background: #faf6ec; }
+body { padding: 36px 36px 28px; font-size: 17px; overflow-wrap: anywhere; }
+pre, th { background: #f1ebdc; }
+.mark { margin: 28px 0 0; text-align: right; font-size: 13px; color: #78716c; }
+`
+
+/**
+ * How many real pixels for each one of the page: two, or fewer when the answer is very long.
+ *
+ * @param height of the page
+ * @returns the scale
+ * @example imageScale(1000) // 2
+ */
+export const imageScale = (height: number): number => Math.min(2, IMAGE_PIXELS_MAX / height)
+
+/**
+ * The page drawn as the picture of an answer (light paper, chosen on 23/12/2026).
+ *
+ * @param markdown the answer
+ * @returns a whole HTML document
+ */
+export function answerImageHtml(markdown: string): string {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${PRINT_CSS}${IMAGE_CSS}</style></head><body>${markdownBody(markdown)}<p class="mark">Fioca</p></body></html>`
+}
+
 /**
  * Turns characters that would start a tag into text.
  *

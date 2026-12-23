@@ -83,6 +83,7 @@ function chatExport(view: View): ToolbarItem[] {
 function exportItems(view: View, setShared: (text: string) => void): ToolbarItem[] {
   const { labels, shown } = view
   const local = window.lume.kind !== 'remote'
+  const words = withoutDrawn(shown.content)
   return [
     {
       label: labels.shareAnswer,
@@ -111,7 +112,17 @@ function exportItems(view: View, setShared: (text: string) => void): ToolbarItem
                 short: '.docx',
                 label: labels.exportAnswerDocx,
                 onPick: () => void window.lume.exportDocx(answerName(view), shown.content)
-              }
+              },
+              // The cards are drawn by the screen, not by the page of the picture: with nothing else there is no picture.
+              ...(words.trim()
+                ? [
+                    {
+                      short: '.png',
+                      label: labels.exportAnswerImage,
+                      onPick: () => void window.lume.exportImage?.(answerName(view), words)
+                    }
+                  ]
+                : [])
             ]
           : [])
       ]

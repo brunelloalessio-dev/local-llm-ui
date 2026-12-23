@@ -140,6 +140,7 @@ export const chat = {
   print: 'Stampa',
   exportAnswerPdf: 'Esporta la risposta (.pdf)',
   exportAnswerDocx: 'Esporta la risposta (.docx)',
+  exportAnswerImage: 'Esporta la risposta come immagine (.png)',
   exportChatPdf: 'Esporta la chat (.pdf)',
   exportChatHtml: 'Esporta la chat (.html)',
   exportChatDocx: 'Esporta la chat (.docx)',

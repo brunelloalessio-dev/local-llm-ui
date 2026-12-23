@@ -1,7 +1,7 @@
 // The page printed when a chat is saved as PDF (`shared/chatPdf.ts`).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { chatPdfHtml, chatPdfSource } from '../src/shared/chatPdf'
+import { answerImageHtml, chatPdfHtml, chatPdfSource, imageScale } from '../src/shared/chatPdf'
 
 const chat = `# Il faro
 
@@ -55,4 +55,12 @@ test('a short chat is kept, and a long one stops on a line with the note outside
   assert.ok(cut.includes('```\n'))
   const html = chatPdfHtml(cut)
   assert.ok(html.indexOf('</code></pre>') < html.indexOf('Fine.'))
+})
+
+test('the picture of an answer is escaped like the PDF, and a very long one is drawn smaller', () => {
+  const html = answerImageHtml('# Pesto\n\n<img src=x onerror=alert(1)>')
+  assert.ok(html.includes('<h1>Pesto</h1>'))
+  assert.ok(!html.includes('<img'))
+  assert.equal(imageScale(1000), 2)
+  assert.ok(imageScale(20_000) * 20_000 <= 16_000)
 })

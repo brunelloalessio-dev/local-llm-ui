@@ -60,6 +60,8 @@ export const computer: Testi['computer'] = {
     chatFile: 'chat',
     pdfFailed: 'I cannot create the PDF.',
     pdfCut: 'The chat is longer: the PDF stops here.',
+    imageFailed: 'I cannot create the picture.',
+    imageCut: 'The answer is longer: the picture stops here.',
     copy: 'Save the copy',
     copyFolderTitle: 'Choose the folder for the copies',
     watchedFolderTitle: 'Choose the folder the automation may read',

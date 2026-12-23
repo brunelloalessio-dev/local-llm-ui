@@ -59,7 +59,7 @@ Under an answer about a document (attached, or searched among the project docume
 
 Under every answer there is **Copy**, (on the last one) **Rebuild** and **Rewrite**, [**Remind me**](calendar.md#reminders) (on the phone inside **More**) and a **More** menu.
 
-In **More** the frequent things are in sight (**Read aloud**, Read aloud; the bookmark; **Check again**, Check again) and the rest is in three groups: **Share and export** (the answer as .md, .pdf or .docx; the whole chat as .md, .html, .pdf or .docx; the Word file has plain headings, lists and code; PDF and Word only from the computer), **Rate the answer** and **This chat** (what was decided, continue from here, **Branch**, Branch).
+In **More** the frequent things are in sight (**Read aloud**, Read aloud; the bookmark; **Check again**, Check again) and the rest is in three groups: **Share and export** (the answer as .md, .pdf, .docx or as a .png picture, on light paper, to send in a chat; the whole chat as .md, .html, .pdf or .docx; the Word file has plain headings, lists and code; PDF, Word and the picture only from the computer’s window; the picture holds the text, not the drawn cards), **Rate the answer** and **This chat** (what was decided, continue from here, **Branch**, Branch).
 
 In the menu of a chat in the list, **Add a chat here** puts another one at the end of it and sends it to the Bin. Above a table, **CSV** saves it as a file. The buttons are all alike; on an old answer, on the computer, they appear when the pointer is over it (on a phone they are always shown). The last answer also has:
 

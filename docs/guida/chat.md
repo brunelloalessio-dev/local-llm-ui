@@ -59,7 +59,7 @@ Sotto una risposta su un documento (allegato, o cercato tra i documenti del prog
 
 Sotto ogni risposta ci sono **Copia**, (sull’ultima) **Rifai** e **Riscrivi**, [**Ricordamelo**](calendario.md#promemoria) (sul telefono dentro **Altro**) e un menu **Altro**.
 
-In **Altro** le cose frequenti sono subito in vista (**Leggi**, il segnalibro, **Ricontrolla**) e il resto sta in tre gruppi: **Condividi ed esporta** (la risposta in .md, .pdf o .docx; tutta la chat in .md, .html, .pdf o .docx; il Word ha titoli, elenchi e codice semplici; PDF e Word solo dal computer), **Vota la risposta** e **Questa chat** (**Cosa ho deciso finora**, **Continua da qui**, **Dirama**).
+In **Altro** le cose frequenti sono subito in vista (**Leggi**, il segnalibro, **Ricontrolla**) e il resto sta in tre gruppi: **Condividi ed esporta** (la risposta in .md, .pdf, .docx o come immagine .png, su carta chiara, da mandare in chat; tutta la chat in .md, .html, .pdf o .docx; il Word ha titoli, elenchi e codice semplici; PDF, Word e immagine solo dalla finestra del computer; nell’immagine c’è il testo, non le schede disegnate), **Vota la risposta** e **Questa chat** (**Cosa ho deciso finora**, **Continua da qui**, **Dirama**).
 
 Nel menu di una chat dell’elenco, **Aggiungi qui una chat** ne mette un’altra in fondo a quella e la manda nel Cestino. Sopra una tabella, **CSV** la salva come file. I tasti sono tutti uguali; su una risposta vecchia, sul computer, compaiono passandoci sopra con il puntatore (sul telefono si vedono sempre). L’ultima risposta ha in più:
 

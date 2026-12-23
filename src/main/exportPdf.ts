@@ -20,17 +20,18 @@ const PDF_OPTIONS: PrintToPDFOptions = {
 }
 
 /**
- * A file name for the PDF, cleaned the same way as a Markdown export.
+ * A file name for an export, cleaned the same way as a Markdown one.
  *
  * @param name the suggested name, usually the chat's title
  * @param fallback used when the name is empty once cleaned
- * @returns the name, ending in `.pdf`
+ * @param extension of the file, without the dot
+ * @returns the name with its extension
  */
-function pdfName(name: unknown, fallback: string): string {
+export function cleanFileName(name: unknown, fallback: string, extension: 'pdf' | 'png'): string {
   const clean = oneLine(name, 60)
     .replace(/[^\p{L}\p{N}\s._-]+/gu, '')
     .trim()
-  return `${clean || fallback}.pdf`
+  return `${clean || fallback}.${extension}`
 }
 
 /**
@@ -39,24 +40,31 @@ function pdfName(name: unknown, fallback: string): string {
  * @param parent the window the dialog belongs to
  * @param name the suggested file name
  * @param title the dialog's title
- * @returns the path, with `.pdf` added when it is missing
+ * @param extension of the file, without the dot
+ * @returns the path, with the extension added when it is missing
  */
-async function pickPdfFile(parent: BrowserWindow | null, name: string, title: string): Promise<string | null> {
-  const options = { title, defaultPath: name, filters: [{ name: 'PDF', extensions: ['pdf'] }] }
+export async function pickFile(
+  parent: BrowserWindow | null,
+  name: string,
+  title: string,
+  extension: 'pdf' | 'png'
+): Promise<string | null> {
+  const options = { title, defaultPath: name, filters: [{ name: extension.toUpperCase(), extensions: [extension] }] }
   const result = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options)
   if (result.canceled || !result.filePath) return null
-  return /\.pdf$/i.test(result.filePath) ? result.filePath : `${result.filePath}.pdf`
+  return result.filePath.toLowerCase().endsWith(`.${extension}`) ? result.filePath : `${result.filePath}.${extension}`
 }
 
 /**
  * The page that is printed. It stays hidden, and scripts stay off: the chat is only text and our tags.
  *
+ * @param width in pixels
  * @returns the window, not shown
  */
-function hiddenPage(): BrowserWindow {
+export function hiddenPage(width = 800): BrowserWindow {
   return new BrowserWindow({
     show: false,
-    width: 800,
+    width,
     height: 1100,
     focusable: false,
     skipTaskbar: true,
@@ -65,12 +73,12 @@ function hiddenPage(): BrowserWindow {
 }
 
 /**
- * Says the PDF was not written. The reason stays off the screen: it can contain a path.
+ * Says the file was not written. The reason stays off the screen: it can contain a path.
  *
  * @param parent the window the dialog belongs to
  * @param message the sentence shown
  */
-async function pdfFailed(parent: BrowserWindow | null, message: string): Promise<void> {
+export async function exportFailed(parent: BrowserWindow | null, message: string): Promise<void> {
   const options = { type: 'warning' as const, message }
   if (parent && !parent.isDestroyed()) await dialog.showMessageBox(parent, options)
   else await dialog.showMessageBox(options)
@@ -114,7 +122,7 @@ const writingPdf = (content: unknown): Promise<Buffer> =>
 
 /** The file name for a PDF made to be shared. @param name the chat's title @returns the name, ending in `.pdf` */
 export function sharedPdfName(name: unknown): string {
-  return pdfName(name, computerTexts().computer.save.chatFile)
+  return cleanFileName(name, computerTexts().computer.save.chatFile, 'pdf')
 }
 
 /**
@@ -133,13 +141,18 @@ export async function exportChatPdf(
   writing = false
 ): Promise<ExportResult> {
   const texts = computerTexts().computer.save
-  const file = await pickPdfFile(parent, pdfName(defaultName, texts.chatFile), writing ? texts.writing : texts.chat)
+  const file = await pickFile(
+    parent,
+    cleanFileName(defaultName, texts.chatFile, 'pdf'),
+    writing ? texts.writing : texts.chat,
+    'pdf'
+  )
   if (!file) return { ok: false, canceled: true }
   try {
     writeFileSync(file, writing ? await writingPdf(content) : await chatPdfBytes(content))
     return { ok: true, path: file }
   } catch {
-    await pdfFailed(parent, texts.pdfFailed)
+    await exportFailed(parent, texts.pdfFailed)
     return { ok: false }
   }
 }
