@@ -12,7 +12,7 @@ test('the words are found whatever their accents, with the page of the first mat
   )
   assert.deepEqual([hit.projectId, hit.name, hit.page, hit.chapter], ['casa', 'Polizza.pdf', 2, undefined])
   assert.match(hit.snippet, /La città paga 250 euro\./)
-  assert.doesNotMatch(hit.snippet, /\[pagina/)
+  assert.doesNotMatch(hit.snippet, /[[\]]/)
 })
 
 test('a book says its chapter, a text without marks has no page, and short words find nothing', () => {

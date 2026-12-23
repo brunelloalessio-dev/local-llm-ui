@@ -51,7 +51,12 @@ export function findInDocuments(
       name: doc.name,
       page: mark ? Number(mark[2]) : null,
       ...(mark?.[1] === 'capitolo' && { chapter: true as const }),
-      snippet: around.replace(MARK, ' ').replace(/\s+/g, ' ').trim()
+      // The cut may fall inside a mark: what is left of it at the start goes too.
+      snippet: around
+        .replace(/^[^[\]]{0,14}\]/, ' ')
+        .replace(MARK, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
     })
     if (out.length === PALETTE_DOCUMENT_HITS) break
   }
