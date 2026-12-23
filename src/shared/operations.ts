@@ -147,6 +147,11 @@ export const OPERATIONS = {
     percorso: '/api/conversations/paper',
     corpo: fields('conversationId', 'messageId', 'decision')
   },
+  decidiVerbale: {
+    metodo: 'POST',
+    percorso: '/api/conversations/minutes',
+    corpo: fields('conversationId', 'messageId', 'decision')
+  },
   ricordaRisposta: {
     metodo: 'POST',
     percorso: '/api/conversations/remind',

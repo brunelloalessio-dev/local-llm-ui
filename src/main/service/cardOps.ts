@@ -1,4 +1,5 @@
 import { remindAnswer } from '../answerReminder'
+import { decideMinutes } from '../minutesDecision'
 import { decidePaper } from '../papers'
 import { decideWarranty } from '../warranties'
 import type { OperationName } from '../../shared/operations'
@@ -15,7 +16,7 @@ import { cancelTimer, startTimer } from '../timers'
 import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
 
 /**
- * Answering the cards of what was photographed (a receipt with its warranty, a letter, a bill), and «Ricordamelo».
+ * Answering the cards of what was photographed (a receipt with its warranty, a letter, a bill), of a meeting, and «Ricordamelo».
  *
  * @returns those handlers
  */
@@ -31,6 +32,16 @@ const paperCards = (): Partial<Record<OperationName, Handler>> => ({
 
   decidiCarta: async (body, caller) => {
     const done = await decidePaper(
+      boundedText(body.conversationId, 80),
+      boundedText(body.messageId, 80),
+      body.decision,
+      automationsLocked(caller) ? onlyWithCode() : ''
+    )
+    return { ...done, state: snapshot(caller) }
+  },
+
+  decidiVerbale: async (body, caller) => {
+    const done = await decideMinutes(
       boundedText(body.conversationId, 80),
       boundedText(body.messageId, 80),
       body.decision,

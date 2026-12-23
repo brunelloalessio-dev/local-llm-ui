@@ -3,6 +3,7 @@ import type { TraceName } from './traceName'
 import type { RecurringSpending } from './recurring'
 import type { SheetChart } from './sheetChart'
 import type { ContractCheck } from './contract'
+import type { Minutes } from './minutes'
 import type { PaperCard } from './paper'
 import type { PhotoTable } from './photoTable'
 import type { WarrantyCard } from './warranty'
@@ -130,6 +131,8 @@ export type UiMessage = {
   contract?: ContractCheck
   /** A letter or a bill photographed: what it says, by when and what to do. */
   paper?: PaperCard
+  /** What a meeting decided and left to do. */
+  minutes?: Minutes
   /** A table photographed, to open as a sheet, with the cells to check. */
   photoTable?: PhotoTable
   /** The bills of light and gas side by side, read and compared by the program. */

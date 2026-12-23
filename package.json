@@ -33,6 +33,7 @@
     "peso-prompt": "node --import ./test/resolve.mjs test/toolTrial/weight.ts",
     "prova-lettura": "node --import ./test/resolve.mjs test/readTrial/run.ts",
     "prova-tabelle": "node --import ./test/resolve.mjs test/paperTrial/tables.ts",
+    "prova-verbali": "node --import ./test/resolve.mjs test/paperTrial/minutes.ts",
     "prova-carte": "node --import ./test/resolve.mjs test/paperTrial/run.ts"
   },
   "build": {

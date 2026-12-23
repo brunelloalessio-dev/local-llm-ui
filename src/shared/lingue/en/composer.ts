@@ -135,6 +135,10 @@ export const casella: Testi['casella'] = {
         'What deadlines, renewals and notice periods are in this document? Give me the dates. If there is a notice period, work out the last day to cancel and propose the reminder.'
     },
     contract: { button: 'Check the contract', request: 'Check this contract.' },
+    minutes: {
+      button: 'Decisions and tasks',
+      request: 'Summarize this meeting, with the decisions and what has to be done.'
+    },
     todo: { button: 'What do I do?', request: 'What do I have to do after reading this document, and by when?' },
     reply: { button: 'Reply', request: 'Reply to this mail.' },
     quotes: { button: 'Compare the quotes', request: 'Compare these quotes.' },
@@ -183,8 +187,7 @@ export const allegati: Testi['allegati'] = {
     busy: 'The computer is already transcribing a voice note. Try again shortly.',
     tooLong: 'This voice note is too long for the phone: attach it from the computer.'
   },
-  riassumiAudio:
-    'Summarize this recording and list what has to be done. For the task with the nearest deadline, if you can, propose a reminder.',
+  riassumiAudio: 'Summarize this recording, with the decisions and what has to be done.',
   audioIlleggibile:
     'This audio file can’t be read here. On a Mac it needs the speech model (System Settings › Keyboard › Dictation); on Windows whisper.cpp, explained in the guide.',
   protectedBook: 'This book is protected: Fioca only reads ePubs that are not.',

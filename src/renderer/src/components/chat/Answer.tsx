@@ -26,6 +26,7 @@ import { ListProposalCard } from './ListProposalCard'
 import { AnswerText } from './AnswerText'
 import { PhotoTableCard } from './PhotoTableCard'
 import { PaperBlock } from './PaperBlock'
+import { MinutesCard } from './MinutesCard'
 import { MemoryProposal } from './MemoryProposal'
 import { PlanChoice } from './PlanChoice'
 import { PlanList } from './PlanList'
@@ -92,6 +93,7 @@ export function Answer({ message, canRetry }: { message: UiMessage; canRetry: bo
         {!streaming && <WarrantyCard />}
         {!streaming && message.paper && <PaperBlock card={message.paper} />}
         {!streaming && message.photoTable && <PhotoTableCard table={message.photoTable} />}
+        {!streaming && message.minutes && <MinutesCard card={message.minutes} />}
         {!streaming && message.contract && <ContractCard check={message.contract} />}
         {!streaming && message.recurring && <RecurringCard found={message.recurring} />}
         {!streaming && message.sheetCharts?.map((chart, index) => <SheetChartCard key={index} chart={chart} />)}

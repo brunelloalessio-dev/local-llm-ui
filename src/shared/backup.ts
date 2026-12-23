@@ -21,6 +21,7 @@ import {
 import { recurringFrom } from './recurring'
 import { sheetChartsFrom } from './sheetChart'
 import { contractFrom } from './contract'
+import { minutesFrom } from './minutes'
 import { paperFrom } from './paper'
 import { photoTableFrom } from './photoTable'
 import { warrantyFrom } from './warranty'
@@ -148,6 +149,7 @@ function uiMessage(value: unknown): UiMessage | null {
     warranty: row.role === 'assistant' ? warrantyFrom(row.warranty) : undefined,
     contract: row.role === 'assistant' ? contractFrom(row.contract) : undefined,
     paper: row.role === 'assistant' ? paperFrom(row.paper) : undefined,
+    minutes: row.role === 'assistant' ? minutesFrom(row.minutes) : undefined,
     photoTable: row.role === 'assistant' ? photoTableFrom(row.photoTable) : undefined,
     bills: row.role === 'assistant' ? billsFrom(row.bills) : undefined,
     recurring: row.role === 'assistant' ? recurringFrom(row.recurring) : undefined,

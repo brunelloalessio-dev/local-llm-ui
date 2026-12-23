@@ -17,7 +17,7 @@ Questo file vale per Claude Code, Grok Build e ogni altro agente. Resta l'unico:
 | Prove sull’app vera e sulla pagina del telefono, con chat e Ollama finti | `npm run e2e` (la prima volta `npx playwright install webkit`: chiedere prima, sono 85 MB) |
 | Prove col modello vero sull’app, dati inventati (chiedere prima) | `npm run prova-app` (`-- -g "125"` per una sola); senza finestra `npm run prova-flussi` |
 | Venti carte inventate lette dal modello vero (chiedere prima); con una cartella, carte vere col tipo nel nome (`lettera-1.jpg`) | `npm run prova-carte` (`-- <modello> <cartella>`, `EVERY=4` per farne una su quattro) |
-| Cinque tabelle inventate, anche scritte a mano, lette dal modello vero (chiedere prima) | `npm run prova-tabelle` (`-- <modello>`) |
+| Cinque tabelle inventate, anche scritte a mano, lette dal modello vero; tre riunioni inventate, con le trappole (chiedere prima) | `npm run prova-tabelle` e `npm run prova-verbali` (`-- <modello>`) |
 | Copia di prova con chat finte (porta 8795) | `npm run prova` |
 | Solo interfaccia web, poi app | `npm run build:web` e `npm run build` |
 | Aggiorna l'app in `/Applications` | `npm run installa` |

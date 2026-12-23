@@ -726,6 +726,13 @@ export const TABLE_TIMEOUT_MS = 240_000
 export const TABLE_VIEW_ROWS = 8
 /** Lines read on one photo of a paper: a page full of small print has fewer. */
 export const PAPER_LINES_MAX = 600
+/** What a meeting left to do: things of each kind, longest one, longest quote, name or day of one, summary of a part, time to read it. */
+export const MINUTES_EACH = 20
+export const MINUTES_WHAT_MAX = 160
+export const MINUTES_QUOTE_MAX = 400
+export const MINUTES_WHO_MAX = 60
+export const MINUTES_SUMMARY_MAX = 1500
+export const MINUTES_TIMEOUT_MS = 240_000
 /** A contract that is checked: rows of each kind, longest line and quote of one, and time to read a part of it. */
 export const CONTRACT_ROWS_EACH = 4
 export const CONTRACT_SAYS_MAX = 240

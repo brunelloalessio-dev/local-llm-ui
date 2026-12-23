@@ -76,6 +76,14 @@ Deciso il 22/12/2026: un altro computer di casa usa e gestisce questa Fioca («s
 
 **Fascicolo (23/12/2026):** `shared/dossier.ts` lo mette insieme senza modello. Ciò che un documento dice (`facts`: date, spese, contatti) sta accanto al suo testo, quindi cifrato e fuori dalle copie, e si legge **una volta sola, col tasto**, con un modello che resta qui (`main/dossierWindow.ts`, solo IPC, mai `operations.ts`). Una data, una somma o un numero di telefono che nel documento non c'è si butta. Le spese senza data non entrano nel totale, e il riquadro lo dice. Dal telefono solo quello che si vedeva già: nomi dei documenti, contatti e lettere delle chat.
 
+**Spese e acquisti (23/12/2026):** `shared/ledger.ts` somma le `facts` già lette nei documenti di tutti i progetti, senza modello (`main/ledgerWindow.ts`, IPC `ledger:read`, mai `operations.ts`: sul telefono la voce non c’è). Un documento mai letto si legge solo col tasto, con la strada del Fascicolo (`dossier:learn`). **Il totale è la somma delle righe che si vedono:** senza data, da pagare e doppioni restano fuori, elencati col motivo. Doppione è lo stesso importo in due documenti lo stesso giorno, o entro 20 giorni se uno è una bolletta. «Le mie cose» sono i documenti con data d’acquisto e durata della garanzia (`documentWarranty`).
+
+**Tabella fotografata (23/12/2026):** un tipo di carta in più (`tabella`), o le parole «trasforma questa foto in una tabella». Il modello copia le celle, il programma cerca ogni numero nella stessa riga della foto letta dal Mac (`checkedTable`); su Windows il modello guarda due volte, per righe e per colonne. **Un numero non ritrovato resta in ambra**, sulla scheda e nel foglio, finché non si riscrive o si dice «È giusta»: i segni seguono righe e colonne (`shared/sheetMarks.ts`).
+
+**Compiti di una riunione (23/12/2026):** `reply/minutesStep.ts` legge la registrazione o il verbale con lo schema JSON. **Un compito le cui parole non sono nel testo si butta**, e il giorno lo conta il programma dal giorno della riunione, mai il modello. Lista e promemoria solo col clic (`decidiVerbale`); i compiti vengono dal messaggio, dalla pagina arriva solo quali. Dal telefono i promemoria vogliono il codice d’accesso.
+
+**Ricordamelo (23/12/2026):** sotto ogni risposta. Il giorno lo trova il programma nel testo (`shared/answerReminder.ts`), parole e giorno si correggono, e si scrive solo col clic su «Aggiungi» (`ricordaRisposta`). Dal telefono vuole il codice d’accesso.
+
 Dopo P3: sul Mac un PDF senza testo si legge con Vision (su Windows resta rifiutato), e nel foglio un campo cerca nei pezzi senza modello (IPC `project-docs:search`, solo dalla finestra). La ricerca veloce (⌘K) trova le parole dentro tutti i progetti (`project-docs:find`, solo dalla finestra, niente con le chat bloccate, nessun indice su disco). Un grafico da un foglio del progetto non salva le righe sulla risposta: solo quelli dei file allegati.
 
 ## Mappa completa

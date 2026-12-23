@@ -18,6 +18,7 @@ export const activity: Testi['activity'] = {
   searchedMemory: (query) => `I searched the chats: ${query}`,
   mendingCard: 'Fixing the card…',
   readingContract: 'Reading the contract…',
+  readingMinutes: 'Reading the meeting…',
   readingPaper: 'Reading the paper…',
   unknownTool: 'Unknown tool…',
   searching: (query) => `Searching: ${query}`,

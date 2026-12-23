@@ -142,6 +142,10 @@ export const casella = {
         'Quali scadenze, rinnovi e termini di disdetta ci sono in questo documento? Dammi le date. Se c’è un preavviso di disdetta, calcola l’ultimo giorno utile e proponi il promemoria.'
     },
     contract: { button: 'Controlla il contratto', request: 'Controlla questo contratto.' },
+    minutes: {
+      button: 'Decisioni e compiti',
+      request: 'Riassumi questa riunione, con le decisioni e le cose da fare.'
+    },
     todo: { button: 'Cosa devo fare?', request: 'Cosa devo fare dopo aver letto questo documento, ed entro quando?' },
     reply: { button: 'Rispondi', request: 'Rispondi a questa mail.' },
     quotes: { button: 'Confronta i preventivi', request: 'Confronta questi preventivi.' },
@@ -194,8 +198,7 @@ export const allegati = {
     busy: 'Il computer sta già trascrivendo un vocale. Riprova tra poco.',
     tooLong: 'Questo vocale è troppo lungo per il telefono: allegalo dal computer.'
   },
-  riassumiAudio:
-    'Riassumi questa registrazione e elenca le cose da fare. Per quella con la scadenza più vicina, se puoi, proponi il promemoria.',
+  riassumiAudio: 'Riassumi questa registrazione, con le decisioni e le cose da fare.',
   audioIlleggibile:
     'Questo file audio non si legge qui. Sul Mac serve il riconoscimento vocale italiano (Impostazioni di Sistema › Tastiera › Dettatura); su Windows whisper.cpp, spiegato nella guida.',
   protectedBook: 'Questo libro ha una protezione: Fioca legge solo gli ePub senza.',
