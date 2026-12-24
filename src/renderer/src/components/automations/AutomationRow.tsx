@@ -1,5 +1,6 @@
 import {
   heldUntil,
+  lastRunLabel,
   nextRunLabel,
   readyLine,
   repeatLabel,
@@ -9,6 +10,7 @@ import {
 import { useLanguage } from '../../language'
 import { useNow } from '../common/useNow'
 import { useAutomations } from './automationsState'
+import { AutomationNextStep } from './AutomationNextStep'
 import { Candle } from './Candle'
 import { Hint } from '../common/Hint'
 
@@ -39,13 +41,15 @@ export function AutomationRow({
   const ready = !saved
   const caption = !saved
     ? readyLine(automation, texts)
-    : saved.attiva && saved.waitingCharger
-      ? texts.waitingCharger
-      : saved.attiva
-        ? saved.beforeEvent
-          ? texts.beforeEventLine(saved.beforeEvent)
-          : `${nextRunLabel(heldUntil([saved], pausedUntil)[0], now, texts)} · ${texts.midSentence(repeatLabel(saved.giorni, texts, saved.monthDay))}`
-        : texts.off
+    : saved.unseen
+      ? lastRunLabel(saved, now, texts)
+      : saved.attiva && saved.waitingCharger
+        ? texts.waitingCharger
+        : saved.attiva
+          ? saved.beforeEvent
+            ? texts.beforeEventLine(saved.beforeEvent)
+            : `${nextRunLabel(heldUntil([saved], pausedUntil)[0], now, texts)} · ${texts.midSentence(repeatLabel(saved.giorni, texts, saved.monthDay))}`
+          : texts.off
   return (
     <li
       className={`flex items-stretch rounded-2xl ${ready ? 'border border-dashed border-white/20' : 'bg-white/[0.05]'}`}
@@ -72,6 +76,7 @@ export function AutomationRow({
         <span className="block truncate">{name}</span>
         <span className="block text-xs text-white/70">{caption}</span>
       </button>
+      {saved?.unseen && <AutomationNextStep automation={saved} />}
     </li>
   )
 }

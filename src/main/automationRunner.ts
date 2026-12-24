@@ -41,6 +41,7 @@ import {
   sortedConversations,
   saveConversation,
   recordOutcome,
+  recordUnseen,
   recordWaiting,
   recordRun,
   recordFolderSeen,
@@ -308,6 +309,7 @@ export function noteMissedRuns(now = new Date()): void {
     for (const at of missedRuns(automation, now)) {
       const missed = seenWaiting.delete(`${automation.id}:${at}`) ? 'busy' : 'off'
       recordRun(automation.id, { at, durationMs: 0, failed: false, preview: '', missed })
+      recordUnseen(automation.id, true)
       noted = true
     }
   if (noted) publish({ type: 'cambiato' })
@@ -329,6 +331,8 @@ async function runMorning(
   const startedAt = Date.now()
   const text = await prepareMorning()
   recordOutcome(automation.id, { ...newAttempt(automation, planned, now), fatto: true })
+  // A run missed before is made up for: nothing of it waits any more.
+  recordUnseen(automation.id, false)
   // ! The history travels to the phone: it says that the page is ready, not what is on it.
   logRun(automation.id, startedAt, false, undefined, computerTexts().morning.onComputer)
   const signature = fingerprint(text)
@@ -393,6 +397,7 @@ export async function checkAutomations(
       // Counted as an attempt, or the same error would come back every minute.
       recordOutcome(automation.id, newAttempt(automation, planned, now))
       logRun(automation.id, Date.now(), true, undefined, error instanceof Error ? error.message : String(error))
+      recordUnseen(automation.id, true)
       throw error
     })
     if (automation.folder && !fresh) {
@@ -431,13 +436,18 @@ export async function checkAutomations(
         const signature = fingerprint(answer.content)
         recordSignature(automation.id, signature)
         // ! The old fingerprint is the one in `automation`, read before this run.
-        if (shouldAnnounce(automation, signature)) onFinished({ automazione: automation, chatId: chat.id })
+        if (shouldAnnounce(automation, signature)) {
+          recordUnseen(automation.id, true)
+          onFinished({ automazione: automation, chatId: chat.id })
+        }
       }
     } else if (!event && hasAttemptsLeft(attempt.tentativi)) {
       // It will be retried: the failed chat does not stay in the list.
       deleteConversation(chat.id)
       publish({ type: 'risincronizza' })
     }
+    // Also while it is still to be tried again: who opens the sheet in the meantime finds it said.
+    if (written && !(answer && !answer.error)) recordUnseen(automation.id, true)
     // Screens with the automations open read again how it went.
     publish({ type: 'cambiato' })
   } catch (error) {

@@ -60,6 +60,7 @@ const MUTATING: OperationName[] = [
   'salvaAutomazione',
   'eliminaAutomazione',
   'provaAutomazione',
+  'vistaAutomazione',
   'salvaPrompt',
   'eliminaPrompt',
   'creaChatCoding',

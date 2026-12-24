@@ -4,7 +4,7 @@ import { boundedText } from '../../shared/validate'
 import { runNow } from '../automationRunner'
 import { busyMessage, replyInProgress } from '../chat'
 import { computerTexts } from '../language'
-import { deleteAutomation, deletePrompt, getAutomations, savePrompt, saveAutomation } from '../store'
+import { deleteAutomation, deletePrompt, getAutomations, recordUnseen, savePrompt, saveAutomation } from '../store'
 import { automationsLocked, onlyWithCode, snapshot, type Caller, type Handler } from './common'
 
 /**
@@ -48,6 +48,12 @@ export function automationOps(): Partial<Record<OperationName, Handler>> {
     eliminaAutomazione: (body, caller) => {
       if (automationsLocked(caller)) return { ok: false, errore: onlyWithCode(), state: snapshot(caller) }
       deleteAutomation(boundedText(body.id))
+      return { ok: true, state: snapshot(caller) }
+    },
+
+    // It only says that the person has looked: allowed from every device, like reading.
+    vistaAutomazione: (body, caller) => {
+      recordUnseen(boundedText(body.id, 80), false)
       return { ok: true, state: snapshot(caller) }
     },
 

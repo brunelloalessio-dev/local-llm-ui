@@ -36,6 +36,7 @@ import {
   getState,
   rewindLastTurn,
   saveConversation,
+  recordUnseen,
   setActive,
   updateSettings
 } from '../store'
@@ -242,7 +243,10 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
     setActive: (body, caller) => {
       const id = boundedText(body.id)
       // An id that matches no chat is not saved. Empty means no chat is open.
-      if (getConversation(id)) setActive(id)
+      const opened = getConversation(id)
+      if (opened) setActive(id)
+      // The answer of an automation, once opened from anywhere, waits no more.
+      if (opened?.automationId) recordUnseen(opened.automationId, false)
       else if (body.id === '' || body.id == null) setActive(null)
       return snapshot(caller)
     },

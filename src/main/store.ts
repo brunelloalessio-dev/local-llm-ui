@@ -30,6 +30,7 @@ export {
   saveAutomation,
   recordEventDone,
   recordOutcome,
+  recordUnseen,
   recordWaiting,
   recordFolderSeen,
   recordRun,

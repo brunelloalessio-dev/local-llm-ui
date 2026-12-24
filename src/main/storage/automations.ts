@@ -205,3 +205,17 @@ export function recordEventDone(id: string, key: string): void {
   )
   persist()
 }
+
+/**
+ * Says whether the last run of an automation waits to be looked at.
+ *
+ * @param id - which automation
+ * @param unseen - true after a run, false once the person has opened it
+ */
+export function recordUnseen(id: string, unseen: boolean): void {
+  const found = getAutomations().find((item) => item.id === id)
+  if (!found || Boolean(found.unseen) === unseen) return
+  const { unseen: _was, ...rest } = found
+  setAutomations(getAutomations().map((item) => (item === found ? { ...rest, ...(unseen && { unseen: true }) } : item)))
+  persist()
+}

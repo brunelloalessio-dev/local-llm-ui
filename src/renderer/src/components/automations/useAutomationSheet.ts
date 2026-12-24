@@ -24,6 +24,8 @@ export function useAutomationSheet() {
   const [errorText, setErrorText] = useState('')
   // Kept here, not in the list: coming back from a ready-made one must not fold them away again.
   const [browsing, setBrowsing] = useState(false)
+  // One put out while the sheet is open stays in its place: its candle must not vanish under the finger.
+  const [putOut, setPutOut] = useState<ReadonlySet<string>>(new Set())
   const [, setMinute] = useState(0)
 
   // Today and tomorrow change with the time, also while the sheet is open.
@@ -44,6 +46,8 @@ export function useAutomationSheet() {
     close()
     showMorning(true)
   }
+  /** Says that the last run was looked at. Without the computer nothing changes: it stays in its group. */
+  const markSeen = (id: string) => void ask(() => window.lume.vistaAutomazione(id))
   const saved = draft ? host.automations.find((automation) => automation.id === draft.id) : undefined
   const changed = draft ? draftChanged(draft, saved, texts) : false
   /** Saves the draft being edited; resolves false when there is none. */
@@ -53,6 +57,7 @@ export function useAutomationSheet() {
     texts,
     modi: testi.casella.modi,
     errorText,
+    putOut,
     browsing,
     setBrowsing,
     draft,
@@ -60,14 +65,30 @@ export function useAutomationSheet() {
     show,
     saved,
     changed,
-    toggleCandle: (automation: ReadyAutomation) =>
-      void ask(() => window.lume.salvaAutomazione({ ...automation, attiva: !automation.attiva })),
+    toggleCandle: (automation: ReadyAutomation) => {
+      if (automation.attiva) setPutOut((before) => new Set([...before, automation.id]))
+      void ask(() => window.lume.salvaAutomazione({ ...automation, attiva: !automation.attiva }))
+    },
     update: <C extends keyof Draft>(field: C, value: Draft[C]) => {
       if (!draft) return
       setErrorText('')
       setDraft({ ...draft, [field]: value })
     },
     save,
+    markSeen,
+    /** Runs one from the list, as it is saved. */
+    runAgain: (automation: ReadyAutomation) => {
+      markSeen(automation.id)
+      return tryDraft({
+        readOnly: true,
+        changed: false,
+        save,
+        draft: automation,
+        ask,
+        onOpenChat: host.onOpenChat,
+        openMorning
+      })
+    },
     tryNow: () =>
       tryDraft({ readOnly: host.readOnly, changed, save, draft, ask, onOpenChat: host.onOpenChat, openMorning })
   }
@@ -131,7 +152,7 @@ async function saveDraft(
  * @param input.readOnly whether the sheet can only be looked at
  * @param input.changed whether the draft differs from what is saved
  * @param input.save saves the draft
- * @param input.draft the draft, or null on the list
+ * @param input.draft which one: the draft, or one of the list; null when there is none
  * @param input.ask the call to the computer
  * @param input.onOpenChat opens the chat of the trial
  * @param input.openMorning opens the morning sheet, which has no chat
@@ -141,7 +162,7 @@ async function tryDraft(input: {
   readOnly: boolean
   changed: boolean
   save: () => Promise<boolean>
-  draft: Draft | null
+  draft: { id: string } | null
   ask: (operation: () => Promise<AutomationResult>) => Promise<AutomationResult | null>
   onOpenChat: (chatId: string, state: AutomationResult['state']) => void
   openMorning: () => void

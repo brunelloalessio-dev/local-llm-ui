@@ -64,6 +64,8 @@ export type Automation = {
   waitingCharger?: boolean
   /** The last attempts, oldest first, kept by the computer: a failed attempt or a deleted chat stays here. */
   log?: RunRecord[]
+  /** Its last run waits to be looked at: an answer not opened yet, a failure, a run that was missed. Kept by the computer. */
+  unseen?: true
   /** The notes as they were before the last change, so that one step can be undone. Kept by the computer. */
   notesBefore?: string
   /**
@@ -271,6 +273,7 @@ export function readyToSave(next: Automation, previous: Automation | undefined, 
     notesBefore: _before,
     answerSignature: _signature,
     log: _log,
+    unseen: _unseen,
     ...rest
   } = next
   const notes = next.notes ?? ''
@@ -283,6 +286,7 @@ export function readyToSave(next: Automation, previous: Automation | undefined, 
     ...(previous?.eventsDone?.length ? { eventsDone: previous.eventsDone } : {}),
     // The history is the computer's: whoever writes the automation cannot change it.
     ...(previous?.log?.length ? { log: previous.log } : {}),
+    ...(previous?.unseen ? { unseen: previous.unseen } : {}),
     // The step back is the computer's: a change of the notes keeps what they said before.
     ...(notes !== wasNotes
       ? { notesBefore: wasNotes || previous?.notesBefore }
@@ -360,6 +364,7 @@ export function normalizeAutomation(value: unknown): Automation | null {
       : {}),
     ...(row.onlyIfChanged === true ? { onlyIfChanged: true } : {}),
     ...(row.waitingCharger === true ? { waitingCharger: true } : {}),
+    ...(row.unseen === true ? { unseen: true as const } : {}),
     ...(trimmedText(row.answerSignature, 64) ? { answerSignature: trimmedText(row.answerSignature, 64) } : {}),
     ...(boundedText(row.model, MODEL_NAME_MAX).trim() ? { model: boundedText(row.model, MODEL_NAME_MAX).trim() } : {}),
     ...(trimmedText(row.procedureId, PROCEDURE_ID_MAX)

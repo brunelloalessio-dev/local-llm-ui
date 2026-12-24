@@ -37,7 +37,7 @@ export function AutomationPause() {
     )
   }
   // Nothing to stop yet, or no right to stop it.
-  if (readOnly || !automations.length) return null
+  if (readOnly || !automations.some(({ attiva }) => attiva)) return null
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-white/20 px-3 py-2">
       <span className="min-w-0 flex-1 text-xs leading-5 text-white/70">

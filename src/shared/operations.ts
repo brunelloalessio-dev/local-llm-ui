@@ -243,6 +243,7 @@ export const OPERATIONS = {
   salvaAutomazione: { metodo: 'POST', percorso: '/api/automazioni', corpo: asBody },
   eliminaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/elimina', corpo: fields('id') },
   provaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/prova', corpo: fields('id') },
+  vistaAutomazione: { metodo: 'POST', percorso: '/api/automazioni/vista', corpo: fields('id') },
   salvaPrompt: { metodo: 'POST', percorso: '/api/prompt', corpo: asBody },
   eliminaPrompt: { metodo: 'POST', percorso: '/api/prompt/elimina', corpo: fields('id') }
 } satisfies Record<string, Operation>

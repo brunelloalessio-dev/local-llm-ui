@@ -566,6 +566,8 @@ export type LumeApi = CardApi &
     eliminaAutomazione: (id: string) => Promise<AutomationResult>
     /** Starts right away, in a new chat. */
     provaAutomazione: (id: string) => Promise<AutomationResult>
+    /** The person has looked at its last run: it leaves «To look at». */
+    vistaAutomazione: (id: string) => Promise<AutomationResult>
     /** Creates or changes a prompt: without an id it is new. Allowed from every device. */
     salvaPrompt: (prompt: Partial<SavedPrompt>) => Promise<PromptResult>
     eliminaPrompt: (id: string) => Promise<PromptResult>
