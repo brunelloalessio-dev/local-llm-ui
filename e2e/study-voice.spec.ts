@@ -212,3 +212,22 @@ test('one deck from under its answer: a failed saving is said, a reading is cut,
 
   expect(ollama.questions).toHaveLength(0)
 })
+
+test('after three phrases it did not understand it stops listening on that card, and the buttons stay', async ({
+  fioca
+}) => {
+  test.skip(process.platform !== 'darwin', 'the ears are those of the Mac')
+  const { app, window } = fioca
+  await quietVoice(window)
+  const say = await ears(app)
+  await openEntry(window, 'Carte di oggi')
+  await window.getByRole('button', { name: 'Interrogami a voce' }).click()
+  const screen = window.getByRole('dialog', { name: 'Interrogami a voce' })
+  await say('Nel 1648 a Münster')
+  await expect(screen.getByText('Giusto, c’era tutto l’essenziale.')).toBeVisible()
+  for (const words of ['Mah', 'Più o meno', 'Passami il sale']) await say(words)
+  await expect(screen.getByText('Non ho capito: usa i tasti qui sotto.')).toBeVisible()
+  await expect.poll(async () => (await alive(app, window)).open).toBe(false)
+  await screen.getByRole('button', { name: 'La sapevo' }).click()
+  await expect(screen.getByText('Chi scrisse il Principe?')).toBeVisible()
+})
