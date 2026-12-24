@@ -33,8 +33,11 @@ const allPages = (): DiaryPage[] =>
     .flatMap(({ text }) => pagesIn(text))
     .sort((a, b) => b.day.localeCompare(a.day))
 
-/** Whether something was written on a day, to know if the evening notice is needed. */
-export const wroteOn = (day: string): boolean => allPages().some((page) => page.day === day)
+/**
+ * Whether something was written on a day, to know if the evening notice is needed. ! With the chats locked the pages
+ * cannot be read, and the diary cannot be written either: it counts as done, so that nobody is called for nothing.
+ */
+export const wroteOn = (day: string): boolean => isLocked() || allPages().some((page) => page.day === day)
 
 /** Makes the project of the diary, if it is not there. @returns why it could not, or empty */
 function readyProject(): string {

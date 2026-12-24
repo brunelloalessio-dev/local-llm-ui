@@ -2,6 +2,10 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Prossima versione
+
+- **Diario:** due clic veloci su **Tieni** non raddoppiano più il testo, fermarsi prima che il microfono parta non dice più che manca, e con le chat bloccate l’avviso della sera non arriva.
+
 ## 3.12.0 — 2026-12-24
 
 - **Diario:** in **Altro › Diario**, due minuti la sera per raccontare a voce (solo nella finestra del Mac, il suono non si tiene) o scrivere (Mac e Windows, solo dalla finestra, non dal telefono). Le pagine si cercano, si correggono e si eliminano; in una chat del progetto «Diario» puoi fare domande, con un modello che resta sul computer. **Il diario della sera** ti avvisa solo se quel giorno non hai scritto niente.

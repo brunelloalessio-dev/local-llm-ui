@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DIARY_SECONDS } from '../../../../shared/limits'
 import { useLanguage } from '../../language'
 import { earsClosing, earsEnded, earsOpen } from './diaryStore'
@@ -15,6 +15,7 @@ export function useDiaryVoice() {
   const [left, setLeft] = useState<number | null>(null)
   const [failed, setFailed] = useState(false)
   const listening = left !== null
+  const stopped = useRef(false)
 
   useEffect(() => {
     if (!listening) return
@@ -37,6 +38,7 @@ export function useDiaryVoice() {
     failed,
     start: (onWords: (words: string) => void) => {
       setFailed(false)
+      stopped.current = false
       setLeft(DIARY_SECONDS)
       earsOpen()
       /** The last word was said. */
@@ -49,10 +51,14 @@ export function useDiaryVoice() {
         .catch(() => false)
         .then((started) => {
           if (started) return
-          setFailed(true)
+          // Stopped before the microphone was on: nothing failed.
+          if (!stopped.current) setFailed(true)
           ended()
         })
     },
-    stop: () => setLeft(null)
+    stop: () => {
+      stopped.current = true
+      setLeft(null)
+    }
   }
 }

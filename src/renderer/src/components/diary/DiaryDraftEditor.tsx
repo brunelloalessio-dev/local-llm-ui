@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { localDay } from '../../../../shared/dayKey'
 import { pageDay } from '../../../../shared/diary'
 import { useLanguage } from '../../language'
@@ -21,9 +22,14 @@ export function DiaryDraftEditor({ draft }: { draft: DiaryDraft }) {
   // Told just before midnight, it still goes on the day it was begun.
   const label = pageDay(draft.day) === localDay() ? words.text : words.textYesterday
 
+  // ! Two quick clicks would write the words twice: the second finds the first still on its way.
+  const keeping = useRef(false)
   /** Keeps what was said. The text stays on screen when it was not. */
   const keep = async () => {
-    if (draft.text.trim() && (await add(draft.text, draft.day))) writeDraft(null)
+    if (keeping.current || !draft.text.trim()) return
+    keeping.current = true
+    if (await add(draft.text, draft.day)) writeDraft(null)
+    keeping.current = false
   }
   if (tidy.after)
     return (
