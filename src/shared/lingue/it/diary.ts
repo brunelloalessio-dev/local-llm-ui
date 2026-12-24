@@ -35,6 +35,7 @@ export const diary = {
   search: 'Cerca nel diario',
   nothing: 'Nessuna pagina con queste parole.',
   pages: 'Pagine',
+  ago: { month: 'Un mese fa', year: 'Un anno fa' },
   today: 'Oggi',
   yesterday: 'Ieri',
   edit: 'Il testo della pagina',

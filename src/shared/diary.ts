@@ -205,3 +205,28 @@ export function foundPages(pages: DiaryPage[], query: string, locale: string): D
     return words.every((word) => text.includes(word))
   })
 }
+
+/** A page written the same day some time ago. */
+export type DiaryMemory = { ago: 'month' | 'year'; page: DiaryPage }
+
+/**
+ * The pages of the same day one month and one year before, those that are there. A day that month does not have (31
+ * April, 29 February) finds nothing.
+ *
+ * @param pages - every page
+ * @param today - `aaaa-mm-gg`
+ * @returns the month first, then the year
+ * @example sameDayBefore(pages, '2026-12-24') // the pages of 2026-11-24 and 2025-12-24
+ */
+export function sameDayBefore(pages: DiaryPage[], today: string): DiaryMemory[] {
+  const [year, month, day] = today.split('-').map(Number)
+  const pad = (value: number) => String(value).padStart(2, '0')
+  const wanted = [
+    ['month', `${month === 1 ? year - 1 : year}-${pad(month === 1 ? 12 : month - 1)}-${pad(day)}`],
+    ['year', `${year - 1}-${pad(month)}-${pad(day)}`]
+  ] as const
+  return wanted.flatMap(([ago, when]) => {
+    const page = pages.find((one) => one.day === when)
+    return page ? [{ ago, page }] : []
+  })
+}

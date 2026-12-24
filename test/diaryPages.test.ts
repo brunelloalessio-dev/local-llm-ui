@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 import { ipcMain } from 'electron'
 import { localDay } from '../src/shared/dayKey'
-import { DIARY_PROJECT, type DiaryAnswer } from '../src/shared/diary'
+import { DIARY_PROJECT, type DiaryAnswer, sameDayBefore } from '../src/shared/diary'
 import { MAX_PROJECTS, PROJECT_DOCUMENTS_MAX } from '../src/shared/limits'
 import { TESTI } from '../src/shared/lingue/index'
 
@@ -101,4 +101,18 @@ test('too many projects, or a project already full, are said and the page is not
   )
   assert.equal(ask('add', 'Una riga.').problem, TESTI.it.projectDocuments.full(PROJECT_DOCUMENTS_MAX))
   assert.equal(projectDocuments(DIARY_PROJECT).length, PROJECT_DOCUMENTS_MAX)
+})
+
+test('the same day a month and a year before', () => {
+  const pages = ['2026-11-24', '2025-12-24', '2026-12-23', '2026-12-31'].map((day) => ({ day, text: day }))
+  assert.deepEqual(
+    sameDayBefore(pages, '2026-12-24').map(({ ago, page }) => [ago, page.day]),
+    [
+      ['month', '2026-11-24'],
+      ['year', '2025-12-24']
+    ]
+  )
+  // 31 April is not there, and January goes back to December.
+  assert.deepEqual(sameDayBefore(pages, '2026-05-31'), [])
+  assert.equal(sameDayBefore(pages, '2027-01-31')[0].page.day, '2026-12-31')
 })

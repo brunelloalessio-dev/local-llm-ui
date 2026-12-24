@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { foundPages } from '../../../../shared/diary'
 import { useLanguage } from '../../language'
 import { Sheet } from '../common/Sheet'
+import { DiaryMemories } from './DiaryMemories'
 import { DiaryMonth } from './DiaryMonth'
 import { DiaryRow } from './DiaryRow'
 import { DiaryToday } from './DiaryToday'
@@ -52,6 +53,7 @@ export function DiarySheet() {
               {diary.problem}
             </p>
           )}
+          <DiaryMemories pages={pages} />
           {pages.length > 0 && (
             <section aria-label={words.pages}>
               <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">

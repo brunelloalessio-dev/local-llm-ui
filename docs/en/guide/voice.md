@@ -79,6 +79,8 @@ The ready-made automation [**The evening diary**](calendar.md#the-ready-made-one
 
 Limits: only in the computer's window, not on the phone. Voice works only on the Mac; on Windows you write.
 
+- **A month ago, a year ago:** if there is a page from the same day a month or a year before, you see it above the others.
+
 ## Translator for two
 
 From the **⋯** menu at the top (or from ⌘K) **Translator for two** opens the screen split in two halves, one for each person. Choose the language of each; whoever speaks writes in their half, and the other reads the translation, large, in their own. On the phone, lying on the table, the far half is upside down for whoever sits in front; on the computer it starts upright, and the arrow in the middle turns it.

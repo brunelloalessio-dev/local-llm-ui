@@ -77,6 +77,8 @@ L’automazione pronta [**Il diario della sera**](calendario.md#quelle-già-pron
 
 Limiti: solo nella finestra del computer, non dal telefono. A voce solo sul Mac; su Windows si scrive.
 
+- **Un mese fa, un anno fa:** se c’è una pagina dello stesso giorno di un mese o di un anno prima, la vedi sopra le altre.
+
 ## Traduttore a due
 
 Dal menu **⋯** in alto (o da ⌘K) **Traduttore a due** apre lo schermo diviso in due metà, una per persona. Scegli la lingua di ognuno; chi parla scrive nella sua metà e l'altro legge la traduzione in grande nella propria. Sul telefono, appoggiato sul tavolo, la metà di fronte è capovolta per chi ti sta davanti; sul computer parte diritta, e la freccia al centro la gira. Le lingue sono italiano, inglese, francese, spagnolo, tedesco, portoghese, romeno, albanese, ucraino, arabo e cinese: quanto traduce bene dipende dal modello. Funziona solo con un modello che resta sul computer, e chiudendo non resta niente.

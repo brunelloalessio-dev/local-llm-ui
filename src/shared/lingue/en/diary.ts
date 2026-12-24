@@ -27,6 +27,7 @@ export const diary: Testi['diary'] = {
   askDiary: 'Ask the diary',
   search: 'Search the diary',
   nothing: 'No page with these words.',
+  ago: { month: 'A month ago', year: 'A year ago' },
   pages: 'Pages',
   today: 'Today',
   yesterday: 'Yesterday',
