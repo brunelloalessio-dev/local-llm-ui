@@ -9,6 +9,7 @@ import { VALID_TIME } from './digest'
 import { isQuickShortcut } from './quickShortcut'
 import { MODES, type ChatStart, type Attachment, type Mode, type Settings, type ReplyVersion } from './types'
 import {
+  NEWS_FEEDS_MAX,
   LOCK_MINUTES,
   ONLINE_QUERY_MAX,
   ASK_TEXT_MAX,
@@ -163,6 +164,7 @@ const CHECKS: Record<keyof Settings, Check> = {
   waitForCharger: isBoolean,
   morningPlace: isString(ONLINE_QUERY_MAX),
   morningNews: isBoolean,
+  morningFeeds: (value) => Array.isArray(value) && value.length <= NEWS_FEEDS_MAX,
   devicePermissions: isObject,
   automationsPausedUntil: (value) => isNumber(value) && (value as number) <= Date.now() + AUTOMATION_PAUSE_MAX_MS,
   retentionDays: isNumber,

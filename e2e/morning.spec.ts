@@ -1,4 +1,6 @@
 // The morning sheet: put together from the documents without the model, with two lines the model may add.
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { devices, webkit } from '@playwright/test'
 import { BILLS, billText } from '../test/billFiles'
 import { expect, openEntry, skipNews, test } from './app'
@@ -98,4 +100,45 @@ test('its automation has only a time, and trying it opens the sheet without a ch
   await sheet.getByRole('button', { name: 'Prova ora' }).click()
   await expect(sheet.getByRole('region', { name: 'Aspetta te' })).toBeVisible()
   await expect(window.getByRole('dialog')).toHaveCount(1)
+})
+
+test('the news come from the newspapers one chooses', async ({ fioca }) => {
+  const { window } = fioca
+  const asked: string[] = []
+  // A newspaper of this computer, so that the test never goes online.
+  const paper = createServer((req, res) => {
+    asked.push(String(req.url))
+    const item = (n: number) => `<item><title>Notizia ${n}</title><link>https://g.example/${n}</link></item>`
+    res.end(`<rss version="2.0"><channel><title>G</title>${[1, 2, 3, 4].map(item).join('')}</channel></rss>`)
+  })
+  await new Promise<void>((ready) => paper.listen(0, '127.0.0.1', ready))
+  const address = `http://127.0.0.1:${(paper.address() as AddressInfo).port}/rss`
+  try {
+    await expect(window.locator('#messaggio')).toBeEnabled()
+    // ! Before the switch: the usual ones would be read, and they are real.
+    await window.evaluate((feed) => (globalThis as any).lume.saveSettings({ morningFeeds: [feed] }), address)
+    await window.reload()
+    await window.getByRole('button', { name: 'Stamattina' }).click()
+    const sheet = window.getByRole('dialog').first()
+    await sheet.getByText('Scegli cosa mostrare').click()
+    await sheet.getByRole('switch', { name: 'Notizie del giorno' }).click()
+    const outside = sheet.getByRole('region', { name: 'Fuori' })
+    await expect(outside.getByText('Notizia 3')).toBeVisible()
+    await expect(outside.getByText('Notizia 4')).toHaveCount(0)
+    await expect(outside.getByRole('link', { name: '127.0.0.1' }).first()).toHaveAttribute(
+      'href',
+      'https://g.example/1'
+    )
+    if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/morning-news.png` })
+    await sheet.getByRole('textbox', { name: 'Un altro indirizzo RSS' }).fill('ciao')
+    await sheet.getByRole('button', { name: 'Aggiungi' }).click()
+    await expect(sheet.getByRole('alert')).toBeVisible()
+    // Without newspapers there are no news, and nothing more is asked.
+    await sheet.getByRole('button', { name: 'Togli 127.0.0.1' }).click()
+    await expect(outside).toHaveCount(0)
+    expect(asked).toEqual(['/rss'])
+  } finally {
+    paper.closeAllConnections()
+    paper.close()
+  }
 })

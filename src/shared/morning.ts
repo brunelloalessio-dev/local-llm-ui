@@ -31,7 +31,13 @@ export type DearerBill = {
 export type MorningWeather =
   { state: 'off' | 'wait' | 'failed' } | { state: 'ok'; place: string; min: number; max: number; rain: number | null }
 export type MorningNews =
-  { state: 'off' | 'wait' | 'failed' } | { state: 'ok'; items: { title: string; url: string; source: string }[] }
+  | { state: 'off' | 'wait' | 'failed' }
+  | {
+      state: 'ok'
+      items: { title: string; url: string; source: string }[]
+      /** The newspapers that did not answer. */
+      failed?: string[]
+    }
 
 /** Everything on the page. */
 export type MorningData = {
@@ -207,9 +213,7 @@ export function morningPage(
     ...(weather.state === 'ok'
       ? [{ text: words.weather(weather.min, weather.max, weather.rain), from: joined(words.forecast, weather.place) }]
       : []),
-    ...(news.state === 'ok'
-      ? news.items.map(({ title, url, source }) => ({ text: title, from: joined(words.news, source), url }))
-      : [])
+    ...(news.state === 'ok' ? news.items.map(({ title, url, source }) => ({ text: title, from: source, url })) : [])
   ]
   const parts = [
     { id: 'today' as const, title: words.today, lines: today },
@@ -222,7 +226,8 @@ export function morningPage(
     // Off is a choice, and away from the Mac there are none: nothing to say.
     data.birthdays.state === 'off' ? '' : words.states[data.birthdays.state](testi.birthdays.source),
     weather.state === 'failed' ? words.states.failed(words.forecast) : '',
-    news.state === 'failed' ? words.states.failed(words.news) : ''
+    news.state === 'failed' ? words.states.failed(words.news) : '',
+    news.state === 'ok' && news.failed?.length ? words.states.failed(news.failed.join(', ')) : ''
   ].filter(Boolean)
   return { parts, notes }
 }

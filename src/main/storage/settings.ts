@@ -18,6 +18,7 @@ import {
   TELEGRAM_TOKEN_MAX
 } from '../../shared/limits'
 import { boundedText, oneLine } from '../../shared/validate'
+import { newsFeedsFrom } from '../../shared/newsFeeds'
 import { ONLINE_QUERY_MAX } from '../../shared/limits'
 import { normalizePeers } from '../../shared/peers'
 import { normalLockMinutes } from '../../shared/lock'
@@ -90,6 +91,7 @@ export function defaultSettings(): Settings {
     tagNames: {},
     morningPlace: '',
     morningNews: false,
+    morningFeeds: [],
     devicePermissions: NO_PERMISSIONS,
     retentionDays: 30,
     keepVoiceNotes: false,
@@ -213,6 +215,7 @@ export function clampSettings(input: Partial<Settings> | undefined): Settings {
     tagNames: tagNamesFrom(src.tagNames),
     morningPlace: oneLine(src.morningPlace, ONLINE_QUERY_MAX),
     morningNews: src.morningNews === true,
+    morningFeeds: newsFeedsFrom(src.morningFeeds),
     devicePermissions: devicePermissionsFrom(src.devicePermissions),
     automationsPausedUntil: Number.isFinite(src.automationsPausedUntil)
       ? Math.min(Date.now() + AUTOMATION_PAUSE_MAX_MS, Math.max(0, Math.round(Number(src.automationsPausedUntil))))

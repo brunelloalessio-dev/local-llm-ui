@@ -40,6 +40,7 @@ export const SERVER_ONLY_FIELDS = [
   'waitForCharger',
   'morningPlace',
   'morningNews',
+  'morningFeeds',
   'devicePermissions',
   'apriAllAvvio',
   'quickShortcut',
@@ -71,6 +72,7 @@ export function snapshot(caller: Caller) {
     searxngUrl: '',
     autoCopyFolder: '',
     morningPlace: '',
+    morningFeeds: [],
     ...addressesForOthers(state.settings)
   }
   // A paired computer with the permission sees the addresses it may change. ! The secrets it can write, never read.

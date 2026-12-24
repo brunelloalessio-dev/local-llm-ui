@@ -88,6 +88,8 @@ export type Settings = {
   morningPlace: string
   /** The news of the day on the morning sheet. */
   morningNews: boolean
+  /** The newspapers it reads: ids of `NEWSPAPERS`, or addresses. Empty: the usual ones of the language. */
+  morningFeeds: string[]
   /** What the paired computers may change from there. Only who is at this computer decides it. */
   devicePermissions: DevicePermissions
   /** 0 keeps every chat. Otherwise the older ones are removed at start. */

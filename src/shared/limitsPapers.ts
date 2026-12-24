@@ -62,7 +62,14 @@ export const DOSSIER_CHATS_MAX = 8
 /** The morning sheet: days a deadline may be away, days a new bill is news, news shown, and the length of the model's two lines. */
 export const MORNING_DEADLINE_DAYS = 14
 export const MORNING_BILL_DAYS = 7
-export const MORNING_NEWS_MAX = 5
+/** The newspapers of the morning sheet: how many, how many titles of each, and how big a file may be. */
+export const NEWS_FEEDS_MAX = 6
+export const NEWS_FEED_URL_MAX = 500
+export const NEWS_FEED_BYTES_MAX = 3_000_000
+export const NEWS_FEED_TIMEOUT_MS = 12_000
+export const NEWS_TITLE_MAX = 160
+/** Three titles of each newspaper when they are one or two, two when they are more. */
+export const newsOfEach = (feeds: number): number => (feeds <= 2 ? 3 : 2)
 export const MORNING_LINES_MAX = 400
 export const MORNING_TIMEOUT_MS = 120_000
 /** An exercise photographed: longest text, longest hint or result, and most hints. */

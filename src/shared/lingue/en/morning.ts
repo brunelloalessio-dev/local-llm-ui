@@ -40,8 +40,13 @@ export const morning: Testi['morning'] = {
   place: 'Weather for',
   placeHint: 'Your town; empty, no weather',
   newsOn: 'News of the day',
-  online: 'For weather and news Fioca goes online: only the name of the town and «news today» go out.',
-  newsQuery: 'top news today',
+  newsFrom: 'From',
+  newsOther: 'Another RSS address',
+  newsAdd: 'Add',
+  newsWrong: 'It does not look like an address.',
+  newsRemove: (name) => `Remove ${name}`,
+  online:
+    'For weather and news Fioca goes online: only the name of the town and the request to each newspaper go out, like opening its site.',
   every: 'Every morning at a time you choose: Automations › The morning sheet.',
   onComputer: 'The morning sheet opens in Fioca’s window on the computer.',
   chosenInside: 'You choose what to show in the sheet itself.'

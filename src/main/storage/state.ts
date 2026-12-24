@@ -44,6 +44,7 @@ export let data: PersistedState = {
     waitForCharger: true,
     morningPlace: '',
     morningNews: false,
+    morningFeeds: [],
     devicePermissions: NO_PERMISSIONS,
     retentionDays: 30,
     keepVoiceNotes: false,

@@ -49,8 +49,14 @@ export const morning = {
   place: 'Meteo di',
   placeHint: 'La tua città; vuoto, niente meteo',
   newsOn: 'Notizie del giorno',
-  online: 'Per meteo e notizie Fioca va in rete: escono solo il nome della città e «notizie di oggi».',
-  newsQuery: 'notizie principali di oggi in Italia',
+  newsFrom: 'Da dove',
+  newsOther: 'Un altro indirizzo RSS',
+  newsAdd: 'Aggiungi',
+  newsWrong: 'Non sembra un indirizzo.',
+  /** @param name A newspaper added by hand. */
+  newsRemove: (name: string) => `Togli ${name}`,
+  online:
+    'Per meteo e notizie Fioca va in rete: escono solo il nome della città e la richiesta a ogni giornale, come aprire il suo sito.',
   every: 'Ogni mattina a un’ora scelta: Automazioni › Il foglio del mattino.',
   onComputer: 'Il foglio del mattino si apre nella finestra di Fioca sul computer.',
   chosenInside: 'Cosa mostrare si sceglie nel foglio stesso.'
