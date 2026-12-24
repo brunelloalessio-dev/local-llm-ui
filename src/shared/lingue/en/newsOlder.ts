@@ -3,6 +3,27 @@ import type { NewsEdition } from '../../whatsNew'
 
 export const newsOlder: NewsEdition[] = [
   {
+    v: '2.14.0',
+    lines: [
+      {
+        icon: 'steps',
+        text: 'From a chat’s menu, “Erase everything…”: it also goes from the copies on this computer.'
+      },
+      { icon: 'search', text: 'Type “/examples” in the message: well-made requests to use with a small model.' },
+      { icon: 'quick', text: 'In “Compare” you see the words that changed, not only the lines.' },
+      { icon: 'bell', text: 'In Coding, after a change the model sees the type errors of the file.' }
+    ]
+  },
+  {
+    v: '2.13.0',
+    lines: [
+      { icon: 'search', text: 'From the model menu, “Download a model…”: the suggested list and the progress.' },
+      { icon: 'bell', text: '“Add dentist and gym”: more events on the same card, each with its own tick.' },
+      { icon: 'quick', text: 'Online meetings are recorded with the computer sound, not only the microphone.' },
+      { icon: 'steps', text: '“Run” works for JavaScript too, closed inside Fioca with no network or files.' }
+    ]
+  },
+  {
     v: '2.12.0',
     lines: [
       { icon: 'timer', text: 'Automations once a month: on the 5th, on the last day or on the first working day.' },

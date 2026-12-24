@@ -6,6 +6,27 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '3.12.0',
+      lines: [
+        {
+          icon: 'quick',
+          text: 'Diary, in More: two minutes in the evening, told aloud on the Mac or written. The pages stay on this computer and are easy to find; the sound is not kept.'
+        },
+        {
+          icon: 'steps',
+          text: 'Quiz me aloud: Fioca reads Today’s cards, listens and says what was missing. With the model off too, in the window of a Mac.'
+        },
+        {
+          icon: 'steps',
+          text: 'Timeline in the Dossier and The coming months in This week: deadlines and events on one row of twelve months.'
+        },
+        {
+          icon: 'steps',
+          text: 'Automations in three groups, the ones to look at on top, and in This morning the news from the newspapers you choose.'
+        }
+      ]
+    },
+    {
       v: '3.11.0',
       lines: [
         {
@@ -401,27 +422,6 @@ export const news: Testi['news'] = {
         },
         { icon: 'bell', text: 'With documents in a project, the ready-made “Month-end closing” automation.' },
         { icon: 'steps', text: 'Under a translated answer, “Beside the original” puts the two versions side by side.' }
-      ]
-    },
-    {
-      v: '2.14.0',
-      lines: [
-        {
-          icon: 'steps',
-          text: 'From a chat’s menu, “Erase everything…”: it also goes from the copies on this computer.'
-        },
-        { icon: 'search', text: 'Type “/examples” in the message: well-made requests to use with a small model.' },
-        { icon: 'quick', text: 'In “Compare” you see the words that changed, not only the lines.' },
-        { icon: 'bell', text: 'In Coding, after a change the model sees the type errors of the file.' }
-      ]
-    },
-    {
-      v: '2.13.0',
-      lines: [
-        { icon: 'search', text: 'From the model menu, “Download a model…”: the suggested list and the progress.' },
-        { icon: 'bell', text: '“Add dentist and gym”: more events on the same card, each with its own tick.' },
-        { icon: 'quick', text: 'Online meetings are recorded with the computer sound, not only the microphone.' },
-        { icon: 'steps', text: '“Run” works for JavaScript too, closed inside Fioca with no network or files.' }
       ]
     },
     ...newsOlder

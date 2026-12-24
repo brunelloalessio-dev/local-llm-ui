@@ -88,6 +88,8 @@ Deciso il 24/12/2026 (`main/diary.ts`, `shared/diary.ts`, `components/diary/`).
 
 - **Solo IPC della finestra** (`diary:*`), mai `operations.ts`: al telefono arriva il nome del progetto e del documento, mai una pagina.
 - **Il suono non si scrive mai.** Si ascolta con `window.lume.voice` (l'aiuto del Mac, senza rete) e non con `startDictation`, che ripiega sul browser. Dove non c'è (Windows) si scrive soltanto.
+- **Mai perdere una pagina:** oltre un limite non si scrive e si dice; un anno lungo continua in «Diario 2026 (2)». Gli id sono fissi (`diario-2026`): un documento messo a mano nel progetto non si tocca. Le pagine se ne vanno solo eliminando il progetto dalla finestra (`diary:forget`); salvare le impostazioni o rimettere una copia non le toglie mai.
+- «Metti in ordine» (`diary:tidy`) usa `askOnce`, senza chat, e il processo principale rifiuta un modello online. «Chiedi al diario» apre invece una chat vera, che si vede anche dal telefono: il foglio lo dice.
 - Un documento l'anno nel progetto con id `diario`, creato alla prima pagina; ogni pagina comincia con `[aaaa-mm-gg, giorno in parole]` (`DAY_MARK`), e anche i pezzi di una pagina lunga: così `cerca_documenti` sa sempre quando. Valgono le regole dei documenti: cifrato con le chat, fuori dalle copie (lo dice il foglio), solo un modello che resta qui.
 - Le scadenze dei documenti saltano questo progetto: ogni pagina comincia con una data.
 - L'automazione «Il diario della sera» (`DIARY_ID`) non scrive niente: un avviso che apre il foglio, solo se quel giorno non c'è ancora una pagina.

@@ -7,6 +7,27 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '3.12.0',
+      lines: [
+        {
+          icon: 'quick',
+          text: 'Diario, in Altro: due minuti la sera, a voce sul Mac o scritti. Le pagine restano su questo computer e si ritrovano; il suono non si tiene.'
+        },
+        {
+          icon: 'steps',
+          text: 'Interrogami a voce: Fioca legge le Carte di oggi, ti ascolta e dice cosa mancava. Anche a modello spento, nella finestra del Mac.'
+        },
+        {
+          icon: 'steps',
+          text: 'Linea del tempo nel Fascicolo e I prossimi mesi in Questa settimana: scadenze ed eventi su una riga di dodici mesi.'
+        },
+        {
+          icon: 'steps',
+          text: 'Automazioni in tre gruppi, con quelle da guardare in cima, e in Stamattina le notizie dai giornali che scegli tu.'
+        }
+      ]
+    },
+    {
       v: '3.11.0',
       lines: [
         {
@@ -393,33 +414,6 @@ export const news = {
         },
         { icon: 'bell', text: 'Con dei documenti nel progetto, l’automazione pronta «Chiusura del mese».' },
         { icon: 'steps', text: 'Sotto una risposta tradotta, «Accanto all’originale» affianca le due versioni.' }
-      ]
-    },
-    {
-      v: '2.14.0',
-      lines: [
-        {
-          icon: 'steps',
-          text: 'Dal menu di una chat, «Cancella tutto…»: sparisce anche dalle copie su questo computer.'
-        },
-        {
-          icon: 'search',
-          text: 'Scrivi «/esempi» nel messaggio: richieste ben fatte da usare con un modello piccolo.'
-        },
-        { icon: 'quick', text: 'In «Confronta» si vedono le parole cambiate, non solo le righe.' },
-        { icon: 'bell', text: 'Nel Coding, dopo una modifica il modello vede gli errori di tipo del file.' }
-      ]
-    },
-    {
-      v: '2.13.0',
-      lines: [
-        { icon: 'search', text: 'Dal menu del modello, «Scarica un modello…»: l’elenco consigliato e l’avanzamento.' },
-        {
-          icon: 'bell',
-          text: '«Metti dentista e palestra»: più eventi nella stessa scheda, ognuno con la sua spunta.'
-        },
-        { icon: 'quick', text: 'Le riunioni online si registrano con l’audio del computer, non solo il microfono.' },
-        { icon: 'steps', text: '«Esegui» anche per JavaScript, chiuso dentro Fioca senza rete né file.' }
       ]
     },
     ...newsOlder

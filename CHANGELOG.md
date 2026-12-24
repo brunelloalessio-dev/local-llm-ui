@@ -2,7 +2,7 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Non ancora uscito
+## 3.12.0 — 2026-12-24
 
 - **Diario:** in **Altro › Diario**, due minuti la sera per raccontare a voce (solo nella finestra del Mac, il suono non si tiene) o scrivere (Mac e Windows, solo dalla finestra, non dal telefono). Le pagine si cercano, si correggono e si eliminano; in una chat del progetto «Diario» puoi fare domande, con un modello che resta sul computer. **Il diario della sera** ti avvisa solo se quel giorno non hai scritto niente.
 - **Interrogami a voce:** in **Carte di oggi**, Fioca legge la domanda, ti ascolta e dice cosa mancava. Funziona anche a modello spento; solo nella finestra del Mac.
@@ -12,6 +12,13 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 - **Aiutami, ma non dirmelo** vale anche per un esercizio scritto nel messaggio, con dei numeri.
 - **Con un server Windows** le schede di una carta fotografata e di una riunione dicono che si è aperto un file per il calendario, e il telefono lo dice prima del clic.
 - Il tasto con la macchina fotografica ora chiede «Guarda questa foto: che cos’è?».
+- **Nel diario:** il mese con una candelina sui giorni scritti, **Metti in ordine** (il modello su questo computer toglie esitazioni e mette la punteggiatura, e scegli tu se usarla; solo per ciò che racconti a voce, sul Mac) e **Chiedi al diario**, che apre una chat nel suo progetto.
+- **Interrogami a voce** anche dalle schede sotto una risposta, per quel mazzo solo; solo nella finestra del Mac.
+- **I prossimi mesi:** in **Questa settimana**, le scadenze dei documenti di tutti i progetti e gli eventi delle chat su una riga di dodici mesi. Solo nella finestra del computer.
+- **Quante automazioni aspettano:** il numero accanto ad **Automazioni**, anche dal telefono, e **Segna tutte come viste**. In **Stamattina** ci sono anche quelle saltate o non riuscite.
+- **La candela del giorno:** nella chat nuova è alta al mattino e corta la sera; un clic la spegne con un filo di fumo e si riaccende da sola. Con «riduci movimento» resta ferma.
+- Liste, Raccolta, Istruzioni e Spese, quando sono vuote, dicono la prima cosa da fare.
+- «Parla con Fioca» si mette in pausa quando la finestra si blocca, e riprende dopo.
 
 ## 3.11.1 — 2026-12-23
 

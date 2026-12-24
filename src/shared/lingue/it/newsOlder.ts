@@ -3,6 +3,33 @@ import type { NewsEdition } from '../../whatsNew'
 
 export const newsOlder: NewsEdition[] = [
   {
+    v: '2.14.0',
+    lines: [
+      {
+        icon: 'steps',
+        text: 'Dal menu di una chat, «Cancella tutto…»: sparisce anche dalle copie su questo computer.'
+      },
+      {
+        icon: 'search',
+        text: 'Scrivi «/esempi» nel messaggio: richieste ben fatte da usare con un modello piccolo.'
+      },
+      { icon: 'quick', text: 'In «Confronta» si vedono le parole cambiate, non solo le righe.' },
+      { icon: 'bell', text: 'Nel Coding, dopo una modifica il modello vede gli errori di tipo del file.' }
+    ]
+  },
+  {
+    v: '2.13.0',
+    lines: [
+      { icon: 'search', text: 'Dal menu del modello, «Scarica un modello…»: l’elenco consigliato e l’avanzamento.' },
+      {
+        icon: 'bell',
+        text: '«Metti dentista e palestra»: più eventi nella stessa scheda, ognuno con la sua spunta.'
+      },
+      { icon: 'quick', text: 'Le riunioni online si registrano con l’audio del computer, non solo il microfono.' },
+      { icon: 'steps', text: '«Esegui» anche per JavaScript, chiuso dentro Fioca senza rete né file.' }
+    ]
+  },
+  {
     v: '2.12.0',
     lines: [
       {
