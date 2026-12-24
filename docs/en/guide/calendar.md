@@ -6,7 +6,7 @@
 
 ## This week and today
 
-In **More** in the sidebar, **This week** opens the seven days, Monday to Sunday, with the Mac’s events and reminders and, if you turn them on, the [birthdays](#birthdays): Fioca only reads, without the model. Elsewhere the sheet says it is not there.
+In **More** in the sidebar, **This week** opens the seven days, Monday to Sunday, with the Mac’s events and reminders and, if you turn them on, the [birthdays](#birthdays): Fioca only reads, without the model. Elsewhere the sheet says it is not there. **The coming months**, under the days, puts on one row of twelve months the deadlines of the documents of every project and the events added from the chats: a click on a month shows what is in it (only in the computer’s window).
 
 Under the days, **From your documents** lists the deadlines of the next two years written in the documents of your projects: the end of policies and contracts, renewals, payments, the last day to cancel (from the notice period) and the end of a warranty (from the day of purchase). Fioca finds them, without the model, and only where the text says so clearly: some may be missing.
 
@@ -90,7 +90,7 @@ Write “remind me in 30 minutes” (from 1 minute to 7 days: “remind me tomor
 
 These are requests that start by themselves: the news at lunchtime, the week on Monday morning. Open them from **Automations**, in **More** in the left bar. Each one is a candle: lit or out.
 
-The list is in three groups, on the phone too: **To look at** (an answer not opened yet, a run that failed or was missed, with **Open** or **Run it now**), **Running** and **Finished**, folded.
+The list is in three groups, on the phone too: **To look at** (an answer not opened yet, a run that failed or was missed, with **Open** or **Run it now**), **Running** and **Finished**, folded. The number beside **Automations** says how many wait; **Mark all as seen** clears them together.
 
 ### The ready-made ones
 

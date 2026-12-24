@@ -69,6 +69,10 @@ After a recording, or by attaching the minutes (**Decisions and tasks** button),
 
 In **More** in the sidebar, **Diary** is a sheet for two minutes in the evening. **Tell it, two minutes**: you speak, then **I am done**, and your voice becomes text; the sound is not kept. Or **Write**. **Keep** keeps the page, **Throw away** does not. Below are the earlier pages: you can search, correct and delete them.
 
+- **The month:** above the pages, a small candle marks the days you wrote; a click opens that page.
+- **Tidy it up:** after telling it aloud, the model on this computer removes hesitations and repeats and adds punctuation. You see before and after, and you choose.
+- **Ask the diary:** opens a chat in the “Diary” project (“when did I see Marta?”). That chat, like the others, is also seen from the phone.
+
 The pages are in the “Diary” project: open a chat there to ask about what you told. Only a model that stays on the computer reads them. They are not in the weekly copy; **Settings › Data › Export my data** takes them out.
 
 The ready-made automation [**The evening diary**](calendar.md#the-ready-made-ones) sends a notice only if you have not written anything that day.

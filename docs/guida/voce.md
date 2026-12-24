@@ -67,6 +67,10 @@ Dopo una registrazione, o allegando un verbale (tasto **Decisioni e compiti**), 
 
 In **Altro**, nella barra, **Diario** è un foglio per due minuti la sera. **Racconta, due minuti**: parli, poi **Ho finito**, e la voce diventa testo; il suono non si tiene. Oppure **Scrivi**. Con **Tieni** la pagina resta, con **Butta** no. Sotto ci sono le pagine di prima: si cercano, si correggono e si eliminano.
 
+- **Il mese:** sopra le pagine, una candelina segna i giorni scritti; un clic apre quella pagina.
+- **Metti in ordine:** dopo il racconto a voce, il modello su questo computer toglie esitazioni e ripetizioni e mette la punteggiatura. Vedi prima e dopo, e scegli tu.
+- **Chiedi al diario:** apre una chat nel progetto «Diario» («quando ho visto Marta?»). Quella chat, come le altre, si vede anche dal telefono.
+
 Le pagine stanno nel progetto «Diario»: apri lì una chat per fare domande su quello che hai raccontato. Le legge solo un modello che resta sul computer. Non entrano nella copia settimanale; le porta fuori **Impostazioni › Dati › Esporta i miei dati**.
 
 L’automazione pronta [**Il diario della sera**](calendario.md#quelle-già-pronte) manda un avviso solo se quel giorno non hai ancora scritto niente.

@@ -6,7 +6,7 @@
 
 ## Questa settimana e oggi
 
-In **Altro**, nella barra, **Questa settimana** apre i sette giorni, da lunedì a domenica, con gli eventi e i promemoria del Mac e, se li accendi, i [compleanni](#compleanni): Fioca legge soltanto, senza il modello. Altrove il foglio dice che lì non c’è. Sotto i giorni, **Dai tuoi documenti** elenca le scadenze dei prossimi due anni scritte nei documenti dei progetti: fine di polizze e contratti, rinnovi, pagamenti, l’ultimo giorno per una disdetta (dal preavviso) e la fine di una garanzia (dalla data di acquisto).
+In **Altro**, nella barra, **Questa settimana** apre i sette giorni, da lunedì a domenica, con gli eventi e i promemoria del Mac e, se li accendi, i [compleanni](#compleanni): Fioca legge soltanto, senza il modello. Altrove il foglio dice che lì non c’è. Sotto i giorni, **Dai tuoi documenti** elenca le scadenze dei prossimi due anni scritte nei documenti dei progetti: fine di polizze e contratti, rinnovi, pagamenti, l’ultimo giorno per una disdetta (dal preavviso) e la fine di una garanzia (dalla data di acquisto). **I prossimi mesi**, sotto i giorni, mette su una riga di dodici mesi le scadenze dei documenti di tutti i progetti e gli eventi aggiunti dalle chat: un clic su un mese mostra cosa c’è (solo nella finestra del computer).
 
 Le trova Fioca, senza il modello, e solo dove il testo le dice chiaramente: qualcuna può mancare. Un clic apre il documento alla sua pagina, **Togli** la leva se è sbagliata, **Ricordamelo prima** propone un promemoria, che entra in Promemoria solo quando premi **Aggiungi** (su Windows si apre un file per il calendario). Si vedono nella finestra del computer, anche su Windows, non dal telefono.
 
@@ -85,7 +85,7 @@ Scrivi «ricordamelo tra 30 minuti» (da 1 minuto a 7 giorni: «ricordamelo doma
 
 Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì mattina. Si aprono da **Automazioni**, in **Altro** nella barra a sinistra, e ognuna è una candela: accesa o spenta.
 
-L’elenco è in tre gruppi, anche dal telefono: **Da guardare** (una risposta non ancora aperta, un giro non riuscito o saltato, con **Apri** o **Falla ora**), **In corso** e **Finite**, chiuso.
+L’elenco è in tre gruppi, anche dal telefono: **Da guardare** (una risposta non ancora aperta, un giro non riuscito o saltato, con **Apri** o **Falla ora**), **In corso** e **Finite**, chiuso. Quante aspettano lo dice il numero accanto ad **Automazioni**; **Segna tutte come viste** le toglie insieme.
 
 ### Quelle già pronte
 
