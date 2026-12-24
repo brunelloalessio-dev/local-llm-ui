@@ -7,6 +7,27 @@ export const news = {
   // Newest first, three or four lines each: whoever skips updates sees the ones in between (see `newsToShow`).
   editions: [
     {
+      v: '3.13.0',
+      lines: [
+        {
+          icon: 'steps',
+          text: 'Dov’è la carta: su un documento scrivi dove tieni l’originale, e lo ritrovi cercando.'
+        },
+        {
+          icon: 'steps',
+          text: 'Il giorno dell’esame: in Carte di oggi le schede si dividono sui giorni che restano, e la vigilia tornano tutte.'
+        },
+        {
+          icon: 'steps',
+          text: 'Nel Fascicolo un foglio per la telefonata; in Questa settimana «Se non ci sono io», da stampare per chi resta a casa.'
+        },
+        {
+          icon: 'steps',
+          text: 'Nel Diario rivedi cosa avevi scritto lo stesso giorno un mese o un anno fa.'
+        }
+      ]
+    },
+    {
       v: '3.12.0',
       lines: [
         {
@@ -367,53 +388,6 @@ export const news = {
         },
         { icon: 'bell', text: 'L’ora sui messaggi, la velocità della risposta e i comandi con «/».' },
         { icon: 'steps', text: 'Dal 26 dicembre, «Il tuo anno con Fioca»: i numeri dell’anno, senza testo.' }
-      ]
-    },
-    {
-      v: '2.18.0',
-      lines: [
-        {
-          icon: 'quick',
-          text: 'Sul telefono la barra laterale segue il dito; ricerca, condividi e Coding stanno nel menu ⋯.'
-        },
-        { icon: 'search', text: 'Si leggono le fatture elettroniche, e le somme su Excel e CSV le fa Fioca.' },
-        {
-          icon: 'bell',
-          text: 'Sotto la chat nuova, «Oggi»; le scadenze del mese vanno in Calendario con un clic (Mac).'
-        },
-        { icon: 'steps', text: 'Nel Coding si rivedono tutti i file cambiati, ognuno con «Annulla».' }
-      ]
-    },
-    {
-      v: '2.17.0',
-      lines: [
-        { icon: 'bell', text: '«Questa settimana»: accanto alle automazioni, eventi e promemoria dei sette giorni.' },
-        {
-          icon: 'search',
-          text: 'Si cerca nei documenti di un progetto senza il modello; sul Mac entrano le scansioni.'
-        },
-        { icon: 'steps', text: 'Nel Coding, «Torna a qui» rimette i file e il modello ha una mappa della repo.' },
-        { icon: 'quick', text: 'Le riunioni si elencano e si riascoltano, e le schede di studio si riaprono.' }
-      ]
-    },
-    {
-      v: '2.16.0',
-      lines: [
-        { icon: 'search', text: 'Di Word ed Excel si leggono anche note, commenti e grafici, e i vecchi .doc e .xls.' },
-        { icon: 'quick', text: 'Se Fioca si chiude mentre scrive, la risposta resta e «Continua» la riprende.' },
-        { icon: 'steps', text: 'In «Come vanno i modelli» gli errori per tipo: foto, documenti, Web, Coding.' },
-        { icon: 'bell', text: 'Nel Coding il modello vede gli errori anche dei file JavaScript.' }
-      ]
-    },
-    {
-      v: '2.15.0',
-      lines: [
-        {
-          icon: 'search',
-          text: 'Polizze e contratti restano nel progetto: «Documenti…» e il modello ci cerca dentro.'
-        },
-        { icon: 'bell', text: 'Con dei documenti nel progetto, l’automazione pronta «Chiusura del mese».' },
-        { icon: 'steps', text: 'Sotto una risposta tradotta, «Accanto all’originale» affianca le due versioni.' }
       ]
     },
     ...newsOlder

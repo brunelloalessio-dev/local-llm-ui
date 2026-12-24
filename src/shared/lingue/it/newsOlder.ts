@@ -1,7 +1,54 @@
-// The news of the releases up to 2.8, newest first: whoever updates from an old version may still see some.
+// The news of the releases up to 2.18, newest first: whoever updates from an old version may still see some.
 import type { NewsEdition } from '../../whatsNew'
 
 export const newsOlder: NewsEdition[] = [
+  {
+    v: '2.18.0',
+    lines: [
+      {
+        icon: 'quick',
+        text: 'Sul telefono la barra laterale segue il dito; ricerca, condividi e Coding stanno nel menu ⋯.'
+      },
+      { icon: 'search', text: 'Si leggono le fatture elettroniche, e le somme su Excel e CSV le fa Fioca.' },
+      {
+        icon: 'bell',
+        text: 'Sotto la chat nuova, «Oggi»; le scadenze del mese vanno in Calendario con un clic (Mac).'
+      },
+      { icon: 'steps', text: 'Nel Coding si rivedono tutti i file cambiati, ognuno con «Annulla».' }
+    ]
+  },
+  {
+    v: '2.17.0',
+    lines: [
+      { icon: 'bell', text: '«Questa settimana»: accanto alle automazioni, eventi e promemoria dei sette giorni.' },
+      {
+        icon: 'search',
+        text: 'Si cerca nei documenti di un progetto senza il modello; sul Mac entrano le scansioni.'
+      },
+      { icon: 'steps', text: 'Nel Coding, «Torna a qui» rimette i file e il modello ha una mappa della repo.' },
+      { icon: 'quick', text: 'Le riunioni si elencano e si riascoltano, e le schede di studio si riaprono.' }
+    ]
+  },
+  {
+    v: '2.16.0',
+    lines: [
+      { icon: 'search', text: 'Di Word ed Excel si leggono anche note, commenti e grafici, e i vecchi .doc e .xls.' },
+      { icon: 'quick', text: 'Se Fioca si chiude mentre scrive, la risposta resta e «Continua» la riprende.' },
+      { icon: 'steps', text: 'In «Come vanno i modelli» gli errori per tipo: foto, documenti, Web, Coding.' },
+      { icon: 'bell', text: 'Nel Coding il modello vede gli errori anche dei file JavaScript.' }
+    ]
+  },
+  {
+    v: '2.15.0',
+    lines: [
+      {
+        icon: 'search',
+        text: 'Polizze e contratti restano nel progetto: «Documenti…» e il modello ci cerca dentro.'
+      },
+      { icon: 'bell', text: 'Con dei documenti nel progetto, l’automazione pronta «Chiusura del mese».' },
+      { icon: 'steps', text: 'Sotto una risposta tradotta, «Accanto all’originale» affianca le due versioni.' }
+    ]
+  },
   {
     v: '2.14.0',
     lines: [

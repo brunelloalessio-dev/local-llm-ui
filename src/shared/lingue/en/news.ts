@@ -6,6 +6,27 @@ export const news: Testi['news'] = {
   title: 'What’s new',
   editions: [
     {
+      v: '3.13.0',
+      lines: [
+        {
+          icon: 'steps',
+          text: 'Where the paper is: on a document, write where you keep the original, and find it by searching.'
+        },
+        {
+          icon: 'steps',
+          text: 'The day of the exam: in Today’s cards the cards are shared over the days left, and on the eve they all come back.'
+        },
+        {
+          icon: 'steps',
+          text: 'In the dossier, a sheet for a phone call; in This week, “If I am not there”, to print for who stays at home.'
+        },
+        {
+          icon: 'steps',
+          text: 'In the Diary, see what you wrote the same day a month or a year ago.'
+        }
+      ]
+    },
+    {
       v: '3.12.0',
       lines: [
         {
@@ -372,56 +393,6 @@ export const news: Testi['news'] = {
         },
         { icon: 'bell', text: 'The time on messages, the speed of the answer, and “/” commands.' },
         { icon: 'steps', text: 'From 26 December, “Your year with Fioca”: the year in numbers, no text.' }
-      ]
-    },
-    {
-      v: '2.18.0',
-      lines: [
-        {
-          icon: 'quick',
-          text: 'On the phone the side bar follows your finger; search, share and Coding are in the ⋯ menu.'
-        },
-        { icon: 'search', text: 'Italian e-invoices are read, and Fioca does the sums on Excel and CSV files.' },
-        {
-          icon: 'bell',
-          text: '“Today” sits under a new chat, and the month’s deadlines go to Calendar in one click (Mac).'
-        },
-        { icon: 'steps', text: 'In Coding you can review every changed file, each with “Undo”.' }
-      ]
-    },
-    {
-      v: '2.17.0',
-      lines: [
-        { icon: 'bell', text: '“This week”: beside the automations, the events and reminders of the seven days.' },
-        { icon: 'search', text: 'Search a project’s documents without the model; on the Mac scans are read too.' },
-        {
-          icon: 'steps',
-          text: 'In Coding, “Back to here” puts files back and the model gets a map of the repository.'
-        },
-        { icon: 'quick', text: 'Meetings are listed and can be heard again, and study cards reopen.' }
-      ]
-    },
-    {
-      v: '2.16.0',
-      lines: [
-        {
-          icon: 'search',
-          text: 'Word and Excel files bring their notes, comments and charts, and old .doc and .xls open.'
-        },
-        { icon: 'quick', text: 'If Fioca closes while writing, the answer stays and “Continue” carries it on.' },
-        { icon: 'steps', text: 'In “How the models are doing”, the errors by kind: photos, documents, web, Coding.' },
-        { icon: 'bell', text: 'In Coding the model sees the errors of JavaScript files too.' }
-      ]
-    },
-    {
-      v: '2.15.0',
-      lines: [
-        {
-          icon: 'search',
-          text: 'Policies and contracts stay in the project: “Documents…”, and the model searches them.'
-        },
-        { icon: 'bell', text: 'With documents in a project, the ready-made “Month-end closing” automation.' },
-        { icon: 'steps', text: 'Under a translated answer, “Beside the original” puts the two versions side by side.' }
       ]
     },
     ...newsOlder

@@ -1,7 +1,57 @@
-// The news of the releases up to 2.8, newest first: whoever updates from an old version may still see some.
+// The news of the releases up to 2.18, newest first: whoever updates from an old version may still see some.
 import type { NewsEdition } from '../../whatsNew'
 
 export const newsOlder: NewsEdition[] = [
+  {
+    v: '2.18.0',
+    lines: [
+      {
+        icon: 'quick',
+        text: 'On the phone the side bar follows your finger; search, share and Coding are in the ⋯ menu.'
+      },
+      { icon: 'search', text: 'Italian e-invoices are read, and Fioca does the sums on Excel and CSV files.' },
+      {
+        icon: 'bell',
+        text: '“Today” sits under a new chat, and the month’s deadlines go to Calendar in one click (Mac).'
+      },
+      { icon: 'steps', text: 'In Coding you can review every changed file, each with “Undo”.' }
+    ]
+  },
+  {
+    v: '2.17.0',
+    lines: [
+      { icon: 'bell', text: '“This week”: beside the automations, the events and reminders of the seven days.' },
+      { icon: 'search', text: 'Search a project’s documents without the model; on the Mac scans are read too.' },
+      {
+        icon: 'steps',
+        text: 'In Coding, “Back to here” puts files back and the model gets a map of the repository.'
+      },
+      { icon: 'quick', text: 'Meetings are listed and can be heard again, and study cards reopen.' }
+    ]
+  },
+  {
+    v: '2.16.0',
+    lines: [
+      {
+        icon: 'search',
+        text: 'Word and Excel files bring their notes, comments and charts, and old .doc and .xls open.'
+      },
+      { icon: 'quick', text: 'If Fioca closes while writing, the answer stays and “Continue” carries it on.' },
+      { icon: 'steps', text: 'In “How the models are doing”, the errors by kind: photos, documents, web, Coding.' },
+      { icon: 'bell', text: 'In Coding the model sees the errors of JavaScript files too.' }
+    ]
+  },
+  {
+    v: '2.15.0',
+    lines: [
+      {
+        icon: 'search',
+        text: 'Policies and contracts stay in the project: “Documents…”, and the model searches them.'
+      },
+      { icon: 'bell', text: 'With documents in a project, the ready-made “Month-end closing” automation.' },
+      { icon: 'steps', text: 'Under a translated answer, “Beside the original” puts the two versions side by side.' }
+    ]
+  },
   {
     v: '2.14.0',
     lines: [
