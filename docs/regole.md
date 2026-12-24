@@ -80,7 +80,21 @@ Deciso il 22/12/2026: un altro computer di casa usa e gestisce questa Fioca («s
 
 ## Foglio del mattino
 
-«Stamattina» (`main/morning.ts`, `shared/morning.ts`) mette insieme Calendario, promemoria, scadenze e bollette dei documenti, risposte delle automazioni e, solo se accesi nel foglio, meteo e notizie. **Solo IPC della finestra**, mai `operations.ts`, e **mai una chat**: le chat arrivano al telefono. Per questo nello storico dell'automazione c'è scritto solo che il foglio è pronto. Quello che si tiene (meteo, notizie, le due righe) sta in un file chiuso con la chiave del computer, un giorno alla volta. In rete escono solo il nome della città (`morningPlace`, che non va agli altri dispositivi) e una ricerca sempre uguale. Le due righe le scrive solo un modello che resta qui, senza leggere le notizie, che vengono dalla rete; con un numero che nel foglio non c'è si buttano. Una bolletta è «più cara» al giorno, non nel totale. Una parte che non si legge non ferma le altre, e il foglio lo dice.
+«Stamattina» (`main/morning.ts`, `shared/morning.ts`) mette insieme Calendario, promemoria, scadenze e bollette dei documenti, risposte delle automazioni e, solo se accesi nel foglio, meteo e notizie. **Solo IPC della finestra**, mai `operations.ts`, e **mai una chat**: le chat arrivano al telefono. Per questo nello storico dell'automazione c'è scritto solo che il foglio è pronto. Quello che si tiene (meteo, notizie, le due righe) sta in un file chiuso con la chiave del computer, un giorno alla volta. In rete escono solo il nome della città (`morningPlace`, che non va agli altri dispositivi) e una richiesta a ciascuno dei giornali scelti (`shared/newsFeeds.ts`, RSS o Atom, `morningFeeds`: solo dal computer, non va agli altri dispositivi), come aprire il loro sito; del file si tengono solo titoli e indirizzi. Le due righe le scrive solo un modello che resta qui, senza leggere le notizie, che vengono dalla rete; con un numero che nel foglio non c'è si buttano. Una bolletta è «più cara» al giorno, non nel totale. Una parte che non si legge non ferma le altre, e il foglio lo dice.
+
+## Diario
+
+Deciso il 24/12/2026 (`main/diary.ts`, `shared/diary.ts`, `components/diary/`).
+
+- **Solo IPC della finestra** (`diary:*`), mai `operations.ts`: al telefono arriva il nome del progetto e del documento, mai una pagina.
+- **Il suono non si scrive mai.** Si ascolta con `window.lume.voice` (l'aiuto del Mac, senza rete) e non con `startDictation`, che ripiega sul browser. Dove non c'è (Windows) si scrive soltanto.
+- Un documento l'anno nel progetto con id `diario`, creato alla prima pagina; ogni pagina comincia con `[aaaa-mm-gg, giorno in parole]` (`DAY_MARK`), e anche i pezzi di una pagina lunga: così `cerca_documenti` sa sempre quando. Valgono le regole dei documenti: cifrato con le chat, fuori dalle copie (lo dice il foglio), solo un modello che resta qui.
+- Le scadenze dei documenti saltano questo progetto: ogni pagina comincia con una data.
+- L'automazione «Il diario della sera» (`DIARY_ID`) non scrive niente: un avviso che apre il foglio, solo se quel giorno non c'è ancora una pagina.
+
+## Interrogami a voce
+
+«Carte di oggi» lette e ascoltate (`shared/voiceQuiz.ts`, `components/study/useQuiz.ts`), solo dove c'è `window.lume.voice`. Il confronto è quello di «Correggi», parola per parola: **nessun modello**. Una frase corta è un comando solo se è intera («non lo so»), altrimenti è una risposta.
 
 ## Smista i Download
 
