@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import type { Lingua } from '../../../../shared/lingue/index'
 import { useLanguage } from '../../language'
 import { isReading, onReadingChange, readAloud, stopReading } from '../../readAloud'
 
@@ -11,9 +12,11 @@ const START_MS = 1500
  * @param id names this reading: another one, or null, stops it
  * @param text what to read
  * @param onEnd called once when it ends by itself
+ * @param language the language of the text; the one of the screen when missing
  */
-export function useSpoken(id: string | null, text: string, onEnd: () => void): void {
-  const { lingua } = useLanguage()
+export function useSpoken(id: string | null, text: string, onEnd: () => void, language?: Lingua): void {
+  const screen = useLanguage().lingua
+  const lingua = language ?? screen
   const ended = useRef(onEnd)
   useEffect(() => {
     ended.current = onEnd

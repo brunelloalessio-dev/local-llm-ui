@@ -1,6 +1,6 @@
-import { AudioLines } from 'lucide-react'
 import { useLanguage } from '../../language'
 import { Sheet } from '../common/Sheet'
+import { AloudButton } from './AloudButton'
 import { StudyProgress } from './StudyProgress'
 import { StudyQuestion } from './StudyQuestion'
 import { useStudyDay } from './useStudyDay'
@@ -33,16 +33,9 @@ export function StudySheet({ onAloud }: { onAloud: () => void }) {
               key={`${round.again} ${round.at}`}
               card={card}
               note={round.again ? undefined : t.away(card.days)}
-              onAnswer={answer}
+              onAnswer={(knew) => void answer(knew)}
             />
-            {/* The ears are those of the Mac, which work without network: elsewhere there are none. */}
-            {window.lume.voice && (
-              <div className="mt-4 border-t border-white/10 pt-3">
-                <button type="button" className="btn btn-ghost -ml-3.5 gap-2" onClick={onAloud}>
-                  <AudioLines size={16} strokeWidth={1.75} aria-hidden="true" /> {t.voice.title}
-                </button>
-              </div>
-            )}
+            <AloudButton onClick={onAloud} />
           </>
         )}
         {round && !card && (

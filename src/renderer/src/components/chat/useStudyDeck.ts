@@ -3,6 +3,7 @@ import type { UiMessage } from '../../../../shared/types'
 import { dueCards } from '../../../../shared/studyReview'
 import { useNow } from '../common/useNow'
 import { useOpenChat } from './conversation'
+import { useSavedAnswers } from '../study/quizRound'
 import { closeStudy, useStudyOpen } from './studySession'
 
 /**
@@ -16,6 +17,7 @@ export function useStudyDeck(message: UiMessage) {
   const { conversation } = useOpenChat()
   const session = useStudyOpen()
   const now = useNow(60_000)
+  const { save, lost, tomorrow } = useSavedAnswers()
   const cards = message.studyCards ?? []
   const [deck, setDeck] = useState<number[]>(() => cards.map((_, index) => index))
   const [at, setAt] = useState(0)
@@ -45,16 +47,25 @@ export function useStudyDeck(message: UiMessage) {
     closeStudy(asked)
   }, [asked, message.id])
 
+  /** The cards of the round, each with where it is. */
+  const places = deck.map((index) => ({ conversationId: conversation?.id ?? '', messageId: message.id, index }))
+
   /**
-   * Remembers the answer on the message and moves to the next card.
+   * Remembers the answer on the message and moves to the next card, once the computer has it.
    *
    * @param knew - whether the person knew the answer
+   * @returns false when it was not saved: the card stays
    */
-  function answer(knew: boolean) {
-    const index = deck[at]
-    if (!knew) setRoundMissed((list) => [...list, index])
-    if (conversation) void window.lume.rispondiCarta(conversation.id, message.id, index, knew)
-    setAt((value) => value + 1)
+  async function answer(knew: boolean): Promise<boolean> {
+    if (conversation) {
+      const state = await save(places[at], knew)
+      if (state === 'busy') return true
+      if (!state) return false
+    }
+    // ! From the card that was answered, not from the last one: two quick taps are one answer.
+    if (!knew) setRoundMissed([...roundMissed, deck[at]])
+    setAt(at + 1)
+    return true
   }
 
   /**
@@ -69,5 +80,15 @@ export function useStudyDeck(message: UiMessage) {
     setRoundMissed([])
   }
 
-  return { cards, deck, at, round, roundMissed, answer, start }
+  /** The same round, for who asks it by voice: a card answered there is answered here too. */
+  const aloud = {
+    round: { cards: deck.flatMap((index) => cards[index] ?? []), at, missed: roundMissed, nth: round },
+    messages: conversation?.messages ?? [message],
+    failed: lost,
+    tomorrow: tomorrow(places),
+    answer,
+    review: () => start(roundMissed)
+  }
+
+  return { cards, deck, at, round, roundMissed, lost, answer, start, aloud }
 }

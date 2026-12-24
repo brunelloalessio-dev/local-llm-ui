@@ -522,6 +522,10 @@ export const PROMPT_FIELD_VALUE_MAX = 500
 /** «Quiz me» on study cards: the longest written answer, and how many missing words the correction lists. */
 export const STUDY_REPLY_MAX = 2000
 export const STUDY_MISSING_MAX = 6
+/** Phrases not understood in a row after which the voice round stops asking and waits for a button. */
+export const QUIZ_UNCLEAR_MAX = 3
+/** The longest number of a card looked for in words, in digits: «seicentomila», not a phone number. */
+export const SPOKEN_NUMBER_DIGITS = 6
 /** «Save the work» in Coding: files one commit lists, longest subject and body of its message, and the diff the model reads. */
 export const WORK_SAVE_FILES_MAX = 200
 export const COMMIT_SUBJECT_MAX = 100

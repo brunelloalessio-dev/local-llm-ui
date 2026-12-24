@@ -23,7 +23,15 @@ export const study: Testi['study'] = {
     right: 'Right, everything essential was there.',
     answer: (answer) => `The answer: ${answer}`,
     how: 'Say “I knew it” or “review again”.',
-    close: 'Close'
+    close: 'Close',
+    skip: 'Skip the reading',
+    tap: 'I did not understand: use the buttons below.',
+    tomorrow: (count) =>
+      count === 0
+        ? 'None of them is back tomorrow.'
+        : count === 1
+          ? 'One of them is back tomorrow.'
+          : `${count} of them are back tomorrow.`
   },
   loading: 'Getting the cards ready…',
   none: 'You are done for today. The others come back in the next days.',

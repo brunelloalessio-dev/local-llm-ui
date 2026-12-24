@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { TESTI, type Lingua } from '../../../../shared/lingue/index'
 import { TALK_SILENCE_MS } from '../../../../shared/voiceTalk'
 import { startDictation } from '../../dictation'
 import { useLanguage } from '../../language'
@@ -19,9 +20,11 @@ type Listening = {
  *
  * @param active whether to listen
  * @param callbacks what to do with the words, the finished phrase and a problem
+ * @param language the language to listen in; the one of the screen when missing
  */
-export function useListen(active: boolean, callbacks: Listening): void {
-  const { testi } = useLanguage()
+export function useListen(active: boolean, callbacks: Listening, language?: Lingua): void {
+  const { testi, lingua } = useLanguage()
+  const { codice } = TESTI[language ?? lingua].dettatura
   const calls = useRef(callbacks)
   useEffect(() => {
     calls.current = callbacks
@@ -47,6 +50,8 @@ export function useListen(active: boolean, callbacks: Listening): void {
     let stopDictation: () => void = () => undefined
     stopDictation = startDictation(
       (words) => {
+        // The program that listens may send a last word after it was told to stop.
+        if (!alive) return
         text = words
         calls.current.onWords(words)
         window.clearTimeout(timer)
@@ -61,7 +66,7 @@ export function useListen(active: boolean, callbacks: Listening): void {
         }
         finish()
       },
-      testi.dettatura
+      { ...testi.dettatura, codice }
     )
     return () => {
       alive = false
@@ -69,5 +74,5 @@ export function useListen(active: boolean, callbacks: Listening): void {
       window.clearTimeout(again)
       stopDictation()
     }
-  }, [active, round, testi.dettatura])
+  }, [active, round, testi.dettatura, codice])
 }

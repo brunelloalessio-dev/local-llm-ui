@@ -31,7 +31,17 @@ export const study = {
     /** @param answer La risposta della scheda, letta ad alta voce. */
     answer: (answer: string) => `La risposta: ${answer}`,
     how: 'Di’ «la sapevo» o «da ripassare».',
-    close: 'Chiudi'
+    close: 'Chiudi',
+    skip: 'Salta la lettura',
+    /** After some phrases not understood it no longer listens on that card. */
+    tap: 'Non ho capito: usa i tasti qui sotto.',
+    /** @param count quante carte del giro tornano domani */
+    tomorrow: (count: number) =>
+      count === 0
+        ? 'Domani non ne torna nessuna.'
+        : count === 1
+          ? 'Domani ne torna una.'
+          : `Domani ne tornano ${count}.`
   },
   loading: 'Preparo le carte…',
   none: 'Per oggi hai finito. Le altre tornano nei prossimi giorni.',

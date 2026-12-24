@@ -4,6 +4,7 @@ import { useLanguage } from '../../language'
 import { isReading, onReadingChange, readAloud, stopReading } from '../../readAloud'
 import { useMessageBox, useOpenChat } from '../chat/conversation'
 import { useListen } from './useListen'
+import { useLockedQuiet } from './useLockedQuiet'
 import { useMicLevel } from './useMicLevel'
 import { useTalkLevel } from './useTalkLevel'
 
@@ -23,6 +24,8 @@ export function useTalk() {
   const { busy, conversation } = useOpenChat()
   const messages = conversation?.messages
   const [phase, setPhase] = useState<TalkPhase>('listening')
+  // The loop waits under the lock screen, and goes on when it is opened.
+  const locked = useLockedQuiet()
   const [heard, setHeard] = useState('')
   const [problem, setProblem] = useState('')
   const level = useRef(0)
@@ -41,11 +44,11 @@ export function useTalk() {
   useEffect(() => {
     phaseRef.current = phase
   }, [phase])
-  useMicLevel(phase === 'listening' && !problem, mic)
-
+  const listening = phase === 'listening' && !problem && !locked
+  useMicLevel(listening, mic)
   useTalkLevel(phaseRef, mic, bump, level)
 
-  useListen(phase === 'listening' && !problem, {
+  useListen(listening, {
     onWords: (words) => {
       setHeard(words)
       bump.current = 0.7
@@ -70,16 +73,14 @@ export function useTalk() {
       const timer = window.setTimeout(() => setPhase('listening'), TALK_START_WAIT_MS)
       return () => window.clearTimeout(timer)
     }
+    if (locked) return
     const answer = messages ? lastAnswer(messages, sentCount.current) : null
-    if (!answer) {
-      setPhase('listening')
-      return
-    }
+    if (!answer) return setPhase('listening')
     setHeard('')
     spokenId.current = answer.id
     readAloud(answer.id, answer.content, lingua)
     setPhase('speaking')
-  }, [phase, busy, messages, lingua])
+  }, [phase, busy, messages, lingua, locked])
 
   // Speaking: when the reading ends, or never starts, listen again.
   useEffect(() => {
