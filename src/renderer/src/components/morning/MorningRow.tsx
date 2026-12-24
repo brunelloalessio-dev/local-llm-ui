@@ -1,11 +1,12 @@
 import type { MorningLine } from '../../../../shared/morning'
-import { useSheetActions } from '../../app/sheetState'
+import { useOpenOverlays, useSheetActions } from '../../app/sheetState'
 import { WishesDraft } from '../common/WishesDraft'
 import { useCloseSheet } from '../common/closeSheet'
 import { useMorningPage } from './morningContext'
 
 /**
- * One line of the page, with where it comes from. The source of a document, an answer or a piece of news opens it.
+ * One line of the page, with where it comes from. The source of a document, an answer or a piece of news
+ * opens it; that of a run that was missed or went wrong opens the automations.
  *
  * @param props.line the line
  * @returns the row of the list
@@ -13,8 +14,9 @@ import { useMorningPage } from './morningContext'
 export function MorningRow({ line }: { line: MorningLine }) {
   const { open } = useMorningPage()
   const { mutate } = useSheetActions()
+  const { setSheet } = useOpenOverlays()
   const close = useCloseSheet()
-  const { at, text, from, warm, document, chatId, url, wishes } = line
+  const { at, text, from, warm, document, chatId, url, automations, wishes } = line
   const link = 'break-words text-left underline decoration-white/30 underline-offset-2 hover:decoration-white'
   return (
     <li className="flex gap-3 py-1.5">
@@ -33,6 +35,17 @@ export function MorningRow({ line }: { line: MorningLine }) {
               onClick={() => {
                 close()
                 void mutate(() => window.lume.setActive(chatId), true)
+              }}
+            >
+              {from}
+            </button>
+          ) : automations ? (
+            <button
+              type="button"
+              className={link}
+              onClick={() => {
+                close()
+                setSheet('automazioni')
               }}
             >
               {from}

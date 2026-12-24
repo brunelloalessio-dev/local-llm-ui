@@ -2,7 +2,7 @@
  * The automations in the order they matter to who opens their sheet (proposal A of 24/12/2026): what waits for the
  * person, what will run by itself, what is over. Logic only.
  */
-import { DIGEST_ID, type Automation } from './automations'
+import { DIGEST_ID, MORNING_ID, shownName, type Automation, type AutomationTexts } from './automations'
 
 /** The groups, in the order they are shown. */
 export const AUTOMATION_GROUPS = ['waiting', 'running', 'finished'] as const
@@ -34,6 +34,31 @@ export function groupedAutomations(
     running: automations.filter((one) => of(one) === 'running'),
     finished: automations.filter((one) => of(one) === 'finished')
   }
+}
+
+/** Whether a chat holds the last run of an automation: opening an older one says nothing about what waits. */
+export const wroteLast = ({ log }: Automation, chatId: string): boolean => log?.at(-1)?.chatId === chatId
+
+/** How many automations wait to be looked at, for the number beside their entry. */
+export const waitingCount = (automations: Automation[]): number => automations.filter(({ unseen }) => unseen).length
+
+/** A run that did not make its answer and still waits: `at` is its time, in milliseconds. */
+export type StoppedRun = { name: string; at: number; why: 'missed' | 'failed' }
+
+/**
+ * The runs missed or gone wrong that nobody has looked at yet, for the morning sheet. That sheet's own is left out:
+ * whoever reads the list has it open.
+ *
+ * @param automations - all of them
+ * @param texts - words of the language, for the name of the digest
+ * @returns the last run of each, in the order of the automations
+ */
+export function stoppedRuns(automations: Automation[], texts: AutomationTexts): StoppedRun[] {
+  return automations.flatMap((automation) => {
+    const last = automation.log?.at(-1)
+    if (!automation.unseen || automation.id === MORNING_ID || !last || !(last.missed || last.failed)) return []
+    return [{ name: shownName(automation, texts), at: last.at, why: last.missed ? 'missed' : 'failed' } as const]
+  })
 }
 
 /** What the button of one that waits does: the chat to open, or to run it again. */

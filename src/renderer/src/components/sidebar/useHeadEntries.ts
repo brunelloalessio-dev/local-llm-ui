@@ -22,7 +22,7 @@ import { usePrompts } from '../prompts/promptsState'
 import { showStudy } from '../study/studyStore'
 import { showTidy } from '../tidy/tidyStore'
 import { useStudyCount } from '../study/useStudyCount'
-import { useSidebarCommands } from './sidebarState'
+import { useChatList, useSidebarCommands } from './sidebarState'
 import { showWeek } from './weekSheetStore'
 
 /** One entry at the top of the sidebar, in sight or in the menu. */
@@ -46,6 +46,7 @@ export function useHeadEntries(): HeadEntry[] {
   const { onAutomations } = useSidebarCommands()
   const { onManage } = usePrompts()
   const cards = useStudyCount()
+  const { automationsWaiting } = useChatList()
   const entries: Record<HeadEntryId, Omit<HeadEntry, 'id'> | false | undefined> = {
     morning: Boolean(window.lume.morning) && {
       icon: Sunrise,
@@ -61,7 +62,12 @@ export function useHeadEntries(): HeadEntry[] {
     },
     diary: Boolean(window.lume.diary) && { icon: NotebookPen, label: testi.diary.title, run: () => showDiary(true) },
     lists: { icon: ListChecks, label: testi.lists.menu, run: () => showLists(true) },
-    automations: onAutomations && { icon: Clock, label: testi.barra.automazioni, run: onAutomations },
+    automations: onAutomations && {
+      icon: Clock,
+      label: testi.barra.automazioni,
+      count: automationsWaiting || undefined,
+      run: onAutomations
+    },
     kept: { icon: Library, label: testi.kept.menu, run: () => showKept(true) },
     ledger: Boolean(window.lume.ledger) && {
       icon: Wallet,

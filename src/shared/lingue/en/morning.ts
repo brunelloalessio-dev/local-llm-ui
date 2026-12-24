@@ -14,6 +14,10 @@ export const morning: Testi['morning'] = {
   late: 'Late reminder',
   documents: 'Documents',
   automations: 'Automations',
+  stopped: {
+    missed: (name, moment) => `Missed: ${name}, ${moment}`,
+    failed: (name, moment) => `Did not work: ${name}, ${moment}`
+  },
   forecast: 'Weather, Open-Meteo',
   news: 'News',
   supply: { light: 'electricity', gas: 'gas' },

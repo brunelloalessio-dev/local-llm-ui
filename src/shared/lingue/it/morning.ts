@@ -19,6 +19,11 @@ export const morning = {
   late: 'Promemoria in ritardo',
   documents: 'Documenti',
   automations: 'Automazioni',
+  /** A run of an automation that made no answer. @param moment Day and time. */
+  stopped: {
+    missed: (name: string, moment: string) => `Saltata: ${name}, ${moment}`,
+    failed: (name: string, moment: string) => `Non riuscita: ${name}, ${moment}`
+  },
   forecast: 'Meteo, Open-Meteo',
   news: 'Notizie',
   supply: { light: 'luce', gas: 'gas' } as Record<BillKind, string>,

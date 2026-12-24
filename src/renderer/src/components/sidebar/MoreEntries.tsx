@@ -9,7 +9,7 @@ import type { HeadEntry } from './useHeadEntries'
 
 /**
  * «More» at the top of the sidebar: the entries not kept in sight, and the choice of which ones are. When something
- * waits in one of them, the row says how much.
+ * waits in them, the row says how much in all.
  *
  * @param props.entries every entry this device has
  * @param props.onOpenChange told when the menu opens and closes
@@ -25,7 +25,7 @@ export function MoreEntries({
   const labels = useLanguage().testi.barra
   const top = useTopEntries()
   const rest = entries.filter((entry) => !top.includes(entry.id))
-  const waiting = rest.find((entry) => entry.count)
+  const waiting = rest.filter((entry) => entry.count)
   const [choosing, setChoosing] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   /** The entry just picked, until the menu is gone. */
@@ -40,10 +40,11 @@ export function MoreEntries({
       <DropdownMenu.Trigger ref={trigger} className={`${HEAD_ENTRY} data-[state=open]:bg-white/10`}>
         <Ellipsis size={16} strokeWidth={1.75} />
         <span className="truncate">{labels.more}</span>
-        {waiting && (
+        {waiting.length > 0 && (
           <span className="ml-auto text-xs tabular-nums text-white/70">
-            <span className="sr-only">{waiting.label} </span>
-            {waiting.count}
+            {/* Read aloud, a sum alone would not say of what. */}
+            <span className="sr-only">{waiting.map(({ label, count }) => `${label} ${count}`).join(', ')}</span>
+            <span aria-hidden="true">{waiting.reduce((sum, { count = 0 }) => sum + count, 0)}</span>
           </span>
         )}
       </DropdownMenu.Trigger>

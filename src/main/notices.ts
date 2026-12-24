@@ -40,8 +40,9 @@ export function notices(
   return {
     /** An automation has written its chat, or the morning sheet is ready. */
     finished({ automazione: automation, chatId }: Finished): void {
-      // With the window in front, the new chat is already visible.
-      if (!Notification.isSupported() || focused()) return
+      // With the window in front, the new chat is already visible. ! Nothing appears by itself for the diary: its
+      // notice is all there is.
+      if (!Notification.isSupported() || (focused() && automation.id !== DIARY_ID)) return
       show(automation.id, doneMessage(automation, computerTexts().automations), () =>
         automation.id === MORNING_ID
           ? sendCommand('morning')

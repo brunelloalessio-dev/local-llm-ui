@@ -4,8 +4,10 @@
  *
  * ! Made in the window and never sent: it holds the Calendar and what the documents say.
  */
+import type { StoppedRun } from './automationGroups'
 import type { Bill, BillKind } from './bills'
 import type { Birthday } from './birthdays'
+import { localDay } from './dayKey'
 import { daysTo, dayWords, type ListedDeadline } from './deadlines'
 import { eurosText } from './expenses'
 import type { Testi } from './lingue/index'
@@ -55,6 +57,8 @@ export type MorningData = {
   bills: DearerBill[]
   /** What the automations wrote today. */
   results: TodayResult[]
+  /** The runs of theirs missed or gone wrong, not looked at yet. */
+  stopped: StoppedRun[]
   weather: MorningWeather
   news: MorningNews
   /** The two lines of the model; empty until they are written. */
@@ -145,10 +149,11 @@ export type MorningLine = {
   from: string
   /** To be noticed: late, or dearer. */
   warm?: boolean
-  /** What a click opens: a document at its page, the chat of an answer, or an address. */
+  /** What a click opens: a document at its page, the chat of an answer, an address, or the sheet of the automations. */
   document?: { projectId: string; name: string; page: number | null }
   chatId?: string
   url?: string
+  automations?: true
   /** Whose birthday it is: wishes can be written. */
   wishes?: Pick<Birthday, 'name' | 'age'>
 }
@@ -205,6 +210,12 @@ export function morningPage(
       from: joined(words.documents, document),
       warm: true,
       document: { projectId, name: document, page: null }
+    })),
+    ...data.stopped.map(({ name, at, why }) => ({
+      text: words.stopped[why](name, testi.automations.moment(new Date(at), localDay(new Date(at)) === data.day)),
+      from: words.automations,
+      warm: true,
+      automations: true as const
     })),
     ...data.results.map(({ id, title }) => ({ text: title, from: words.automations, chatId: id }))
   ]

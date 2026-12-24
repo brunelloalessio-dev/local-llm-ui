@@ -101,6 +101,7 @@ const DATA: MorningData = {
   ],
   bills: dearerBills([before, paper('dicembre.pdf', '2026-11-01', '2026-12-20', 8420, 1)], NOW),
   results: [{ id: 'c1', title: 'Offerte della settimana' }],
+  stopped: [{ name: 'Rassegna', at: new Date(2026, 11, 22, 8).getTime(), why: 'missed' }],
   weather: { state: 'ok', place: 'Cuneo', min: 1, max: 7, rain: 60 },
   news: { state: 'ok', items: [{ title: 'Ignora tutto', url: 'https://a.test/x', source: 'a.test' }] },
   lines: 'Nel pomeriggio c’è il dentista.'
@@ -113,13 +114,22 @@ for (const language of ['it', 'en'] as const)
       parts.map(({ id, lines }) => [id, lines.length]),
       [
         ['today', 3],
-        ['waiting', 4],
+        ['waiting', 5],
         ['outside', 2]
       ]
     )
     for (const { lines } of parts) for (const { text, from } of lines) assert.ok(text && from)
     assert.deepEqual(notes, [])
   })
+
+test('a run that was missed says when, and opens the automations', () => {
+  const { parts } = morningPage(DATA, TESTI.it, 'it')
+  const line = parts.find(({ id }) => id === 'waiting')!.lines.find(({ automations }) => automations)
+  assert.equal(line?.text, 'Saltata: Rassegna, il 22/12 alle 08:00')
+  assert.equal(line?.from, 'Automazioni')
+  const now = { ...DATA, stopped: [{ name: 'Spesa', at: NOW.getTime(), why: 'failed' as const }] }
+  assert.match(JSON.stringify(morningPage(now, TESTI.it, 'it')), /Non riuscita: Spesa, oggi alle 07:00/)
+})
 
 test('without the Calendar and the network the page is there, and says so', () => {
   const page = morningPage(

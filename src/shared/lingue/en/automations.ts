@@ -155,6 +155,7 @@ export const automations: Testi['automations'] = {
   },
   historyMissed: (why: string) => `missed: ${why}`,
   groups: { waiting: 'To look at', running: 'Running', finished: 'Finished' },
+  allSeen: 'Mark all as seen',
   runMissed: 'Run it now',
   missedRun: (moment: string, why: string) => `Missed ${moment}: ${why}.`,
   lastRun: (moment: string) => `Last time: ${moment}.`,

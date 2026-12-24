@@ -18,6 +18,8 @@ export type ChatList = {
   activeId: string | null
   /** Chat that is being answered, if any. */
   answeringId: string | null
+  /** How many automations wait to be looked at. */
+  automationsWaiting: number
 }
 
 /** What can be done to one chat of the list. */

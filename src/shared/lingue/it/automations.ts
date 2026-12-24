@@ -182,6 +182,7 @@ export const automations = {
   historyMissed: (why: string) => `saltata: ${why}`,
   /** The groups of the list. */
   groups: { waiting: 'Da guardare', running: 'In corso', finished: 'Finite' },
+  allSeen: 'Segna tutte come viste',
   runMissed: 'Falla ora',
   /** @param moment Day and time. @param why One of `missedWhy`. */
   missedRun: (moment: string, why: string) => `Saltata ${moment}: ${why}.`,

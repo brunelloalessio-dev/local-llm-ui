@@ -69,8 +69,20 @@ export const safeStorage = {
   }
 }
 
-// No notifications in the tests.
-export const Notification = { isSupported: () => false }
+/** No notifications in the tests, unless one says they are supported: then the texts shown are kept in `shown`. */
+export class Notification {
+  static shown = []
+  static isSupported = () => false
+  constructor({ body }) {
+    this.body = body
+  }
+  on() {
+    return this
+  }
+  show() {
+    Notification.shown.push(this.body)
+  }
+}
 
 /** Sessions: only named, never used without a window. */
 export const session = { fromPartition: () => ({ webRequest: { onBeforeRequest() {} } }) }

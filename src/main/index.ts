@@ -275,7 +275,7 @@ app.whenReady().then(() => {
   createTray()
   onLanguageChange(drawMenus)
   const { finished, timer, longReply } = notices(() => mainWindow, showWindow, sendCommand)
-  startAutomations(alsoToTelegram(finished))
+  startAutomations(alsoToTelegram(finished), () => Boolean(mainWindow?.isFocused()))
   startTelegram()
   startAutoCopy()
   startRecordingSweep()

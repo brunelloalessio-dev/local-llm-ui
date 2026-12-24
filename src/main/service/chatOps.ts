@@ -1,5 +1,6 @@
 import type { OperationName } from '../../shared/operations'
 import { readChatTag } from '../../shared/chatTag'
+import { wroteLast } from '../../shared/automationGroups'
 import { knownMode, receivedAsk } from '../../shared/requests'
 import { askFioca } from '../ask'
 import { drawDecisions } from '../decisions'
@@ -24,6 +25,7 @@ import {
   deleteConversation,
   forkConversation,
   mergeConversations,
+  getAutomations,
   getConversation,
   getSettings,
   pinConversation,
@@ -246,8 +248,13 @@ function chatAnswerOps(): Partial<Record<OperationName, Handler>> {
       const opened = getConversation(id)
       if (opened) setActive(id)
       // The answer of an automation, once opened from anywhere, waits no more.
-      if (opened?.automationId) recordUnseen(opened.automationId, false)
-      else if (body.id === '' || body.id == null) setActive(null)
+      if (opened?.automationId) {
+        // ! Only its last one: yesterday's chat says nothing of today's answer, nor of a run that was missed.
+        const automation = getAutomations().find((one) => one.id === opened.automationId)
+        // The other screens show how many wait: only then they are told.
+        if (automation && wroteLast(automation, id) && recordUnseen(opened.automationId, false))
+          publish({ type: 'cambiato' })
+      } else if (body.id === '' || body.id == null) setActive(null)
       return snapshot(caller)
     },
 

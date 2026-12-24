@@ -6,14 +6,15 @@ import { draftOf } from './automationDraft'
 import { useAutomationSheetState } from './automationSheet'
 
 /**
- * One group of the list, under its name and how many there are. «Finished» is folded away until asked for.
+ * One group of the list, under its name and how many there are. «Finished» is folded away until asked for;
+ * those that wait, when more than one, can be marked as seen together.
  *
  * @param props.group which group
  * @param props.automations the ones in it
  * @returns the group, or nothing when it is empty
  */
 export function AutomationGroupList({ group, automations }: { group: AutomationGroup; automations: Automation[] }) {
-  const { texts, show, toggleCandle, markSeen } = useAutomationSheetState()
+  const { texts, show, toggleCandle, markSeen, markAllSeen } = useAutomationSheetState()
   if (!automations.length) return null
   const heading = (
     <>
@@ -49,7 +50,14 @@ export function AutomationGroupList({ group, automations }: { group: AutomationG
     )
   return (
     <section aria-label={texts.groups[group]}>
-      <h3 className="py-1.5">{heading}</h3>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="py-1.5">{heading}</h3>
+        {group === 'waiting' && automations.length > 1 && (
+          <button type="button" className="btn btn-ghost" onClick={() => void markAllSeen()}>
+            {texts.allSeen}
+          </button>
+        )}
+      </div>
       {rows}
     </section>
   )

@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import { waitingCount } from '../../../shared/automationGroups'
 import { todayResults } from '../../../shared/today'
 import { useLatest } from './useLatest'
 import { eventsOf } from '../../../shared/eventList'
@@ -42,7 +43,8 @@ function chatListSlice({ state, settings, streaming }: Screen): ChatList {
     // An older computer does not send them.
     tagNames: settings.tagNames ?? {},
     activeId: state.activeId,
-    answeringId: streaming?.conversationId ?? null
+    answeringId: streaming?.conversationId ?? null,
+    automationsWaiting: waitingCount(state.automazioni ?? [])
   }
 }
 

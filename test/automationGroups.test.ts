@@ -1,8 +1,9 @@
 // The three groups of the automations, and when one waits to be looked at.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { groupedAutomations, isUntouched, nextStep } from '../src/shared/automationGroups'
-import { normalizeAutomation, readyToSave, type Automation } from '../src/shared/automations'
+import { groupedAutomations, isUntouched, nextStep, stoppedRuns, waitingCount } from '../src/shared/automationGroups'
+import { MORNING_ID, normalizeAutomation, readyToSave, type Automation } from '../src/shared/automations'
+import { TESTI } from '../src/shared/lingue/index'
 
 const one = (id: string, more: Partial<Automation> = {}): Automation => ({
   ...normalizeAutomation({ id, nome: id, richiesta: 'x', ora: '08:00', giorni: [1], attiva: true })!,
@@ -43,4 +44,21 @@ test('only the computer says that one waits: saving it from a screen changes not
   assert.equal(readyToSave(one('a', { unseen: true }), one('a'), now).unseen, undefined)
   assert.equal(readyToSave(one('a'), one('a', { unseen: true }), now).unseen, true)
   assert.equal(normalizeAutomation({ ...one('a'), unseen: true })?.unseen, true)
+})
+
+test('the morning sheet names what was missed or went wrong, until it is looked at, and never itself', () => {
+  const run = { at: 1, durationMs: 1, failed: false, preview: '' }
+  const missed = { ...run, at: 2, missed: 'off' as const }
+  const all = [
+    one('missed', { unseen: true, log: [run, missed] }),
+    one('failed', { unseen: true, log: [{ ...run, failed: true }] }),
+    one('answered', { unseen: true, log: [missed, run] }),
+    one('looked', { log: [missed] }),
+    one(MORNING_ID, { unseen: true, log: [missed] })
+  ]
+  assert.equal(waitingCount(all), 4)
+  assert.deepEqual(stoppedRuns(all, TESTI.it.automations), [
+    { name: 'missed', at: 2, why: 'missed' },
+    { name: 'failed', at: 1, why: 'failed' }
+  ])
 })

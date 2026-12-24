@@ -2,6 +2,7 @@
 // weather and the news. The model writes two lines on top and nothing else.
 // ! Only the window asks (IPC), never `operations.ts`, and no chat is written: the page would travel to the phone.
 import { ipcMain } from 'electron'
+import { stoppedRuns } from '../shared/automationGroups'
 import { safeComment } from '../shared/monthCloseComment'
 import { daysTo } from '../shared/deadlines'
 import { localDay } from '../shared/dayKey'
@@ -46,7 +47,7 @@ import { isTestCopy } from './paths'
 import { projectDocuments } from './projectDocuments'
 import { isLocked } from './storage/dataKey'
 import { readSealed, writeSealed } from './storage/sealedFile'
-import { getSettings, sortedConversations } from './store'
+import { getAutomations, getSettings, sortedConversations } from './store'
 
 /** What is kept of the page of a day: what took time to read, and the two lines. The rest is read again. */
 type Kept = {
@@ -170,6 +171,7 @@ export async function readMorning(now = new Date()): Promise<MorningData> {
     deadlines: listedDeadlines(now).filter((item) => daysTo(item.day, now) <= MORNING_DEADLINE_DAYS),
     bills: dearerBills(billPapers(now), now),
     results: todayResults(sortedConversations(), now, replyInProgress()?.conversationId),
+    stopped: stoppedRuns(getAutomations(), computerTexts().automations),
     weather: !morningPlace ? { state: 'off' } : weather && place === morningPlace ? weather : { state: 'wait' },
     news: !morningNews ? { state: 'off' } : news && feeds === feedsKey() ? news : { state: 'wait' },
     // ! The lines are about the documents: with the chats locked they stay closed too.

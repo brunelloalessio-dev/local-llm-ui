@@ -53,6 +53,11 @@ export function useAutomationSheet() {
   }
   /** Says that the last run was looked at. Without the computer nothing changes: it stays in its group. */
   const markSeen = (id: string) => void ask(() => window.lume.vistaAutomazione(id))
+  /** The same for all those that wait, one after the other: it stops at the first the computer does not answer. */
+  const markAllSeen = async () => {
+    for (const { id, unseen } of host.automations)
+      if (unseen && !(await ask(() => window.lume.vistaAutomazione(id)))) return
+  }
   const saved = draft ? host.automations.find((automation) => automation.id === draft.id) : undefined
   const changed = draft ? draftChanged(draft, saved, texts) : false
   /** Saves the draft being edited; resolves false when there is none. */
@@ -81,19 +86,19 @@ export function useAutomationSheet() {
     },
     save,
     markSeen,
+    markAllSeen,
     /** Runs one from the list, as it is saved. */
-    runAgain: (automation: ReadyAutomation) => {
-      markSeen(automation.id)
-      return tryDraft({
+    runAgain: (automation: ReadyAutomation) =>
+      tryDraft({
         readOnly: true,
         changed: false,
         save,
         draft: automation,
         ask,
         onOpenChat: host.onOpenChat,
-        openSheet
-      })
-    },
+        openSheet,
+        onStarted: () => markSeen(automation.id)
+      }),
     tryNow: () =>
       tryDraft({ readOnly: host.readOnly, changed, save, draft, ask, onOpenChat: host.onOpenChat, openSheet })
   }
@@ -161,6 +166,7 @@ async function saveDraft(
  * @param input.ask the call to the computer
  * @param input.onOpenChat opens the chat of the trial
  * @param input.openSheet opens the sheet of one that has no chat
+ * @param input.onStarted told only when it really started: refused, it still waits
  * @returns nothing
  */
 async function tryDraft(input: {
@@ -171,12 +177,15 @@ async function tryDraft(input: {
   ask: (operation: () => Promise<AutomationResult>) => Promise<AutomationResult | null>
   onOpenChat: (chatId: string, state: AutomationResult['state']) => void
   openSheet: (id: string) => boolean
+  onStarted?: () => void
 }): Promise<void> {
   if (!input.draft) return
   // Try what is on screen: save first, if something changed.
   if (!input.readOnly && input.changed && !(await input.save())) return
   // The morning sheet and the diary are of the window: elsewhere the computer says where they open.
-  if (input.openSheet(input.draft.id)) return
+  if (input.openSheet(input.draft.id)) return input.onStarted?.()
   const result = await input.ask(() => window.lume.provaAutomazione(input.draft!.id))
-  if (result?.chatId) input.onOpenChat(result.chatId, result.state)
+  if (!result?.chatId) return
+  input.onStarted?.()
+  input.onOpenChat(result.chatId, result.state)
 }

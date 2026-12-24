@@ -211,11 +211,13 @@ export function recordEventDone(id: string, key: string): void {
  *
  * @param id - which automation
  * @param unseen - true after a run, false once the person has opened it
+ * @returns whether something changed
  */
-export function recordUnseen(id: string, unseen: boolean): void {
+export function recordUnseen(id: string, unseen: boolean): boolean {
   const found = getAutomations().find((item) => item.id === id)
-  if (!found || Boolean(found.unseen) === unseen) return
+  if (!found || Boolean(found.unseen) === unseen) return false
   const { unseen: _was, ...rest } = found
   setAutomations(getAutomations().map((item) => (item === found ? { ...rest, ...(unseen && { unseen: true }) } : item)))
   persist()
+  return true
 }

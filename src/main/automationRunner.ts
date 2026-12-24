@@ -39,6 +39,7 @@ import {
   getAutomations,
   getConversation,
   getSettings,
+  getState,
   sortedConversations,
   saveConversation,
   recordOutcome,
@@ -309,6 +310,8 @@ export function noteMissedRuns(now = new Date()): void {
   let noted = false
   for (const automation of scheduled())
     for (const at of missedRuns(automation, now)) {
+      // Who had already written the page of that day missed nothing.
+      if (automation.id === DIARY_ID && wroteOn(localDay(new Date(at)))) continue
       const missed = seenWaiting.delete(`${automation.id}:${at}`) ? 'busy' : 'off'
       recordRun(automation.id, { at, durationMs: 0, failed: false, preview: '', missed })
       recordUnseen(automation.id, true)
@@ -357,10 +360,12 @@ async function runSheet(
  *
  * @param now - the current moment
  * @param onFinished - called when an answer is ready to be announced
+ * @param inFront - whether the window is in front of the person
  */
 export async function checkAutomations(
   now = new Date(),
-  onFinished: (finished: Finished) => void = () => {}
+  onFinished: (finished: Finished) => void = () => {},
+  inFront: () => boolean = () => false
 ): Promise<void> {
   if (working || replyInProgress()) return
   const byEvent = scheduled().some((item) => item.attiva && item.beforeEvent)
@@ -447,7 +452,8 @@ export async function checkAutomations(
         recordSignature(automation.id, signature)
         // ! The old fingerprint is the one in `automation`, read before this run.
         if (shouldAnnounce(automation, signature)) {
-          recordUnseen(automation.id, true)
+          // Opened while it was being written, and still in front: it has been seen.
+          recordUnseen(automation.id, !(inFront() && getState().activeId === chat.id))
           onFinished({ automazione: automation, chatId: chat.id })
         }
       }
@@ -473,15 +479,16 @@ export async function checkAutomations(
  * Checks every minute, shortly after startup and after waking up.
  *
  * @param onFinished - passed to `checkAutomations`
+ * @param inFront - passed to `checkAutomations`
  */
-export function startAutomations(onFinished?: (finished: Finished) => void): void {
+export function startAutomations(onFinished?: (finished: Finished) => void, inFront?: () => boolean): void {
   /** One check, with the current time. */
   const check = () => {
     // The same clock serves the expiry warnings: Fioca can stay open for weeks.
     if (noteExpiringChats()) publish({ type: 'risincronizza' })
     noteWaiting(new Date())
     noteMissedRuns()
-    void checkAutomations(new Date(), onFinished)
+    void checkAutomations(new Date(), onFinished, inFront)
     void warmForNextAutomation(new Date())
   }
   setInterval(check, 60_000)
