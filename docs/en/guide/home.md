@@ -38,6 +38,8 @@ If a project holds receipts, invoices or bills and you ask “collect the expens
 
 Deadlines, spending and documents of one thing of the house are on one page: the [Dossier](projects.md#dossier) of its project.
 
+**Sheet for the phone call:** in the dossier, before calling a supplier. The customer number and the last bill come from the documents; you write what to ask, who answers and the case number. Print it and keep it in the project. Only in the computer’s window.
+
 ## Letters, mail and contacts
 
 ### Writing a letter

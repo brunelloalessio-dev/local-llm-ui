@@ -120,3 +120,21 @@ test('the page answers without the model, and reads a new document only with the
     await browser.close()
   }
 })
+
+test('the sheet for a phone call takes the number from the bill and is kept in the project', async ({ fioca }) => {
+  const { window } = fioca
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  await window.getByRole('button', { name: 'Azioni del progetto Auto' }).click()
+  await window.getByRole('menuitem', { name: 'Fascicolo' }).click()
+  const sheet = window.getByRole('dialog', { name: 'Fascicolo: Auto' })
+  await sheet.getByRole('button', { name: 'Foglio per la telefonata' }).click()
+  await expect(sheet.getByText('Nessuna bolletta nei documenti.')).toBeVisible()
+  await sheet.getByRole('textbox', { name: 'Chi chiami' }).fill('Agenzia Lodi')
+  await sheet.getByRole('textbox', { name: 'Cosa chiedere' }).fill('Perché il premio è salito?')
+  await sheet.getByRole('textbox', { name: 'Numero di pratica' }).fill('P-42')
+  await sheet.getByRole('button', { name: 'Tieni nel progetto' }).click()
+  await expect(sheet.getByText('Tenuto nei documenti del progetto.')).toBeVisible()
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/call.png` })
+  await sheet.getByRole('button', { name: 'Fascicolo: Auto' }).click()
+  await expect(sheet.getByRole('button', { name: /Telefonata .*\d/ })).toBeVisible()
+})

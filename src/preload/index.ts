@@ -265,7 +265,9 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   },
   dossier: {
     read: (projectId: string) => ipcRenderer.invoke('dossier:read', projectId),
-    learn: (projectId: string, name: string) => ipcRenderer.invoke('dossier:learn', projectId, name)
+    learn: (projectId: string, name: string) => ipcRenderer.invoke('dossier:learn', projectId, name),
+    callFacts: (projectId: string) => ipcRenderer.invoke('dossier:call-facts', projectId),
+    keepCall: (projectId: string, text: string) => ipcRenderer.invoke('dossier:keep-call', projectId, text)
   },
   ledger: { read: () => ipcRenderer.invoke('ledger:read') },
   diary: {

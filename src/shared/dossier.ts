@@ -4,6 +4,7 @@
  * says which document it comes from. Logic only.
  */
 import { localDay } from './dayKey'
+import type { CallFacts } from './phoneCall'
 import { parseContact } from './contact'
 import type { Deadline, DeadlineKind } from './deadlines'
 import type { DocumentFacts, FactKind } from './documentFacts'
@@ -26,6 +27,10 @@ export type DossierApi = {
     read: (projectId: string) => Promise<DossierData>
     /** Reads one document with the model of the project, for its facts. Called only by the button. */
     learn: (projectId: string, name: string) => Promise<DossierData & { problem?: DossierProblem }>
+    /** What the bills of the project say, for the sheet of a phone call. */
+    callFacts: (projectId: string) => Promise<CallFacts>
+    /** Keeps the sheet of a phone call among the documents. */
+    keepCall: (projectId: string, text: string) => Promise<boolean>
   }
 }
 

@@ -36,6 +36,8 @@ Se in un progetto hai messo scontrini, fatture o ricevute e chiedi «raccogli le
 
 Scadenze, spese e documenti di una cosa di casa stanno in una pagina: il [Fascicolo](progetti.md#fascicolo) del suo progetto.
 
+**Foglio per la telefonata:** nel Fascicolo, prima di chiamare un fornitore. Numero cliente e ultima bolletta vengono dai documenti; scrivi cosa chiedere, il nome di chi risponde e il numero di pratica. Si stampa e si tiene nel progetto. Solo nella finestra del computer.
+
 ## Lettere, mail e contatti
 
 ### Scrivere una lettera

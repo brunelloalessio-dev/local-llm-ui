@@ -52,5 +52,22 @@ export const dossier: Testi['dossier'] = {
     gone: 'That document is gone, or has changed.'
   },
   onComputer: 'Deadlines and spending are shown in the Fioca window on the computer.',
-  note: 'Only spending with a date counts, up to today.'
+  note: 'Only spending with a date counts, up to today.',
+  call: {
+    open: 'Sheet for the phone call',
+    title: (name) => `Phone call: ${name}`,
+    subtitle: 'The customer number and the last bill come from the documents. Write the rest yourself.',
+    firm: 'Who you call',
+    account: 'Customer number',
+    lastBill: 'Last bill',
+    bill: (document, period, total) => [document, period, total].filter(Boolean).join(' · '),
+    noBill: 'No bill among the documents.',
+    ask: 'What to ask',
+    operator: 'Name of who answered',
+    number: 'Case number',
+    keep: 'Keep in the project',
+    kept: 'Kept among the documents of the project.',
+    notKept: 'It was not saved: the project has too many documents or the chats are locked.',
+    name: (day) => `Phone call ${day}`
+  }
 }

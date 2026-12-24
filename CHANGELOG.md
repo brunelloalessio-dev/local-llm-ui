@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Prossima versione
 
+- **Foglio per la telefonata:** nel **Fascicolo**, numero cliente e ultima bolletta presi dai documenti, spazio per cosa chiedere, chi risponde e il numero di pratica; si stampa e si tiene nel progetto.
 - **Il giorno dell’esame:** in **Carte di oggi** dici quando è l’esame delle schede di una chat: si dividono sui giorni che restano, la vigilia si ripassa tutto, e una riga dice se sei in pari.
 - **Dov’è la carta:** su un documento di un progetto scrivi dove tieni l’originale («faldone blu, 12»); si vede nell’elenco e nel Fascicolo, e la ricerca lo trova. Solo nella finestra del computer.
 - **Diario:** due clic veloci su **Tieni** non raddoppiano più il testo, fermarsi prima che il microfono parta non dice più che manca, e con le chat bloccate l’avviso della sera non arriva.

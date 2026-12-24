@@ -265,6 +265,9 @@ export const PAPER_NAME_CHARS = 50
 export const DOCUMENT_NAME_MAX = 200
 /** Where the paper is kept («blue binder, 12»), written by hand on a document. */
 export const DOCUMENT_PLACE_MAX = 80
+/** What to ask, on the sheet for a phone call, and the whole sheet kept in the project. */
+export const CALL_ASK_MAX = 1000
+export const CALL_TEXT_MAX = 3000
 /** Rows of a month-end table, and the longest label of one row. */
 export const MONTH_CLOSE_ROWS_MAX = 30
 export const MONTH_CLOSE_LABEL_MAX = 80

@@ -1,14 +1,22 @@
 // The dossier of a project: what is known of its documents, and the reading of a new one with the model.
 // ! Only the window asks (IPC), never `operations.ts`: like the texts of the documents, what they say does not travel.
+import { randomUUID } from 'crypto'
 import { ipcMain } from 'electron'
 import type { DossierData, DossierProblem } from '../shared/dossier'
 import { factsRead, FACTS_SCHEMA, FACTS_SYSTEM, joinedFacts } from '../shared/documentFactsRead'
 import type { DocumentFacts } from '../shared/documentFacts'
 import { documentBudget, partSize, splitIntoParts } from '../shared/documentParts'
-import { DOCUMENT_NAME_MAX, DOSSIER_PARTS_MAX, DOSSIER_TIMEOUT_MS } from '../shared/limits'
-import type { ProjectDocument } from '../shared/projectDocuments'
+import {
+  CALL_TEXT_MAX,
+  DOCUMENT_NAME_MAX,
+  DOSSIER_PARTS_MAX,
+  DOSSIER_TIMEOUT_MS,
+  PROJECT_DOCUMENTS_MAX
+} from '../shared/limits'
+import { callFacts, type CallFacts } from '../shared/phoneCall'
+import { newDocumentName, type ProjectDocument } from '../shared/projectDocuments'
 import type { Settings } from '../shared/types'
-import { isText, oneLine } from '../shared/validate'
+import { boundedText, isText, oneLine } from '../shared/validate'
 import { replyInProgress } from './chat'
 import { externalDestination } from './computerFiles'
 import { listedDeadlines } from './deadlinesWindow'
@@ -17,6 +25,8 @@ import { projectDocuments, saveProjectDocuments } from './projectDocuments'
 import { knownProject } from './projectPhotos'
 import { isLocked } from './storage/dataKey'
 import { getSettings } from './store'
+import { publish } from './eventStream'
+import { computerTexts } from './language'
 
 /** Whether a document is being read: one at a time, whatever the window asks. */
 let reading = false
@@ -109,4 +119,36 @@ ipcMain.handle('dossier:read', (_event, projectId: unknown) => dossierData(proje
 ipcMain.handle('dossier:learn', async (_event, projectId: unknown, name: unknown) => {
   const problem = await learn(projectId, name)
   return { ...dossierData(projectId), ...(problem && { problem }) }
+})
+
+ipcMain.handle('dossier:call-facts', (_event, projectId: unknown): CallFacts => {
+  const id = knownProject(projectId)
+  return id ? callFacts(projectDocuments(id)) : { firm: '' }
+})
+
+// ! Only the window: the sheet becomes a document of the project, with no facts to read and no sum to count.
+ipcMain.handle('dossier:keep-call', (_event, projectId: unknown, value: unknown): boolean => {
+  const id = knownProject(projectId)
+  const text = boundedText(value, CALL_TEXT_MAX).trim()
+  if (!id || !text || isLocked()) return false
+  const documents = projectDocuments(id)
+  if (documents.length >= PROJECT_DOCUMENTS_MAX) return false
+  const words = computerTexts()
+  const day = new Date().toLocaleDateString(words.week.deadlines.locale)
+  const name = newDocumentName(
+    words.dossier.call.name(day.replace(/\//g, '-')),
+    documents.map((doc) => doc.name)
+  )
+  saveProjectDocuments(id, [
+    ...documents,
+    {
+      id: randomUUID(),
+      name,
+      text,
+      addedAt: Date.now(),
+      facts: { kind: 'other', days: [], sums: [], people: [] }
+    }
+  ])
+  publish({ type: 'cambiato' })
+  return true
 })

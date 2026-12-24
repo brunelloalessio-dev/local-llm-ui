@@ -66,5 +66,25 @@ export const dossier = {
     gone: 'Quel documento non c’è più, o è cambiato.'
   } as Record<DossierProblem, string>,
   onComputer: 'Scadenze e spese si vedono nella finestra di Fioca sul computer.',
-  note: 'Contano solo le spese con una data, fino a oggi.'
+  note: 'Contano solo le spese con una data, fino a oggi.',
+  call: {
+    open: 'Foglio per la telefonata',
+    /** @param name Name of the project. */
+    title: (name: string) => `Telefonata: ${name}`,
+    subtitle: 'Il numero cliente e l’ultima bolletta vengono dai documenti. Il resto scrivilo tu.',
+    firm: 'Chi chiami',
+    account: 'Numero cliente',
+    lastBill: 'Ultima bolletta',
+    /** @param document Name of the file. @param period Its days, or empty. @param total Its total, or empty. */
+    bill: (document: string, period: string, total: string) => [document, period, total].filter(Boolean).join(' · '),
+    noBill: 'Nessuna bolletta nei documenti.',
+    ask: 'Cosa chiedere',
+    operator: 'Nome dell’operatore',
+    number: 'Numero di pratica',
+    keep: 'Tieni nel progetto',
+    kept: 'Tenuto nei documenti del progetto.',
+    notKept: 'Non si è salvato: il progetto ha troppi documenti o le chat sono chiuse.',
+    /** @param day The day, written. */
+    name: (day: string) => `Telefonata ${day}`
+  }
 }
