@@ -3,7 +3,9 @@ export const kept = {
   menu: 'Raccolta',
   title: 'Raccolta',
   subtitle: 'Testi, fogli, tabelle e grafici che hai tenuto.',
-  none: 'Ancora niente. Il tasto «Tieni» di un foglio, di una tabella o di un grafico li mette qui, e i testi scritti con Fioca ci arrivano da soli.',
+  none: 'Ancora niente',
+  noneHint:
+    'Il tasto «Tieni» di un foglio, di una tabella o di un grafico li mette qui, e i testi scritti con Fioca ci arrivano da soli.',
   all: 'Tutto',
   kinds: { text: 'Testi', sheet: 'Fogli', table: 'Tabelle', chart: 'Grafici' },
   one: { text: 'Testo', sheet: 'Foglio', table: 'Tabella', chart: 'Grafico' },

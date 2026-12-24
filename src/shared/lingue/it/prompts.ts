@@ -3,7 +3,8 @@ import type { CommandText } from '../../slashCommands'
 export const prompts = {
   title: 'Le mie istruzioni',
   subtitle: 'Testi pronti e procedure che usi spesso. Scrivi «/» nel messaggio per ritrovarli.',
-  none: 'Nessuna istruzione, per ora. Salva la prima.',
+  none: 'Nessuna istruzione, per ora',
+  noneHint: 'Salva la prima: un testo che scrivi spesso, o una procedura con i suoi passi.',
   newPrompt: 'Nuovo testo pronto',
   newTitle: 'Nuovo testo pronto',
   all: 'Tutti',

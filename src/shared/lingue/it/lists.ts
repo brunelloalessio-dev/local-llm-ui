@@ -3,7 +3,10 @@ export const lists = {
   menu: 'Liste',
   title: 'Le mie liste',
   subtitle: 'La spesa, le cose da fare. Si spuntano anche dal telefono.',
-  none: 'Nessuna lista, per ora. Scrivi una cosa qui sotto, o chiedi «aggiungi il latte alla spesa».',
+  none: 'Nessuna lista, per ora',
+  noneHint: 'Scrivi una cosa qui sotto, o chiedi «aggiungi il latte alla spesa».',
+  /** Goes to the field of the first thing. */
+  begin: 'Comincia una lista',
   listName: 'Lista',
   newItem: 'Cosa aggiungere',
   newList: 'Nuova lista',

@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { TICK_ITEM_MAX, TICK_LIST_NAME_MAX } from '../../../../shared/limits'
 import { useLanguage } from '../../language'
+import { EmptyState } from '../common/EmptyState'
 import { Sheet } from '../common/Sheet'
 import { TickListChips } from './TickListChips'
 import { wantedList } from './listsSheetStore'
@@ -22,6 +23,7 @@ export function ListsSheet() {
   const [name, setName] = useState('')
   const [text, setText] = useState('')
   const [problem, setProblem] = useState('')
+  const field = useRef<HTMLInputElement>(null)
   const same = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase()
   const list = chosen ? (lists.find((item) => same(item.name, chosen)) ?? lists[0]) : undefined
   const naming = !list
@@ -45,7 +47,13 @@ export function ListsSheet() {
     <Sheet title={words.title} subtitle={words.subtitle}>
       <div className="space-y-3">
         <TickListChips shown={list?.id ?? null} onChoose={setChosen} />
-        {!lists.length && <p className="text-sm text-white/70">{words.none}</p>}
+        {!lists.length && (
+          <EmptyState title={words.none} line={words.noneHint}>
+            <button type="button" className="btn btn-solid" onClick={() => field.current?.focus()}>
+              {words.begin}
+            </button>
+          </EmptyState>
+        )}
         <form
           className="flex flex-wrap gap-2"
           onSubmit={(event) => {
@@ -64,6 +72,7 @@ export function ListsSheet() {
             />
           )}
           <input
+            ref={field}
             className="field min-w-0 flex-1"
             aria-label={words.newItem}
             placeholder={words.addTo(target)}

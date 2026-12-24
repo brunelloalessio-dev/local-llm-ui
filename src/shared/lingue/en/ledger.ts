@@ -15,7 +15,8 @@ export const ledger: Testi['ledger'] = {
   month: (month, amount) => `${month}: ${amount}`,
   allMonths: 'The whole year',
   none: 'Nothing spent here.',
-  empty: 'Nothing yet. Photograph a receipt or a bill and put it in a project.',
+  empty: 'Nothing yet',
+  emptyHint: 'Photograph a receipt or a bill and put it in a project.',
   out: 'Not in the total',
   why: {
     undated: () => 'no date',
@@ -25,7 +26,7 @@ export const ledger: Testi['ledger'] = {
   sheet: 'Open in the sheet',
   sheetName: (year) => `Spending ${year}`,
   head: ['Day', 'What', 'Category', 'Project', 'Euros', 'Document'],
-  thingsEmpty: 'Nothing yet. Write “I bought…” with the photo of the receipt, and keep it with its warranty.',
+  thingsHint: 'Write “I bought…” with the photo of the receipt, and keep it with its warranty.',
   noPrice: 'price not found',
   warranty: (day) => `under warranty until ${day}`,
   warrantyOver: (day) => `warranty ended on ${day}`

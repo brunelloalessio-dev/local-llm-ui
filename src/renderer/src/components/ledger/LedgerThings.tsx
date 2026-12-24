@@ -2,6 +2,7 @@ import { dayWords, daysTo } from '../../../../shared/deadlines'
 import { eurosText } from '../../../../shared/expenses'
 import { DEADLINE_SOON_DAYS } from '../../../../shared/limits'
 import { useLanguage } from '../../language'
+import { EmptyState } from '../common/EmptyState'
 import { LedgerSource } from './LedgerSource'
 import { useLedgerView } from './ledgerView'
 
@@ -15,7 +16,7 @@ export function LedgerThings() {
   const words = testi.ledger
   const { things, now } = useLedgerView()
   const say = (day: string) => dayWords(day, testi.week.deadlines.locale, now)
-  if (!things.length) return <p className="text-white/70">{words.thingsEmpty}</p>
+  if (!things.length) return <EmptyState title={words.empty} line={words.thingsHint} />
   return (
     <ul className="divide-y divide-white/10" aria-label={words.tabs.things}>
       {things.map(({ projectId, project, document, what, cents, bought, end }) => {

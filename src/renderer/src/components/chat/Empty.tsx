@@ -2,16 +2,14 @@ import { useState } from 'react'
 import { isHomeAddress } from '../../../../shared/modelLocation'
 import { isInstalled } from '../../../../shared/recommendedModel'
 import { ExampleInvite } from '../onboarding/ExampleInvite'
-import { Mark } from '../common/Mark'
+import { DayCandle } from './DayCandle'
 import { TemporaryGhost } from './TemporaryGhost'
 import { useOpenChat } from './conversation'
 import { useLanguage } from '../../language'
 import { Today } from './Today'
 
 /**
- * The new chat: the flame, the question and a ready-made idea to tap.
- *
- * ! NewChatLight finds the flame through data-fiamma and tilts it through data-inclina.
+ * The new chat: the candle, the question and a ready-made idea to tap.
  *
  * @param props.external outside service that receives the questions, or null
  * @param props.projectName name of the project, if the chat is in one
@@ -44,13 +42,7 @@ export function Empty({
           <TemporaryGhost size={64} />
         </div>
       ) : (
-        <div data-fiamma className="h-11 w-11">
-          <div className="si-accende">
-            <div data-inclina className="origin-[50%_80%]">
-              <Mark size={44} lit />
-            </div>
-          </div>
-        </div>
+        <DayCandle />
       )}
       {projectName && <p className="sorge mt-4 text-xs text-white/70">{labels.project(projectName)}</p>}
       <h1 className="sorge mt-5 text-3xl font-semibold tracking-tight [--n:1] sm:text-4xl">{labels.question}</h1>

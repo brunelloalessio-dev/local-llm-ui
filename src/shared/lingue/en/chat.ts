@@ -45,6 +45,7 @@ export const chat: typeof model = {
   summaryKept: 'The model keeps the summary. The messages stay in this chat.',
   project: (name) => `Project ${name}`,
   question: 'What would you like to know?',
+  blow: 'Blow on the candle',
   questionsGoTo: (service) => `Your questions go to ${service}.`,
   modelAtHome: (where) => `The model runs on another computer at home (${where}).`,
   modelHere: 'The model runs on your computer.',

@@ -24,7 +24,8 @@ export const ledger = {
   month: (month: string, amount: string) => `${month}: ${amount}`,
   allMonths: 'Tutto l’anno',
   none: 'Nessuna spesa qui.',
-  empty: 'Ancora niente. Fotografa uno scontrino o una bolletta e mettila in un progetto.',
+  empty: 'Ancora niente',
+  emptyHint: 'Fotografa uno scontrino o una bolletta e mettila in un progetto.',
   out: 'Fuori dal totale',
   why: {
     undated: () => 'senza data',
@@ -35,7 +36,7 @@ export const ledger = {
   sheet: 'Apri nel foglio',
   sheetName: (year: number) => `Spese ${year}`,
   head: ['Giorno', 'Cosa', 'Categoria', 'Progetto', 'Euro', 'Documento'],
-  thingsEmpty: 'Ancora niente. Scrivi «ho comprato…» con la foto dello scontrino, e tienilo con la sua garanzia.',
+  thingsHint: 'Scrivi «ho comprato…» con la foto dello scontrino, e tienilo con la sua garanzia.',
   noPrice: 'prezzo non trovato',
   warranty: (day: string) => `garanzia fino al ${day}`,
   warrantyOver: (day: string) => `garanzia finita il ${day}`

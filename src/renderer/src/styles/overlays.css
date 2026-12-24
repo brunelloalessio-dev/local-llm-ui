@@ -67,6 +67,9 @@
   .candela-lingua,
   .candela-cuore,
   .candela-punta,
+  .wax-candle-flame,
+  .day-candle-out .day-candle-flame,
+  .day-candle-smoke,
   .msg-in,
   .candela-attesa,
   .entra,
@@ -88,6 +91,8 @@
 
   .phone-drawer,
   .phone-shade,
+  .wax-candle-wax,
+  .wax-candle-top,
   .sheet-panel {
     transition: none;
   }

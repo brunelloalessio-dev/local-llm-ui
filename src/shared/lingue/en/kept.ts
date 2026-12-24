@@ -5,7 +5,9 @@ export const kept: Testi['kept'] = {
   menu: 'Collection',
   title: 'Collection',
   subtitle: 'Texts, sheets, tables and charts you have kept.',
-  none: 'Nothing yet. The “Keep” button of a sheet, a table or a chart puts it here, and the texts written with Fioca come by themselves.',
+  none: 'Nothing yet',
+  noneHint:
+    'The “Keep” button of a sheet, a table or a chart puts it here, and the texts written with Fioca come by themselves.',
   all: 'All',
   kinds: { text: 'Texts', sheet: 'Sheets', table: 'Tables', chart: 'Charts' },
   one: { text: 'Text', sheet: 'Sheet', table: 'Table', chart: 'Chart' },

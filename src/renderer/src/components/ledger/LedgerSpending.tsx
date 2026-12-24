@@ -2,6 +2,7 @@ import { eurosText } from '../../../../shared/expenses'
 import { ledgerGrid } from '../../../../shared/ledger'
 import { useLanguage } from '../../language'
 import { ChoiceNameContext } from '../common/choiceName'
+import { EmptyState } from '../common/EmptyState'
 import { Select } from '../common/Select'
 import { openSheet } from '../sheet/sheetStore'
 import { LedgerFilters } from './LedgerFilters'
@@ -19,7 +20,7 @@ export function LedgerSpending() {
   const { lingua, testi } = useLanguage()
   const words = testi.ledger
   const { lines, year, years, filter, choose } = useLedgerView()
-  if (!lines.length) return <p className="text-white/70">{words.empty}</p>
+  if (!lines.length) return <EmptyState title={words.empty} line={words.emptyHint} />
   const { rows, cents, out } = year
   return (
     <div className="space-y-3">

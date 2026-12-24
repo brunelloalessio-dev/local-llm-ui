@@ -13,7 +13,7 @@ test('things proposed for a list go in only with the click, and are ticked and c
   // Nothing is on the list before the click.
   await window.getByRole('button', { name: 'Liste' }).click()
   const sheet = window.getByRole('dialog')
-  await expect(sheet.getByText('Nessuna lista, per ora.', { exact: false })).toBeVisible()
+  await expect(sheet.getByText('Nessuna lista, per ora')).toBeVisible()
   await window.keyboard.press('Escape')
 
   await window.getByRole('button', { name: 'Aggiungi le 2' }).click()

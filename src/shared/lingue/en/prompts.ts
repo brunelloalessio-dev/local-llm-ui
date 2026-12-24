@@ -5,7 +5,8 @@ import type { Testi } from '../it'
 export const prompts: Testi['prompts'] = {
   title: 'My instructions',
   subtitle: 'Ready texts and procedures you use often. Type “/” in the message to find them.',
-  none: 'No instructions yet. Save the first one.',
+  none: 'No instructions yet',
+  noneHint: 'Save the first one: a text you write often, or a procedure with its steps.',
   newPrompt: 'New ready text',
   newTitle: 'New ready text',
   all: 'All',

@@ -283,3 +283,60 @@
     transform: rotate(3deg) scaleY(1.06);
   }
 }
+
+/* The candle of the new chat, blown out by a click (`DayCandle`): the flame bends, goes out and lights again.
+   ! OUT_MS in DayCandle.tsx lasts as long as these. */
+.day-candle-flame {
+  transform-origin: 50% 85%;
+}
+
+.day-candle-out .day-candle-flame {
+  animation: day-candle-blow 3200ms ease-out both;
+}
+
+.day-candle-smoke {
+  fill: none;
+  stroke: rgb(var(--ink) / 0.55);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 38 200;
+  animation: day-candle-smoke 2600ms ease-out 260ms both;
+}
+
+@keyframes day-candle-blow {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  6% {
+    transform: rotate(38deg) scale(0.86, 0.92);
+    opacity: 1;
+  }
+  11%,
+  94% {
+    transform: rotate(52deg) scale(0.2);
+    opacity: 0;
+  }
+  94.1% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes day-candle-smoke {
+  0% {
+    stroke-dashoffset: 38;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}

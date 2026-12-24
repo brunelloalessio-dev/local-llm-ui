@@ -47,6 +47,8 @@ export const chat = {
   /** Line above the question of a new chat. */
   project: (name: string) => `Progetto ${name}`,
   question: 'Cosa vuoi sapere?',
+  /** The candle of the new chat: a click puts it out, and it lights again by itself. */
+  blow: 'Soffia sulla candela',
   /** Says that the questions leave the computer, and for where. */
   questionsGoTo: (service: string) => `Le domande vanno a ${service}.`,
   modelAtHome: (where: string) => `Il modello gira su un altro computer di casa (${where}).`,

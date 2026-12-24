@@ -25,6 +25,8 @@ type Scene = {
   pointer: [number, number] | null
   lantern: [number, number] | null
   lit: boolean
+  /** The light of the flame: 1 lit, towards 0 while it is blown out. */
+  glow: number
   lastGesture: number
   lastFrame: number
   frameId: number
@@ -209,7 +211,10 @@ function paintLit(
   const progress = Math.min(1, seconds / 1.2)
   const eased = 1 - Math.pow(1 - progress, 3)
   const settle = Math.min(1, Math.max(0, (seconds - 0.9) / 1.1))
-  halo(scene.light, scene.W, scene.H, cx, cy, (60 + eased * 420) * flicker, 0.44 - 0.29 * eased)
+  // Blown out, the light around the flame goes with it and comes back when it lights again.
+  const blownOut = scene.area.querySelector('[data-spenta]') !== null
+  scene.glow += ((blownOut ? 0 : 1) - scene.glow) * (1 - Math.pow(0.85, step))
+  halo(scene.light, scene.W, scene.H, cx, cy, (60 + eased * 420) * flicker, (0.44 - 0.29 * eased) * scene.glow)
   if (progress < 1) {
     scene.light.strokeStyle = `rgba(242,201,138,${(1 - progress) * 0.38})`
     scene.light.lineWidth = 1.5
@@ -236,7 +241,7 @@ function paintLit(
     cx,
     cy,
     100 + typedLength * 2 + liveliness * 50,
-    (0.1 + liveliness * 0.18) * settle
+    (0.1 + liveliness * 0.18) * settle * scene.glow
   )
   tiltFlame(scene, cx, settle, liveliness)
   cutDarkness(scene, radius, typedLength, settle, cx, cy)
@@ -408,6 +413,7 @@ export function mountNewChatLight(
     pointer: null,
     lantern: null,
     lit: false,
+    glow: 1,
     lastGesture: t0,
     lastFrame: 0,
     frameId: 0,
@@ -446,6 +452,8 @@ export function mountNewChatLight(
   resizes.observe(area)
   window.addEventListener('pointermove', onPointer, { passive: true })
   window.addEventListener('pointerdown', onPointer, { passive: true })
+  // The candle can be blown out from the keyboard while the drawing rests.
+  window.addEventListener('keydown', restart)
   window.addEventListener('focus', restart)
   restart()
   return () => {
@@ -455,6 +463,7 @@ export function mountNewChatLight(
     resizes.disconnect()
     window.removeEventListener('pointermove', onPointer)
     window.removeEventListener('pointerdown', onPointer)
+    window.removeEventListener('keydown', restart)
     window.removeEventListener('focus', restart)
   }
 }

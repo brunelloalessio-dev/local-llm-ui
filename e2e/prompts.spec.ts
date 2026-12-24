@@ -53,7 +53,7 @@ test('a prompt is saved, found with a slash, used, changed and deleted', async (
   await sheet.getByRole('button', { name: 'Modifica' }).click()
   window.once('dialog', (dialog) => void dialog.accept())
   await sheet.getByRole('button', { name: 'Elimina' }).click()
-  await expect(sheet.getByText('Nessuna istruzione, per ora.')).toBeVisible()
+  await expect(sheet.getByText('Nessuna istruzione, per ora')).toBeVisible()
 })
 
 test('a saved request with blanks asks for the values in a form, then goes with them', async ({ fioca }) => {
@@ -76,5 +76,6 @@ test('a saved request with blanks asks for the values in a form, then goes with 
   await form.getByRole('button', { name: 'Manda' }).click()
   await expect(form).toBeHidden()
   await expect(window.getByText('Scrivi a Rossi per la fattura di novembre.')).toBeVisible()
-  expect(ollama.questions.at(-1)).toContain('Scrivi a Rossi per la fattura di novembre.')
+  // The message is on screen before it reaches the model.
+  await expect.poll(() => ollama.questions.at(-1)).toContain('Scrivi a Rossi per la fattura di novembre.')
 })

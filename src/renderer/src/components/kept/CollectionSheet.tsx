@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { KEPT_KINDS, type KeptKind } from '../../../../shared/kept'
 import { useLanguage } from '../../language'
+import { EmptyState } from '../common/EmptyState'
 import { Sheet } from '../common/Sheet'
 import { KeptRow } from './KeptRow'
 import { KeptViewer } from './KeptViewer'
@@ -45,7 +46,7 @@ export function CollectionSheet() {
             </div>
           )}
           {collection.problem && <p className="text-xs text-red-300">{collection.problem}</p>}
-          {collection.entries && !entries.length && <p className="text-sm text-white/70">{words.none}</p>}
+          {collection.entries && !entries.length && <EmptyState title={words.none} line={words.noneHint} />}
           <ul>
             {entries
               .filter((entry) => !chosen || entry.kind === chosen)
