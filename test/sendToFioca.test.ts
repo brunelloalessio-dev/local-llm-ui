@@ -66,11 +66,15 @@ test('a photo asks what it is, a document its summary', async () => {
 
 test('an answer that takes long does not leave the phone waiting', async () => {
   // ! It ends when the test says so, not after some time: left behind, it would keep the next test out as «busy».
+  // ! And not before the model is asked: on a loaded computer that comes after the phone has had its answer.
+  let started = () => {}
+  const asking = new Promise<void>((resolve) => (started = resolve))
   let finish = () => {}
-  const slow = () => new Promise<AskResult>((resolve) => (finish = () => resolve(answer('tardi'))))
+  const slow = () => (started(), new Promise<AskResult>((resolve) => (finish = () => resolve(answer('tardi')))))
   const result = await receiveSent(PHOTO, { look: async () => ({ images: ['x'] }), ask: slow, wait: 10 })
   assert.ok(result.ok)
   assert.match(result.answer, /tra poco trovi la risposta/)
+  await asking
   finish()
   await new Promise((resolve) => setImmediate(resolve))
 })

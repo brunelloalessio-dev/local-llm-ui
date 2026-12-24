@@ -58,13 +58,15 @@ test('the reminder says what and when, and comes before', () => {
   assert.equal(deadlineReminder(cancel, 30, now), null)
 })
 
-test('nothing is written with the switch off or for an unknown mark, and no other device can ask', async () => {
+test('nothing is written with the switch off or for an unknown mark, and no other device can ask', async (t) => {
+  // ! The click looks at the clock by itself: without this the deadlines above are over on 2 March 2027.
+  t.mock.timers.enable({ apis: ['Date'], now })
   const [first] = listedDeadlines(new Date())
   assert.deepEqual(await remindDeadline('x', 0), {
     ok: false,
     errore: 'Questa scadenza non c’è più, o quel giorno è passato.'
   })
-  if (first) assert.match((await remindDeadline(first.mark, 0)).errore ?? '', /Impostazioni/)
+  assert.match((await remindDeadline(first.mark, 0)).errore ?? '', /Impostazioni/)
   assert.equal(
     OPERATION_NAMES.some((name) => /deadline|scadenz/i.test(name)),
     false
