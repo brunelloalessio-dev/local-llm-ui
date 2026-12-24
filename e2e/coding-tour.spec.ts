@@ -27,6 +27,8 @@ test('«Explain how this repo is made» asks for a tour, and its drawing is draw
   await window.getByRole('tab', { name: 'Coding' }).click()
   await window.getByRole('button', { name: 'Aggiungi repo' }).click()
   await window.getByRole('navigation', { name: 'Coding' }).getByRole('button', { name: 'Nuova chat' }).click()
+  // ! Until the new chat is open the box is still that of the one before: what is written there stays there.
+  await expect(window.getByRole('heading', { name: 'Cosa facciamo su demo?' })).toBeVisible()
   ollama.replies.push(`Dice quali piante annaffiare.\n\n\`\`\`mermaid\n${DRAWING}\n\`\`\``)
   await window.getByRole('button', { name: 'Spiegami com’è fatta questa repo', exact: true }).click()
   await expect(window.getByText('a chi non l’ha mai vista').first()).toBeVisible()

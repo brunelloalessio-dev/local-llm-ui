@@ -37,8 +37,10 @@ export async function modelMayComment(model: string): Promise<boolean> {
   const status = await ollamaStatus(settings)
   // A cloud model is online even with Ollama installed here: the table must not leave.
   if (externalService(settings, model, status.remoti) !== null) return false
-  if (!status.online || status.available === undefined) return false
+  if (!status.online) return false
+  // ! Before the memory: some computers do not say how much is free, and a loaded model needs none.
   if (modelIsLoaded(status, model)) return true
+  if (status.available === undefined) return false
   const size = status.sizes?.[model] ?? MODEL_CATALOG.find((item) => item.name === model)?.bytes
   if (!size) return false
   return !shortOfMemory(

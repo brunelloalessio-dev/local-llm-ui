@@ -3,18 +3,21 @@ import type { ElectronApplication } from '@playwright/test'
 import { expect, test } from './app'
 
 /**
- * Clicks an entry of the app's menu. ! Not the keys: the system hands them to the menu, not to the page,
+ * Clicks an entry of the app's menu, and waits until the page has heard it. ! The keys of a test reach the page by
+ * another road: on a slow computer an Escape pressed next closed the sheet before the command arrived. ! Not the keys: the system hands them to the menu, not to the page,
  * and a key sent by the test only reaches the page.
  *
  * @param app the running app
  * @param keys the keys of the entry, as Electron writes them
  */
 const press = (app: ElectronApplication, keys: string) =>
-  app.evaluate(({ Menu }, wanted) => {
+  app.evaluate(async ({ BrowserWindow, Menu }, wanted) => {
     const entries = Menu.getApplicationMenu()?.items.flatMap((item) => item.submenu?.items ?? []) ?? []
     const entry = entries.find((item) => item.accelerator === wanted)
     if (!entry) throw new Error(`No entry with ${wanted}`)
     entry.click()
+    // It goes after the command, by the same road: once it is back, the command was heard.
+    await BrowserWindow.getAllWindows()[0].webContents.executeJavaScript('0')
   }, keys)
 
 test('the menu redoes and copies the last answer, and switches Web', async ({ fioca }) => {

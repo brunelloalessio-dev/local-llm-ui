@@ -36,6 +36,8 @@ test('a doubt is under its line, «Correggi» asks for it in the chat and «Va b
     await window.getByRole('tab', { name: 'Coding' }).click()
     await window.getByRole('button', { name: 'Aggiungi repo' }).click()
     await window.getByRole('navigation', { name: 'Coding' }).getByRole('button', { name: 'Nuova chat' }).click()
+    // ! Until the new chat is open the box is still that of the one before: what is written there stays there.
+    await expect(window.getByRole('heading', { name: 'Cosa facciamo su demo?' })).toBeVisible()
     ollama.replies.push(
       { tool: 'scrivi_file', args: { percorso: 'total.js', contenuto: 'const a = 10\nconst b = 20\n' } },
       'Fatto.'
