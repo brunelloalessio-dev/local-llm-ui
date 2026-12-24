@@ -284,7 +284,7 @@ export function morningPaper(
       ...(lines ? [{ kind: 'markdown' as const, text: lines }] : []),
       ...parts.flatMap(({ title: name, lines: own }) => [
         { kind: 'heading' as const, text: name },
-        { kind: 'table' as const, rows: [[' ', ' ', ' '], ...own.map(({ at, text, from }) => [at ?? '', text, from])] }
+        { kind: 'table' as const, rows: own.map(({ at, text, from }) => [at ?? '', text, from]), bare: true as const }
       ]),
       ...notes.map((note) => ({ kind: 'markdown' as const, text: note }))
     ]

@@ -2,8 +2,9 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
-## Prossima versione
+## 3.13.1 — 2026-12-24
 
+- **Stampa di Stamattina:** il primo appuntamento o promemoria di ogni parte non esce più come intestazione della tabella.
 - **Diario dal telefono:** eliminando il progetto «Diario», la conferma dice che le pagine restano sul computer.
 
 ## 3.13.0 — 2026-12-24

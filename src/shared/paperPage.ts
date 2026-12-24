@@ -10,8 +10,7 @@ export type PaperPart =
   /** Things with a box to tick. */
   | { kind: 'checks'; items: string[] }
   | { kind: 'steps'; items: string[] }
-  /** Cells, the first row being the heading. */
-  /** `bare` has no heading row: every line is a thing. */
+  /** Cells, the first row being the heading; `bare` has none, every line is a thing. */
   | { kind: 'table'; rows: string[][]; bare?: true }
   | { kind: 'markdown'; text: string }
 
