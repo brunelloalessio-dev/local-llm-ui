@@ -270,8 +270,10 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
   ledger: { read: () => ipcRenderer.invoke('ledger:read') },
   diary: {
     read: () => ipcRenderer.invoke('diary:read'),
-    add: (text: string) => ipcRenderer.invoke('diary:add', text),
-    change: (day: string, text: string) => ipcRenderer.invoke('diary:change', day, text)
+    add: (text: string, day: string) => ipcRenderer.invoke('diary:add', text, day),
+    change: (day: string, text: string) => ipcRenderer.invoke('diary:change', day, text),
+    tidy: (text: string) => ipcRenderer.invoke('diary:tidy', text),
+    forget: () => ipcRenderer.invoke('diary:forget')
   },
   morning: {
     read: () => ipcRenderer.invoke('morning:read'),

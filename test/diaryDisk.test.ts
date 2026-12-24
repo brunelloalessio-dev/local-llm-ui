@@ -1,103 +1,99 @@
-// The diary on disk, through the same calls as the window: a page kept, added to, written again and taken away, and what
-// it does when the chats are locked. The data folder is a temporary one (see `fake-electron.mjs`).
+// The diary on disk: nothing that was told may be lost, whatever the limits, the other files and the old lists of projects.
 import assert from 'node:assert/strict'
-import { beforeEach, test } from 'node:test'
-import { ipcMain } from 'electron'
-import { localDay } from '../src/shared/dayKey'
-import { DIARY_PROJECT, type DiaryAnswer } from '../src/shared/diary'
-import { MAX_PROJECTS, PROJECT_DOCUMENTS_MAX } from '../src/shared/limits'
-import { TESTI } from '../src/shared/lingue/index'
-
-type Call = (event: null, ...given: unknown[]) => DiaryAnswer
-const calls = new Map<string, Call>()
-// The real one registers the calls of the window: here they are kept, to make them by hand.
-;(ipcMain as unknown as { handle: (name: string, call: Call) => void }).handle = (name, call) =>
-  void calls.set(name, call)
-const { wroteOn } = await import('../src/main/diary')
-const { projectDocuments, saveProjectDocuments } = await import('../src/main/projectDocuments')
-const { setLocked } = await import('../src/main/storage/dataKey')
-const { getSettings, loadStore, updateSettings } = await import('../src/main/store')
+import { test } from 'node:test'
+import { addToDiary, changeDiary, forgetDiary, wroteOn } from '../src/main/diary'
+import { projectDocuments, saveProjectDocuments } from '../src/main/projectDocuments'
+import { getSettings, loadStore, updateSettings } from '../src/main/store'
+import { DIARY_PROJECT } from '../src/shared/diary'
+import { DIARY_PAGE_MAX, PROJECT_DOCUMENT_CHARS, PROJECT_DOCUMENTS_MAX } from '../src/shared/limits'
+import { readProjectDocuments } from '../src/shared/projectDocuments'
 
 loadStore()
-const first = getSettings().quaderni
-/** Makes a call as the window does. */
-const ask = (name: string, ...given: unknown[]): DiaryAnswer => calls.get(`diary:${name}`)!(null, ...given)
-/** Puts a document in the project of the diary, beside what is there. */
-const put = (id: string, name: string, text: string): void =>
-  saveProjectDocuments(DIARY_PROJECT, [...projectDocuments(DIARY_PROJECT), { id, name, text, addedAt: 1 }])
+const EVENING = new Date(2026, 11, 24, 21, 0)
+const documents = () => projectDocuments(DIARY_PROJECT)
+/** Starts from these documents. */
+const start = (list: Parameters<typeof saveProjectDocuments>[1] = []) => saveProjectDocuments(DIARY_PROJECT, list)
 
-beforeEach(() => {
-  setLocked(false)
-  saveProjectDocuments(DIARY_PROJECT, [])
-  updateSettings({ quaderni: first })
+test('a file somebody added is never taken for the diary, also when it begins with a day', () => {
+  const file = { id: 'x', name: 'Viaggio.txt', text: '[2026-05-01] Partenza.\n\nIl resto, senza giorno.', addedAt: 1 }
+  const log = { id: 'y', name: 'Registro.txt', text: '[2026-05-02] Tutto qui.', addedAt: 1 }
+  start([file, log])
+  assert.equal(wroteOn('2026-05-01'), false)
+  const { pages } = addToDiary('Cena da Marta.', '2026-12-24', EVENING)
+  assert.deepEqual(pages, [{ day: '2026-12-24', text: 'Cena da Marta.' }])
+  assert.deepEqual(documents().slice(0, 2), [file, log])
+  assert.equal(documents()[2].id, 'diario-2026')
 })
 
-test('the first page makes the project, and a second time the same day goes under the first', () => {
-  // ! The day is asked twice: at midnight between the two calls it may change.
-  const before = localDay()
-  assert.deepEqual(ask('read'), { pages: [] })
-  assert.equal(ask('add', 'Oggi ho piantato i pomodori.').problem, undefined)
-  const { pages } = ask('add', '  Poi è piovuto.  ')
-  if (localDay() !== before) return
-  assert.deepEqual(pages, [{ day: before, text: 'Oggi ho piantato i pomodori.\nPoi è piovuto.' }])
-  assert.equal(wroteOn(before), true)
-  assert.equal(getSettings().quaderni.filter(({ id }) => id === DIARY_PROJECT).length, 1)
+test('what was written before the documents had an id is read, and gets one at the next page', () => {
+  start([{ id: 'uuid', name: 'Diario 2026', text: '[2026-12-23, ieri] Prima pagina.', addedAt: 1 }])
+  assert.equal(addToDiary('Seconda.', '2026-12-24', EVENING).pages.length, 2)
   assert.deepEqual(
-    projectDocuments(DIARY_PROJECT).map(({ name }) => name.includes(before.slice(0, 4))),
-    [true]
+    documents().map(({ id }) => id),
+    ['diario-2026']
   )
 })
 
-test('an empty page, or something that is not a text, writes nothing and makes no project', () => {
-  for (const wrong of ['', '  \n ', null, 3, { text: 'ciao' }]) assert.deepEqual(ask('add', wrong), { pages: [] })
-  assert.ok(!getSettings().quaderni.some(({ id }) => id === DIARY_PROJECT))
-})
-
-test('each year has its document, and changing one leaves the others alone', () => {
-  put('old', 'Diario 2024', '[2024-12-31, martedì 31 dicembre 2024] Brindisi in terrazza.')
-  put('mine', 'Ricette della nonna', 'Un foglio che non è del diario.')
-  ask('add', 'Una pagina di quest’anno.')
-  assert.equal(projectDocuments(DIARY_PROJECT).length, 3)
-  const { pages } = ask('change', '2024-12-31', 'Brindisi in cucina.')
-  assert.deepEqual(pages.at(-1), { day: '2024-12-31', text: 'Brindisi in cucina.' })
-  const now = projectDocuments(DIARY_PROJECT)
-  assert.match(now.find(({ id }) => id === 'old')?.text ?? '', /^\[2024-12-31, .+\] Brindisi in cucina\.$/)
-  assert.equal(now.find(({ id }) => id === 'mine')?.text, 'Un foglio che non è del diario.')
-})
-
-test('a page emptied goes away, with its document when it was the last of the year', () => {
-  put('old', 'Diario 2024', '[2024-03-31, domenica 31 marzo 2024] Primo mare.')
-  assert.deepEqual(ask('change', '2024-03-31', ' '), { pages: [] })
-  assert.deepEqual(projectDocuments(DIARY_PROJECT), [])
-})
-
-test('a wrong day, or one without a page, changes nothing', () => {
-  put('old', 'Diario 2024', '[2024-03-31, domenica 31 marzo 2024] Primo mare.')
-  for (const day of ['2024-02-30', '2024-04-01', '../2024', null, 20240331]) {
-    assert.deepEqual(ask('change', day, 'Una pagina inventata.').pages, [{ day: '2024-03-31', text: 'Primo mare.' }])
-  }
-})
-
-test('with the chats locked nothing is shown and nothing is written', () => {
-  put('old', 'Diario 2024', '[2024-03-31, domenica 31 marzo 2024] Primo mare.')
-  setLocked(true)
-  const problem = TESTI.it.projectDocuments.locked
-  assert.deepEqual(ask('read'), { pages: [], problem })
-  assert.deepEqual(ask('add', 'Una riga.'), { pages: [], problem })
-  setLocked(false)
-  assert.deepEqual(ask('read').pages, [{ day: '2024-03-31', text: 'Primo mare.' }])
-})
-
-test('too many projects, or a project already full, are said and the page is not half kept', () => {
-  const many = Array.from({ length: MAX_PROJECTS }, (_, i) => ({ id: `p${i}`, nome: `P${i}`, nota: '' }))
-  updateSettings({ quaderni: [first[0], ...many] })
-  assert.deepEqual(ask('add', 'Una riga.'), { pages: [], problem: TESTI.it.barra.troppiProgetti(MAX_PROJECTS) })
-  assert.deepEqual(projectDocuments(DIARY_PROJECT), [])
-  updateSettings({ quaderni: first })
-  saveProjectDocuments(
-    DIARY_PROJECT,
-    Array.from({ length: PROJECT_DOCUMENTS_MAX }, (_, i) => ({ id: `${i}`, name: `F${i}`, text: 'x', addedAt: 1 }))
+test('a year too long for a document goes on in another, and every page is read again', () => {
+  const year = Array.from({ length: 100 }, (_, at) => {
+    const day = new Date(Date.UTC(2026, 0, 1 + at)).toISOString().slice(0, 10)
+    return `[${day}, giorno] ${'parola '.repeat(1400)}`.trim()
+  })
+  start([{ id: 'diario-2026', name: 'Diario 2026', text: year.join('\n\n'), addedAt: 1 }])
+  const more = Array.from({ length: 6 }, () => 'altro '.repeat(1900))
+  for (const [at, text] of more.entries())
+    assert.equal(addToDiary(text, '', new Date(2026, 5, 1 + at)).problem, undefined)
+  assert.deepEqual(
+    documents().map(({ id, name }) => [id, name]),
+    [
+      ['diario-2026', 'Diario 2026'],
+      ['diario-2026-2', 'Diario 2026 (2)']
+    ]
   )
-  assert.equal(ask('add', 'Una riga.').problem, TESTI.it.projectDocuments.full(PROJECT_DOCUMENTS_MAX))
-  assert.equal(projectDocuments(DIARY_PROJECT).length, PROJECT_DOCUMENTS_MAX)
+  assert.ok(documents().every(({ text }) => text.length <= PROJECT_DOCUMENT_CHARS))
+  // The next start reads them all.
+  assert.equal(readProjectDocuments({ documents: documents() }).length, 2)
+  assert.equal(addToDiary('', '').pages.length, 106)
+})
+
+test('past a limit nothing is written, and it says so', () => {
+  start()
+  addToDiary('a'.repeat(DIARY_PAGE_MAX - 5), '', EVENING)
+  const kept = documents()
+  assert.match(addToDiary('troppo lungo', '', EVENING).problem ?? '', /12\.000/)
+  assert.match(changeDiary('2026-12-24', 'b'.repeat(DIARY_PAGE_MAX + 1)).problem ?? '', /12\.000/)
+  assert.deepEqual(documents(), kept)
+  start(
+    Array.from({ length: PROJECT_DOCUMENTS_MAX }, (_, at) => ({
+      id: `f${at}`,
+      name: `${at}.txt`,
+      text: 'x',
+      addedAt: 1
+    }))
+  )
+  assert.ok(addToDiary('Una pagina.', '', EVENING).problem)
+  assert.equal(documents().length, PROJECT_DOCUMENTS_MAX)
+})
+
+test('told before midnight and kept after, it goes on the day it was begun', () => {
+  start()
+  const night = new Date(2026, 11, 25, 0, 1)
+  assert.equal(addToDiary('Vigilia.', '2026-12-24', night).pages[0].day, '2026-12-24')
+  assert.equal(addToDiary('Un’altra.', '2026-12-20', night).pages[0].day, '2026-12-25')
+  assert.equal(addToDiary('Futuro.', '2027-01-01', night).pages[0].day, '2026-12-25')
+})
+
+test('an old list of projects does not take the pages away; deleting the project here does', () => {
+  start()
+  addToDiary('Da non perdere.', '', EVENING)
+  const without = () => getSettings().quaderni.filter(({ id }) => id !== DIARY_PROJECT)
+  updateSettings({ quaderni: without() })
+  assert.equal(wroteOn('2026-12-24'), true)
+  // The next page brings the project back, with all of them.
+  assert.equal(addToDiary('Ancora.', '2026-12-24', new Date(2026, 11, 25)).pages.length, 1)
+  forgetDiary()
+  assert.equal(wroteOn('2026-12-24'), true)
+  updateSettings({ quaderni: without() })
+  forgetDiary()
+  assert.equal(wroteOn('2026-12-24'), false)
 })

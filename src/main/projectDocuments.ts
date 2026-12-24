@@ -76,6 +76,14 @@ function entry(projectId: string): Entry {
 export const projectDocuments = (projectId: string): ProjectDocument[] => entry(projectId).documents
 
 /**
+ * Whether the file of a project is there but could not be opened: its documents are missing, not none.
+ *
+ * @param projectId - the project
+ * @returns true until something new is written, which sets that file aside
+ */
+export const documentsUnreadable = (projectId: string): boolean => Boolean(entry(projectId).broken)
+
+/**
  * The index the search runs on, made the first time it is needed.
  *
  * @param projectId - the project

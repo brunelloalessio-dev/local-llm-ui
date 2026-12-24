@@ -3,6 +3,7 @@ import type { Testi } from '../it'
 export const diary: Testi['diary'] = {
   title: 'Diary',
   subtitle: 'It stays on this computer. Your voice becomes text and the sound is not kept.',
+  subtitleWritten: 'It stays on this computer.',
   ask: 'How was today?',
   more: 'Anything else to tell?',
   tell: 'Tell it, two minutes',
@@ -11,8 +12,19 @@ export const diary: Testi['diary'] = {
   left: (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} left`,
   listening: 'I am listening…',
   text: 'Today’s page',
+  textYesterday: 'Yesterday’s page',
+  pageFull: (max) =>
+    `A page holds ${max.toLocaleString('en-GB')} characters at most. Nothing was saved: shorten the text.`,
+  unreadable:
+    'The file of the diary is there but does not open. It stays where it is: if you write a page, a new one begins next to it.',
   keep: 'Keep',
   drop: 'Throw away',
+  tidy: 'Tidy it up',
+  tidyOnline: 'The chosen model is not on this computer: the diary does not go to it.',
+  tidyBusy: 'Fioca is writing an answer. Try again when it is done.',
+  month: 'The month at a glance',
+  dayWritten: (day) => `${day}, page written`,
+  askDiary: 'Ask the diary',
   search: 'Search the diary',
   nothing: 'No page with these words.',
   pages: 'Pages',
@@ -22,10 +34,10 @@ export const diary: Testi['diary'] = {
   save: 'Save',
   cancel: 'Cancel',
   remove: 'Delete',
-  confirmRemove: (day) => `Delete the page of ${day}? It cannot be recovered.`,
+  confirmRemove: (day) => `Delete this page (${day})? It cannot be recovered.`,
   noMic: 'The microphone did not start. You can write.',
   failed: 'I could not save it. The text is still here.',
-  note: 'The pages are in the “Diary” project: open a chat there to ask about what you told. They are not in the weekly copy; Settings › Data › Export my data takes them out.',
+  note: 'The pages are in the “Diary” project: open a chat there to ask about what you told. Those chats, like the others, can be seen from the phone too. The pages are not in the weekly copy; Settings › Data › Export my data takes them out.',
   onComputer: 'The diary opens in the Fioca window on the computer.',
   chosenInside: 'At the chosen time a notice comes, only if you have not written anything that day.'
 }

@@ -1,5 +1,6 @@
 import { readNotesFromFiles, someFileMissing, notebookPath, writeNotebooks } from '../notebookFiles'
 import { dropDocumentsOfGoneProjects } from '../projectDocuments'
+import { DIARY_PROJECT } from '../../shared/diary'
 import { baseNotebook } from '../../shared/notebooks'
 import { noteTidyStarted } from '../../shared/noteTidy'
 import type { Settings } from '../../shared/types'
@@ -67,7 +68,9 @@ export function updateSettings(partial: Partial<Settings>, now = new Date()): Se
     /* the note stays in dati.json even if the file cannot be written */
   }
   // A deleted project takes its documents with it: the confirmation said so.
-  dropDocumentsOfGoneProjects(data.settings.quaderni.map((notebook) => notebook.id))
+  // ! Not the diary: an old copy put back, or an old list from a phone, has no such project, and its pages cannot be told
+  // ! again. Only deleting the project in the window takes them away (`diary:forget`).
+  dropDocumentsOfGoneProjects([...data.settings.quaderni.map((notebook) => notebook.id), DIARY_PROJECT])
   persist()
   return data.settings
 }

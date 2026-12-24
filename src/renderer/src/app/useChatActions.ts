@@ -1,3 +1,4 @@
+import { DIARY_PROJECT } from '../../../shared/diary'
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { PdfEdit } from '../../../shared/pdfCard'
@@ -97,6 +98,8 @@ export function useChatActions({
     mergeSnapshot(
       await window.lume.saveSettings({ quaderni: state.settings.quaderni.filter((notebook) => notebook.id !== id) })
     )
+    // The confirmation said that its documents go too, and only here: no other device takes away the pages of the diary.
+    if (id === DIARY_PROJECT) await window.lume.diary?.forget()
   }
 
   /**

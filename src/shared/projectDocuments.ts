@@ -193,8 +193,9 @@ export function documentPieces(text: string): Omit<DocumentHit, 'name'>[] {
     const body = mark ? block.slice(mark[0].length) : block
     if (!body.trim()) continue
     // A long page of the diary: each of its parts says the day, or nobody would know when it was.
+    // ! The day counts in the length: a longer piece would be thrown away by `readDocumentHits`.
     const day = DAY_MARK.exec(body)?.[0] ?? ''
-    for (const [at, piece] of splitIntoParts(body, DOCUMENT_PIECE_CHARS).entries()) {
+    for (const [at, piece] of splitIntoParts(body, DOCUMENT_PIECE_CHARS - day.length).entries()) {
       const part = at ? day + piece : piece
       if (current && current.length + part.length + 2 > DOCUMENT_PIECE_CHARS) flush()
       if (!current) currentPage = page

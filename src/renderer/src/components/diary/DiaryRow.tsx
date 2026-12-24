@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { localDay } from '../../../../shared/dayKey'
 import { dayWords, daysTo } from '../../../../shared/deadlines'
-import type { DiaryPage } from '../../../../shared/diary'
-import { DIARY_PAGE_MAX } from '../../../../shared/limits'
+import { rebased, type DiaryPage } from '../../../../shared/diary'
 import { useLanguage } from '../../language'
 import { useDiaryState } from './diaryState'
+import { useDiaryEdits, writeEdit } from './diaryStore'
 
 /**
  * A page of the diary: its day and its first lines; a click opens it, to read, correct or delete.
@@ -15,13 +15,17 @@ import { useDiaryState } from './diaryState'
 export function DiaryRow({ page }: { page: DiaryPage }) {
   const { diary: words, week } = useLanguage().testi
   const { change } = useDiaryState()
-  const [text, setText] = useState<string | null>(null)
+  const edit = useDiaryEdits()[page.day]
+  // ! Something may have been added to the page while it was open here: it comes into the box, or «Save» would delete it.
+  const text = edit ? rebased(edit.text, edit.from, page.text) : null
   const [now] = useState(() => new Date())
   const ago = -daysTo(page.day, now)
   const said = dayWords(page.day, week.deadlines.locale, now)
   const name =
     page.day === localDay(now) ? `${words.today} · ${said}` : ago === 1 ? `${words.yesterday} · ${said}` : said
 
+  /** Opens the page, writes in it, or closes it with null. */
+  const setText = (next: string | null) => writeEdit(page.day, next === null ? null : { text: next, from: page.text })
   /** Writes the page again; empty, it goes away. */
   const save = async (next: string) => {
     if (await change(page.day, next)) setText(null)
@@ -40,11 +44,10 @@ export function DiaryRow({ page }: { page: DiaryPage }) {
       </li>
     )
   return (
-    <li className="space-y-2 px-2 py-2">
+    <li data-day={page.day} className="space-y-2 px-2 py-2">
       <p>{name}</p>
       <textarea
         value={text}
-        maxLength={DIARY_PAGE_MAX}
         rows={8}
         aria-label={words.edit}
         onChange={(event) => setText(event.target.value)}

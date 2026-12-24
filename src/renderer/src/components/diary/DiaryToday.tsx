@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { localDay } from '../../../../shared/dayKey'
-import { DIARY_PAGE_MAX, DIARY_SECONDS } from '../../../../shared/limits'
+import { DIARY_SECONDS } from '../../../../shared/limits'
 import { useLanguage } from '../../language'
 import { WaxCandle } from '../common/WaxCandle'
+import { DiaryDraftEditor } from './DiaryDraftEditor'
 import { useDiaryState } from './diaryState'
+import { tellDraft, useDiaryDraft, useEarsEnding, writeDraft } from './diaryStore'
 import { useDiaryVoice } from './useDiaryVoice'
 
 /**
@@ -14,17 +16,13 @@ import { useDiaryVoice } from './useDiaryVoice'
  */
 export function DiaryToday() {
   const words = useLanguage().testi.diary
-  const { pages, add } = useDiaryState()
-  // Null until something is being told; an empty text is a page still to write.
-  const [text, setText] = useState<string | null>(null)
+  const { pages } = useDiaryState()
+  // Null until something is being told or written. It outlives the sheet: closing it loses nothing.
+  const draft = useDiaryDraft()
   const [today] = useState(() => localDay())
-  const { listening, left, failed, start, stop } = useDiaryVoice(setText)
+  const ending = useEarsEnding()
+  const { listening, left, failed, start, stop } = useDiaryVoice()
   const written = pages?.some(({ day }) => day === today)
-
-  /** Keeps what was said. The text stays on screen when it was not. */
-  const keep = async () => {
-    if (text?.trim() && (await add(text))) setText(null)
-  }
   return (
     <section aria-label={words.text} className="text-center">
       <div className="grid h-28 place-items-center">
@@ -36,31 +34,13 @@ export function DiaryToday() {
             <span aria-hidden="true">{words.left(left)} · </span>
             {words.listening}
           </p>
-          <p className="mt-2 max-h-40 overflow-y-auto break-words text-ui">{text}</p>
+          <p className="mt-2 max-h-40 overflow-y-auto break-words text-ui">{draft?.text}</p>
           <button type="button" className="btn btn-solid btn-lg mt-3" onClick={stop}>
             {words.stop}
           </button>
         </>
-      ) : text !== null ? (
-        <>
-          <textarea
-            value={text}
-            maxLength={DIARY_PAGE_MAX}
-            rows={6}
-            aria-label={words.text}
-            placeholder={words.text}
-            onChange={(event) => setText(event.target.value)}
-            className="field w-full resize-y text-left"
-          />
-          <div className="mt-2 flex flex-wrap justify-center gap-2">
-            <button type="button" className="btn btn-solid" disabled={!text.trim()} onClick={() => void keep()}>
-              {words.keep}
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setText(null)}>
-              {words.drop}
-            </button>
-          </div>
-        </>
+      ) : draft ? (
+        <DiaryDraftEditor draft={draft} />
       ) : (
         <>
           <p className="text-lg font-semibold">{written ? words.more : words.ask}</p>
@@ -69,10 +49,8 @@ export function DiaryToday() {
               <button
                 type="button"
                 className="btn btn-solid btn-lg"
-                onClick={() => {
-                  setText('')
-                  start()
-                }}
+                disabled={ending}
+                onClick={() => start(tellDraft(localDay()))}
               >
                 {words.tell}
               </button>
@@ -80,7 +58,7 @@ export function DiaryToday() {
             <button
               type="button"
               className={`btn btn-lg ${window.lume.voice ? 'btn-outline' : 'btn-solid'}`}
-              onClick={() => setText('')}
+              onClick={() => writeDraft({ text: '', told: false, day: localDay() })}
             >
               {words.write}
             </button>

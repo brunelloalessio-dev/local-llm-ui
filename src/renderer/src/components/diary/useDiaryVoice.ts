@@ -1,22 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DIARY_SECONDS } from '../../../../shared/limits'
 import { useLanguage } from '../../language'
+import { earsClosing, earsEnded, earsOpen } from './diaryStore'
 
 /**
  * Listens for two minutes at most and gives the words. ! Straight to the ears of the Mac, without the dictation of the
  * browser behind them: «the voice stays here» must be true also when they do not start.
  *
- * @param onWords called with everything said since the start, as it improves
- * @returns whether it is listening, the seconds left, whether the microphone failed, `start` and `stop`
+ * @returns whether it is listening, the seconds left, whether the microphone failed, `stop` and `start`, which takes what
+ * to call with everything said since the start, as it improves
  */
-export function useDiaryVoice(onWords: (words: string) => void) {
+export function useDiaryVoice() {
   const { codice: locale } = useLanguage().testi.dettatura
   const [left, setLeft] = useState<number | null>(null)
   const [failed, setFailed] = useState(false)
-  const words = useRef(onWords)
-  useEffect(() => {
-    words.current = onWords
-  })
   const listening = left !== null
 
   useEffect(() => {
@@ -28,6 +25,8 @@ export function useDiaryVoice(onWords: (words: string) => void) {
     // ! Whatever ends it, the time, the button or the sheet that closes, the microphone goes off.
     return () => {
       window.clearInterval(timer)
+      // ! Nothing to wait for when they ended by themselves.
+      earsClosing()
       window.lume.voice?.stop()
     }
   }, [listening])
@@ -36,20 +35,22 @@ export function useDiaryVoice(onWords: (words: string) => void) {
     listening,
     left: left ?? DIARY_SECONDS,
     failed,
-    start: () => {
+    start: (onWords: (words: string) => void) => {
       setFailed(false)
       setLeft(DIARY_SECONDS)
+      earsOpen()
+      /** The last word was said. */
+      const ended = () => {
+        earsEnded()
+        setLeft(null)
+      }
       void window.lume.voice
-        ?.start(
-          locale,
-          (heard) => words.current(heard.replace(/\s+/g, ' ').trim()),
-          () => setLeft(null)
-        )
+        ?.start(locale, (heard) => onWords(heard.replace(/\s+/g, ' ').trim()), ended)
         .catch(() => false)
         .then((started) => {
           if (started) return
           setFailed(true)
-          setLeft(null)
+          ended()
         })
     },
     stop: () => setLeft(null)

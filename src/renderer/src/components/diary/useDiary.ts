@@ -37,7 +37,7 @@ export function useDiary() {
   return {
     pages,
     problem,
-    add: (text: string) => shown(window.lume.diary?.add(text)),
+    add: (text: string, day: string) => shown(window.lume.diary?.add(text, day)),
     change: (day: string, text: string) => shown(window.lume.diary?.change(day, text))
   }
 }
