@@ -20,6 +20,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    # Two to four minutes, usually. The wait for a free machine does not count here.
+    timeout-minutes: 10
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
@@ -38,12 +40,26 @@ jobs:
 
   # The real app, opened and used with made-up chats and a fake Ollama. Apart from the checks above,
   # because it needs the Electron binary and takes longer.
+  # Linux and Windows split the tests over three machines: 9 and 11 minutes of tests become 3 and 4.
+  # ! The Mac stays whole (20 minutes). GitHub is often short of Macs: a job that finds none is given up
+  # after 15 minutes («not acquired by Runner») and shows as cancelled. It asks for each job by itself, so
+  # more pieces are more chances to lose one, and they may take the Mac the installer is waiting for.
   e2e:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
+        part: [1, 2, 3]
+        parts: [3]
+        minutes: [15]
+        include:
+          - { os: macos-latest, part: 1, parts: 1, minutes: 45 }
+    name: e2e (${{ matrix.os }}, ${{ matrix.part }}/${{ matrix.parts }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.minutes }}
+    env:
+      # Read by playwright.config.ts.
+      E2E_SHARD: ${{ matrix.part }}/${{ matrix.parts }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -53,13 +69,14 @@ jobs:
       - run: npm ci
       - run: npx --no-install install-electron
       # The engine of Safari, for the page of the phone. --with-deps adds what Linux lacks.
+      # Not cached: the download takes 2 to 11 seconds, and the caches of npm already fill the 10 GB allowed.
       - run: npx --no-install playwright install --with-deps webkit
       # Linux machines have no screen: xvfb pretends there is one.
       - run: ${{ runner.os == 'Linux' && 'xvfb-run -a ' || '' }}npm run e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: e2e-${{ matrix.os }}
+          name: e2e-${{ matrix.os }}-${{ matrix.part }}
           path: test-results
           retention-days: 7
 
@@ -67,6 +84,7 @@ jobs:
   # e certi non si risolvono finché non si aggiorna chi usa la libreria.
   librerie:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
