@@ -5,9 +5,14 @@
  *
  * @param response - the answer of the address
  * @param max - the most bytes read
+ * @param decode - turns the bytes into text; UTF-8 unless given
  * @returns the text, or null when it is larger than the limit
  */
-export async function limitedText(response: Response, max: number): Promise<string | null> {
+export async function limitedText(
+  response: Response,
+  max: number,
+  decode: (bytes: Buffer) => string = (bytes) => bytes.toString('utf8')
+): Promise<string | null> {
   const declared = Number(response.headers.get('content-length'))
   if (Number.isFinite(declared) && declared > max) return null
   const reader = response.body?.getReader()
@@ -26,5 +31,5 @@ export async function limitedText(response: Response, max: number): Promise<stri
     }
     chunks.push(value)
   }
-  return Buffer.concat(chunks).toString('utf8')
+  return decode(Buffer.concat(chunks))
 }

@@ -4,7 +4,7 @@
  */
 import { INVOICE_LINES_MAX } from './limits'
 import { p7mContent } from './p7m'
-import { xmlPieces } from './office/xml'
+import { decodeXml, xmlPieces } from './office/xml'
 
 /** The words of the summary, in the language of the screen. */
 export type InvoiceWords = {
@@ -109,22 +109,6 @@ function invoiceLines(body: Node, parties: string[], words: InvoiceWords): strin
       return date ? [`${words.due} ${date}: ${euro(one(payment, 'ImportoPagamento'))}`] : []
     })
   ]
-}
-
-/**
- * The text of a file, in the encoding its first line declares.
- *
- * @param bytes the XML
- * @returns the text
- */
-function decodeXml(bytes: Uint8Array): string {
-  const head = new TextDecoder().decode(bytes.subarray(0, 200))
-  const encoding = /encoding=["']([\w-]+)["']/i.exec(head)?.[1]
-  try {
-    return new TextDecoder(encoding || 'utf-8').decode(bytes)
-  } catch {
-    return new TextDecoder().decode(bytes)
-  }
 }
 
 /**

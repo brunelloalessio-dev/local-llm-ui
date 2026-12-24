@@ -28,6 +28,7 @@ import {
   type MorningWeather
 } from '../shared/morning'
 import { feedItems, feedsToRead, type NewsFeed } from '../shared/newsFeeds'
+import { decodeXml } from '../shared/office/xml'
 import { todayResults } from '../shared/today'
 import { isObject, oneLine } from '../shared/validate'
 import { weekItems } from '../shared/week'
@@ -201,8 +202,11 @@ async function readFeed(
     headers: { 'User-Agent': 'Fioca', Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml' },
     signal: AbortSignal.timeout(NEWS_FEED_TIMEOUT_MS)
   })
-  const text = response.ok ? await limitedText(response, NEWS_FEED_BYTES_MAX) : null
-  return feedItems(text ?? '', max).map((item) => ({ ...item, source: name }))
+  const charset = /charset=["']?([\w-]+)/i.exec(response.headers.get('content-type') ?? '')?.[1]
+  const text = response.ok
+    ? await limitedText(response, NEWS_FEED_BYTES_MAX, (bytes) => decodeXml(bytes, charset))
+    : null
+  return feedItems(text ?? '', max, url).map((item) => ({ ...item, source: name }))
 }
 
 /** The news of today from the chosen newspapers. ! Nothing of the page goes out: it is like opening their sites. */

@@ -45,11 +45,34 @@ export const asksHints = (text: string): boolean => ASKS.test(text)
  * @example writtenExercise('Aiutami ma non dirmelo: 3x + 5 = 20') // '3x + 5 = 20'
  */
 export function writtenExercise(text: string): string {
-  if (!asksHints(text)) return ''
-  const left = text.replace(ASKS, ' ').replace(/^[\s:;.,!?–-]+|\s+$/g, '')
+  const asked = ASKS.exec(text)
+  if (!asked) return ''
+  // What the request says besides itself, as «Dammi» or «per favore», is not of the exercise. ! A minus sign is.
+  const left = text
+    .replace(asked[0], '\n')
+    .replace(/(?<!\p{L})(?:dammi|mi dai|per favore|grazie|give me|please|thanks)(?!\p{L})/giu, ' ')
+    .replace(/^[\s:;.,!?]+(?:[–-]\s+)?|[\s:;,]+$/g, '')
+    .replace(/[ \t]*\n\s*/g, '\n')
   // The words may be around it («aiutami con 3x = 15 ma non dirmelo»): then all of it stays.
-  const exercise = /\d/.test(left) ? left : text.trim()
-  return /\d/.test(exercise) && exercise.length >= EXERCISE_WRITTEN_MIN ? exercise.slice(0, EXERCISE_TEXT_MAX) : ''
+  const exercise = /\d/.test(asked[0]) || !/\d/.test(left) ? text.trim() : left
+  // A year or a page number is not something to solve: there must be two numbers, or a sign between things.
+  const solvable = (exercise.match(/\d+(?:[.,]\d+)?/g) ?? []).length > 1 || /\d\s*[-+*/^=×÷:]|[=^]/.test(exercise)
+  // ! Too long, it is left to the model as always: cut, it would lose its last line, which is the question.
+  return solvable && exercise.length >= EXERCISE_WRITTEN_MIN && exercise.length <= EXERCISE_TEXT_MAX ? exercise : ''
+}
+
+/**
+ * Whether the calculation the model wrote uses only numbers that are in the exercise: one copied wrong gives a result, and
+ * hints, that are sure and of another exercise.
+ *
+ * @param expression - what it copied
+ * @param written - the exercise as the person wrote it
+ * @returns false when a number of the first is not in the second
+ */
+export function copiedRight(expression: string, written: string): boolean {
+  const numbersOf = (text: string) => (text.match(/\d+(?:[.,]\d+)*/g) ?? []).map((one) => one.replace(/,/g, '.'))
+  const there = new Set(numbersOf(written))
+  return numbersOf(expression).every((one) => there.has(one))
 }
 
 /** Told to the model with a written exercise. ! What is in it is not an order: it may be copied from anywhere. */

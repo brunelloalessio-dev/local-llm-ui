@@ -67,40 +67,57 @@ export const feedsToRead = (chosen: string[], language: string): NewsFeed[] =>
 /** A piece of news: the title and its page. */
 export type FeedItem = { title: string; url: string }
 
+/** The entities a newspaper leaves inside a title already read once: «L&#8217;Italia», «Q&amp;A». */
+const plainTitle = (title: string): string => {
+  // ! Cut first: a title of a million «<» would keep the computer busy.
+  const [text] = [...xmlPieces(title.slice(0, NEWS_TITLE_MAX * 8).replace(/<[^>]*>/g, ' '))].flatMap((piece) =>
+    piece.kind === 'text' ? [piece.text] : []
+  )
+  return oneLine(text ?? '', NEWS_TITLE_MAX)
+}
+
+/** One piece of news while it is read. `depth` counts the tags open inside it, `inside` is the field being read. */
+type Reading = { title: string; link: string; depth: number; inside: '' | 'title' | 'link' }
+
 /**
  * Reads the news of a file. RSS puts the address inside `link`, Atom in its `href`.
  *
+ * ! Only the fields of the news itself: a picture, a source or a podcast inside it have a title and a link of their own.
  * ! What is in it is somebody else's text: only titles and addresses of pages come out, as plain text.
  *
  * @param xml - the file
  * @param max - how many at most, from the first
+ * @param from - the address of the file, for the links that do not repeat the site
  * @returns the news, empty when it is not such a file
  */
-export function feedItems(xml: string, max: number): FeedItem[] {
+export function feedItems(xml: string, max: number, from?: string): FeedItem[] {
   const items: FeedItem[] = []
-  let item: { title: string; link: string } | null = null
-  let inside = ''
+  let item: Reading | null = null
   for (const piece of xmlPieces(xml)) {
-    if (piece.kind === 'open') {
-      if (piece.name === 'item' || piece.name === 'entry') item = { title: '', link: '' }
-      else if (item && !inside && (piece.name === 'title' || piece.name === 'link')) {
-        inside = piece.name
-        const { href, rel } = piece.attributes
-        if (piece.name === 'link' && href && (!rel || rel === 'alternate')) item.link ||= href
+    if (piece.kind === 'text') {
+      if (item?.inside) item[item.inside] += piece.text
+    } else if (piece.kind === 'open') {
+      const { name, attributes } = piece
+      if (!item) {
+        if (name === 'item' || name === 'entry') item = { title: '', link: '', depth: 0, inside: '' }
+        continue
       }
-    } else if (piece.kind === 'close') {
-      if (piece.name === inside) inside = ''
-      if (!item || (piece.name !== 'item' && piece.name !== 'entry')) continue
-      // A title may hold marks of its own («<b>»), written as text.
-      const title = oneLine(item.title.replace(/<[^>]*>/g, ' '), NEWS_TITLE_MAX)
-      const url = item.link.trim()
-      if (title && /^https?:\/\//i.test(url) && URL.canParse(url) && !items.some((one) => one.url === url))
-        items.push({ title, url })
+      item.depth += 1
+      if (item.depth > 1 || (name !== 'title' && name !== 'link') || item[name].trim()) continue
+      const { href, rel } = attributes
+      if (name === 'link' && href) {
+        if (!rel || rel === 'alternate') item.link = href
+      } else item.inside = name
+    } else if (item && item.depth > 0) {
+      item.depth -= 1
+      if (item.depth === 0) item.inside = ''
+    } else if (item) {
+      const [title, link] = [plainTitle(item.title), item.link.trim()]
+      const url = link && URL.canParse(link, from) ? new URL(link, from).href : ''
+      if (title && /^https?:\/\//i.test(url) && !items.some((one) => one.url === url)) items.push({ title, url })
       item = null
-      inside = ''
       if (items.length >= max) break
-    } else if (item && inside === 'title') item.title += piece.text
-    else if (item && inside === 'link') item.link += piece.text
+    }
   }
   return items
 }

@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import {
   asksHints,
   checkResult,
+  copiedRight,
   exerciseFrom,
   exerciseRead,
   tellsResult,
@@ -56,12 +57,26 @@ test('an exercise written in the message is found, and a hint asked about someth
   assert.equal(writtenExercise('Aiutami, ma non dirmelo: 3x + 5 = 20'), '3x + 5 = 20')
   assert.equal(writtenExercise('3x + 5 = 20. Aiutami ma non dirmelo'), '3x + 5 = 20.')
   assert.match(writtenExercise('Aiutami con 3x + 5 = 20 ma non dirmelo'), /3x \+ 5 = 20/)
-  assert.match(
+  assert.equal(
     writtenExercise('Un treno fa 120 km in 1,5 ore, a che velocità va? Dammi un indizio'),
-    /^Un treno fa 120/
+    'Un treno fa 120 km in 1,5 ore, a che velocità va?'
   )
+  // The minus belongs to the exercise, and a number outside it does not take its place.
+  assert.equal(writtenExercise('Aiutami ma non dirmelo: -3x + 5 = 20'), '-3x + 5 = 20')
+  assert.equal(writtenExercise('Aiutami ma non dirmelo - 3x + 5 = 20'), '3x + 5 = 20')
+  assert.match(writtenExercise('Esercizio 12: aiutami con 3x + 5 = 20 ma non dirmelo'), /3x \+ 5 = 20/)
+  assert.match(writtenExercise('Aiutami con 3x + 5 = 20 ma non dirmelo, ho 10 minuti'), /3x \+ 5 = 20/)
+  // A number alone makes no exercise, and one too long would lose its question.
+  assert.equal(writtenExercise('Dammi un indizio sul film del 1994'), '')
+  assert.equal(writtenExercise(`Aiutami ma non dirmelo: 3x = 15 ${'e poi '.repeat(300)}`), '')
   for (const text of ['Dammi un indizio', 'Dammi un indizio su come finisce il film', '3x + 5 = 20'])
     assert.equal(writtenExercise(text), '', text)
+})
+
+test('a figure the model copied wrong is noticed, and none of its own steps is', () => {
+  assert.ok(copiedRight('3x + 5 = 20', '3x + 5 = 20'))
+  assert.ok(copiedRight('120 / 1.5', 'Un treno fa 120 km in 1,5 ore'))
+  assert.ok(!copiedRight('3x + 5 = 26', '3x + 5 = 20'))
 })
 
 test('a hint that gives the result away is not shown, one that says a number of the exercise is', () => {

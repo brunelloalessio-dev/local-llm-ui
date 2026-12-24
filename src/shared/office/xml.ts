@@ -51,3 +51,20 @@ export function* xmlPieces(xml: string): Generator<XmlPiece> {
     }
   }
 }
+
+/**
+ * The text of a file, in the encoding its first line declares.
+ *
+ * @param bytes the XML
+ * @param declared what the server says of it, when the file says nothing
+ * @returns the text
+ */
+export function decodeXml(bytes: Uint8Array, declared?: string): string {
+  const head = new TextDecoder().decode(bytes.subarray(0, 200))
+  const encoding = /encoding=["']([\w-]+)["']/i.exec(head)?.[1]
+  try {
+    return new TextDecoder(encoding || declared || 'utf-8').decode(bytes)
+  } catch {
+    return new TextDecoder().decode(bytes)
+  }
+}
