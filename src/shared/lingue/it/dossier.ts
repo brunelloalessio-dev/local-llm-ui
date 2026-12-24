@@ -31,6 +31,14 @@ export const dossier = {
     other: 'Altri',
     unread: 'Da leggere'
   } as Record<FactKind | 'unread', string>,
+  /** The row of months: deadlines, events and documents. */
+  timeline: {
+    title: 'Linea del tempo',
+    /** For a screen reader. @param month Its name and year. @param count How many things are in it. */
+    month: (month: string, count: number) => `${month}: ${count === 1 ? '1 cosa' : `${count} cose`}`,
+    added: 'Documento aggiunto',
+    chat: 'Apri la chat'
+  },
   days: 'Scadenze e date',
   past: 'già passata',
   sums: 'Spese',

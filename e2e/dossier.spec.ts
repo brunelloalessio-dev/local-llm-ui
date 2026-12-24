@@ -53,6 +53,16 @@ test('the page answers without the model, and reads a new document only with the
   await expect(sheet.getByText('Agenzia Lodi')).toBeVisible()
   expect(ollama.questions).toHaveLength(0)
 
+  // The row of months: the one with the insurance is open by itself, and a click on another shows that one.
+  const line = sheet.getByRole('region', { name: 'Linea del tempo' })
+  await expect(line.getByRole('listitem')).toHaveCount(1)
+  await expect(line.getByRole('listitem')).toContainText('Assicurazione')
+  const month = now.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })
+  await line.getByRole('button', { name: `${month}: 2 cose` }).click()
+  await expect(line.getByRole('listitem')).toHaveCount(2)
+  await expect(line.getByText('Documento aggiunto')).toHaveCount(2)
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/timeline.png` })
+
   ollama.chores.push(
     JSON.stringify({
       tipo: 'ricevuta',

@@ -11,6 +11,7 @@ import { DossierDocuments } from './DossierDocuments'
 import { DossierPeople } from './DossierPeople'
 import { DossierRead } from './DossierRead'
 import { DossierSums } from './DossierSums'
+import { DossierTimeline } from './DossierTimeline'
 import { DossierTop } from './DossierTop'
 import { dossierPage } from './dossierPage'
 import { DossierViewContext } from './dossierView'
@@ -29,17 +30,18 @@ export function DossierSheet({ project }: { project: Notebook }) {
   const state = useDossier(project)
   const nameOf = useDayName()
   const [opened, setOpened] = useState<Source | null>(null)
-  const { dossier, now } = state
+  const { dossier, timeline, now } = state
   // The texts of the documents are only in the window: from the phone nothing opens.
   const here = Boolean(window.lume.dossier)
   const empty = !dossier.documents.length && !dossier.chats.length
   return (
-    <DossierViewContext.Provider value={{ dossier, now, open: here ? setOpened : null }}>
+    <DossierViewContext.Provider value={{ dossier, timeline, now, open: here ? setOpened : null }}>
       <Sheet title={words.title(project.nome)} subtitle={words.subtitle}>
         <div className="space-y-4 text-sm">
           {empty && <p className="text-white/70">{words.empty}</p>}
           <DossierTop />
           {here && <DossierRead state={state} />}
+          {here && <DossierTimeline />}
           <DossierDays />
           <DossierSums />
           <DossierDocuments />

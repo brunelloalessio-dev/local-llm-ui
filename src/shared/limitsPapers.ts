@@ -59,6 +59,10 @@ export const FACT_TEXT_MAX = 100
 export const DOSSIER_PARTS_MAX = 4
 export const DOSSIER_TIMEOUT_MS = 180_000
 export const DOSSIER_CHATS_MAX = 8
+/** The row of months of a dossier: how many, how many of them already gone, and what counts as coming soon. */
+export const TIMELINE_MONTHS = 12
+export const TIMELINE_MONTHS_BEFORE = 3
+export const TIMELINE_SOON_DAYS = 30
 /** The morning sheet: days a deadline may be away, days a new bill is news, news shown, and the length of the model's two lines. */
 export const MORNING_DEADLINE_DAYS = 14
 export const MORNING_BILL_DAYS = 7
