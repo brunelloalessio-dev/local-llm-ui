@@ -1,6 +1,6 @@
 // «Fascicolo» of a project: the answers on top, each with its document, the reading of a new one, and the phone.
 import { devices, webkit } from '@playwright/test'
-import { expect, skipNews, test } from './app'
+import { expect, openEntry, skipNews, test } from './app'
 
 const now = new Date()
 const year = now.getFullYear()
@@ -137,4 +137,20 @@ test('the sheet for a phone call takes the number from the bill and is kept in t
   if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/call.png` })
   await sheet.getByRole('button', { name: 'Fascicolo: Auto' }).click()
   await expect(sheet.getByRole('button', { name: /Telefonata .*\d/ })).toBeVisible()
+})
+
+test('«Se non ci sono io» prints who to call, what falls due and the policies, each with its paper', async ({
+  fioca
+}) => {
+  const { window } = fioca
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  // The print dialog of the system would stay open: only the page made for it is looked at.
+  await window.evaluate(() => void (globalThis.print = () => {}))
+  await openEntry(window, 'Questa settimana')
+  await window.getByRole('dialog').getByRole('button', { name: 'Se non ci sono io' }).click()
+  const paper = window.locator('.paper-page')
+  await expect(paper).toContainText('Agenzia Lodi')
+  await expect(paper).toContainText('02 5550101')
+  await expect(paper).toContainText('Assicurazione')
+  await expect(paper).toContainText('Auto · polizza auto.pdf')
 })

@@ -40,6 +40,8 @@ Deadlines, spending and documents of one thing of the house are on one page: the
 
 **Sheet for the phone call:** in the dossier, before calling a supplier. The customer number and the last bill come from the documents; you write what to ask, who answers and the case number. Print it and keep it in the project. Only in the computer’s window.
 
+**If I am not there:** in **This week**, print a sheet for who stays at home: who to call, what falls due, contracts and policies with where the paper is, from every dossier, each line with its document. No model; only in the computer’s window. It holds only what has been read in the dossiers.
+
 ## Letters, mail and contacts
 
 ### Writing a letter

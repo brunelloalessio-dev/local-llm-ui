@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Prossima versione
 
+- **Se non ci sono io:** in **Questa settimana**, un foglio da stampare per chi resta a casa: contatti, scadenze, contratti e polizze da tutti i Fascicoli, ogni riga con il suo documento. Solo nella finestra del computer.
 - **Un mese fa, un anno fa:** nel **Diario**, sopra le pagine, quella scritta lo stesso giorno di un mese o di un anno prima, se c’è.
 - **Foglio per la telefonata:** nel **Fascicolo**, numero cliente e ultima bolletta presi dai documenti, spazio per cosa chiedere, chi risponde e il numero di pratica; si stampa e si tiene nel progetto.
 - **Il giorno dell’esame:** in **Carte di oggi** dici quando è l’esame delle schede di una chat: si dividono sui giorni che restano, la vigilia si ripassa tutto, e una riga dice se sei in pari.

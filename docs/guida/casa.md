@@ -38,6 +38,8 @@ Scadenze, spese e documenti di una cosa di casa stanno in una pagina: il [Fascic
 
 **Foglio per la telefonata:** nel Fascicolo, prima di chiamare un fornitore. Numero cliente e ultima bolletta vengono dai documenti; scrivi cosa chiedere, il nome di chi risponde e il numero di pratica. Si stampa e si tiene nel progetto. Solo nella finestra del computer.
 
+**Se non ci sono io:** in **Questa settimana** stampa un foglio per chi resta a casa: chi chiamare, cosa scade, contratti e polizze con dove sta la carta, da tutti i Fascicoli, ogni riga con il suo documento. Senza modello; solo nella finestra del computer. Contiene solo quello che è stato letto nei Fascicoli.
+
 ## Lettere, mail e contatti
 
 ### Scrivere una lettera

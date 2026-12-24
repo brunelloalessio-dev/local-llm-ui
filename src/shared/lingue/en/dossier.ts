@@ -53,6 +53,15 @@ export const dossier: Testi['dossier'] = {
   },
   onComputer: 'Deadlines and spending are shown in the Fioca window on the computer.',
   note: 'Only spending with a date counts, up to today.',
+  home: {
+    button: 'If I am not there',
+    title: 'If I am not there',
+    note: 'For who stays at home',
+    call: 'Who to call',
+    due: 'What falls due',
+    contracts: 'Contracts and policies, and where the paper is',
+    empty: 'The documents say none of this yet: open a dossier and have them read.'
+  },
   call: {
     open: 'Sheet for the phone call',
     title: (name) => `Phone call: ${name}`,

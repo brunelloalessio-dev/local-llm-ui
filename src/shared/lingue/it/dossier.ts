@@ -67,6 +67,15 @@ export const dossier = {
   } as Record<DossierProblem, string>,
   onComputer: 'Scadenze e spese si vedono nella finestra di Fioca sul computer.',
   note: 'Contano solo le spese con una data, fino a oggi.',
+  home: {
+    button: 'Se non ci sono io',
+    title: 'Se non ci sono io',
+    note: 'Per chi resta a casa',
+    call: 'Chi chiamare',
+    due: 'Cosa scade',
+    contracts: 'Contratti e polizze, e dove sta la carta',
+    empty: 'Nei documenti non c’è ancora niente di questo: apri un Fascicolo e falli leggere.'
+  },
   call: {
     open: 'Foglio per la telefonata',
     /** @param name Name of the project. */

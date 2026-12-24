@@ -3,6 +3,7 @@ import type { WeekAnswer } from '../../../../shared/week'
 import { useLanguage } from '../../language'
 import { Sheet } from '../common/Sheet'
 import { DeadlineList } from './DeadlineList'
+import { HomePageButton } from './HomePageButton'
 import { useDeadlines } from './useDeadlines'
 import { WeekMonths } from './WeekMonths'
 import { WeekRow } from './WeekRow'
@@ -97,6 +98,7 @@ export function WeekSheet() {
           })}
         <WeekMonths deadlines={deadlines.found?.items ?? null} />
         <DeadlineList deadlines={deadlines} />
+        <HomePageButton />
       </div>
     </Sheet>
   )
