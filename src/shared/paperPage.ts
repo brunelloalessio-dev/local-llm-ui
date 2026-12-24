@@ -11,7 +11,8 @@ export type PaperPart =
   | { kind: 'checks'; items: string[] }
   | { kind: 'steps'; items: string[] }
   /** Cells, the first row being the heading. */
-  | { kind: 'table'; rows: string[][] }
+  /** `bare` has no heading row: every line is a thing. */
+  | { kind: 'table'; rows: string[][]; bare?: true }
   | { kind: 'markdown'; text: string }
 
 /** What goes on paper. `note` stands beside the day, as «Per 4 persone». */
@@ -28,7 +29,7 @@ export const titledTable = (title: string, rows: string[][]): PaperPart[] =>
   rows.length
     ? [
         { kind: 'heading', text: title },
-        { kind: 'table', rows: [rows[0].map(() => ' '), ...rows] }
+        { kind: 'table', rows, bare: true }
       ]
     : []
 
@@ -49,10 +50,11 @@ function partHtml(part: PaperPart): string {
   if (part.kind === 'table') {
     const row = (cells: string[], tag: 'th' | 'td') =>
       `<tr>${cells.map((cell) => `<${tag}>${escapeHtml(cell)}</${tag}>`).join('')}</tr>`
-    const [head, ...body] = filled(part.rows)
-    return head
-      ? `<table><thead>${row(head, 'th')}</thead><tbody>${body.map((cells) => row(cells, 'td')).join('')}</tbody></table>`
-      : ''
+    const lines = filled(part.rows)
+    const [head, ...body] = part.bare ? [undefined, ...lines] : lines
+    if (!lines.length) return ''
+    const heading = head ? `<thead>${row(head, 'th')}</thead>` : ''
+    return `<table>${heading}<tbody>${body.map((cells) => row(cells as string[], 'td')).join('')}</tbody></table>`
   }
   const items = part.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')
   return part.kind === 'steps' ? `<ol>${items}</ol>` : `<ul class="checks">${items}</ul>`

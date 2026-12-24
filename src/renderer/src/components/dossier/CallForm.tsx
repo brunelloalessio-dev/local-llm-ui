@@ -13,6 +13,9 @@ import { CallField } from './CallField'
 /** The sheet before anything is read or typed. */
 const EMPTY: CallNotes = { firm: '', account: '', ask: '', operator: '', number: '' }
 
+/** What was written, by project: going back to a document during the call, or closing the sheet, loses nothing. */
+const written = new Map<string, CallNotes>()
+
 /**
  * The sheet for a phone call (135): what the bills say already filled in, the rest to write, to print and to keep.
  *
@@ -23,9 +26,13 @@ const EMPTY: CallNotes = { firm: '', account: '', ask: '', operator: '', number:
 export function CallForm({ project, onBack }: { project: Notebook; onBack: () => void }) {
   const { lingua, testi } = useLanguage()
   const words = testi.dossier.call
-  const [notes, setNotes] = useState(EMPTY)
+  const [notes, setNotes] = useState(() => written.get(project.id) ?? EMPTY)
   const [facts, setFacts] = useState<CallFacts | null>(null)
   const [kept, setKept] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    written.set(project.id, notes)
+  }, [project.id, notes])
 
   useEffect(() => {
     let live = true

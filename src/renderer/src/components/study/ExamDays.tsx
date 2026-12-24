@@ -16,13 +16,15 @@ export function ExamDays({ onChange }: { onChange: () => void }) {
   const { mergeSnapshot } = useSheetActions()
   const { conversations } = useSheetData().state
   const [picking, setPicking] = useState(false)
-  const now = Date.now()
+  const [now] = useState(() => Date.now())
   const chats = conversations.filter((chat) => !chat.temporary && chat.messages.some((one) => one.studyCards?.length))
   if (!chats.length) return null
   const left = todayCards(conversations, now)
 
   /** Writes the date and reads the cards again. A computer that does not answer leaves it as it was. */
   async function choose(chat: string, day: string): Promise<void> {
+    // ! Typed by hand, the year arrives a digit at a time («0002»): only a day still to come is saved.
+    if (day && day < localDay(new Date(now))) return
     const result = await window.lume.dataEsame(chat, day).catch(() => null)
     if (!result?.ok) return
     mergeSnapshot(result.state)
@@ -44,7 +46,8 @@ export function ExamDays({ onChange }: { onChange: () => void }) {
                 type="date"
                 aria-label={t.examOf(chat.title)}
                 min={localDay(new Date(now))}
-                value={chat.examDay ?? ''}
+                // ! Left to itself while typed: the saved value comes back only after the computer answers.
+                defaultValue={chat.examDay ?? ''}
                 onChange={(event) => void choose(chat.id, event.target.value)}
                 className="field"
               />

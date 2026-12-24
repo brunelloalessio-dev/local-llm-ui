@@ -28,10 +28,23 @@ test('a table in the small window keeps its buttons and their tooltips', async (
   await app.evaluate(({ app: electron }) => electron.emit('second-instance', {}, ['fioca://rapida'], ''))
   await expect.poll(() => app.windows().find((page) => page.url().includes('#rapida'))).toBeTruthy()
   const quick = app.windows().find((page) => page.url().includes('#rapida'))!
+  // ! The small window puts itself away when it loses the focus, and another copy under test takes it: a hidden
+  // ! window opens no tooltip.
+  await app.evaluate(({ BrowserWindow }) => {
+    for (const window of BrowserWindow.getAllWindows())
+      if (window.webContents.getURL().includes('#rapida')) window.removeAllListeners('blur')
+  })
   await quick.getByPlaceholder('Chiedi a Fioca…').fill('Una tabella')
   await quick.keyboard.press('Enter')
-  await quick.getByRole('button', { name: 'CSV' }).hover()
-  await expect(quick.getByRole('tooltip')).toContainText('trascinare')
+  // ! And only once the answer is whole: the table is drawn again at the end, and a tooltip open before would be gone.
+  await expect(quick.getByRole('button', { name: 'Ferma' })).toHaveCount(0)
+  // ! This window is really on the screen: the events of the system, as other copies under test open and close beside
+  // ! it, can take the made-up pointer off the button. The gesture is made again, from outside.
+  await expect(async () => {
+    await quick.mouse.move(1, 1)
+    await quick.getByRole('button', { name: 'CSV' }).hover()
+    await expect(quick.getByRole('tooltip')).toContainText('trascinare', { timeout: 2000 })
+  }).toPass()
 })
 
 test('the small window offers to summarise the copied text', async ({ fioca }) => {

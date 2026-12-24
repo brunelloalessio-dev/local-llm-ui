@@ -107,7 +107,12 @@ export function todayCards(conversations: Conversation[], now: number): TodayCar
   // The one already studied comes before its copy.
   const seen = new Set<string>()
   const each = all
-    .sort((a, b) => Number(b.memory !== null) - Number(a.memory !== null))
+    // Then the one with an exam: its date must not be lost to a chat without.
+    .sort(
+      (a, b) =>
+        Number(b.memory !== null) - Number(a.memory !== null) ||
+        Number(exams.get(b.card.conversationId) !== null) - Number(exams.get(a.card.conversationId) !== null)
+    )
     .filter(({ card }) => {
       const key = `${card.question}\n${card.answer}`
       return !seen.has(key) && seen.add(key)

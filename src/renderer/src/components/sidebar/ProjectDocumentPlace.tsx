@@ -12,6 +12,8 @@ export function ProjectDocumentPlace({ place, onDone }: { place: string; onDone:
   const words = useLanguage().testi.projectDocuments
   return (
     <form
+      // ! Escape is for the field: without this the sheet around it closes and what was typed is lost.
+      data-escape-keeps=""
       className="flex w-full gap-2"
       onSubmit={(event) => {
         event.preventDefault()
@@ -26,10 +28,7 @@ export function ProjectDocumentPlace({ place, onDone }: { place: string; onDone:
         aria-label={words.place}
         placeholder={words.placeExample}
         onKeyDown={(event) => {
-          if (event.key !== 'Escape') return
-          // ! Only the field closes, not the sheet around it.
-          event.stopPropagation()
-          onDone(null)
+          if (event.key === 'Escape') onDone(null)
         }}
         className="field min-w-0 flex-1"
       />

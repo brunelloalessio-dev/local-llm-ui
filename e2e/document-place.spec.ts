@@ -20,6 +20,11 @@ test('the place of the paper is written, found, and shown in the dossier', async
   await window.getByRole('menuitem', { name: /^Documenti/ }).click()
   const list = window.getByRole('dialog', { name: /Auto/ })
   await list.getByRole('button', { name: 'Dov’è la carta di «polizza.txt»' }).click()
+  // Escape closes the field, not the sheet around it.
+  await list.getByRole('textbox', { name: 'Dov’è la carta' }).press('Escape')
+  await expect(list.getByRole('textbox', { name: 'Dov’è la carta' })).toHaveCount(0)
+  await expect(list).toBeVisible()
+  await list.getByRole('button', { name: 'Dov’è la carta di «polizza.txt»' }).click()
   await list.getByRole('textbox', { name: 'Dov’è la carta' }).fill('faldone blu, 12')
   await list.getByRole('textbox', { name: 'Dov’è la carta' }).press('Enter')
   await expect(list.getByText('La carta: faldone blu, 12')).toBeVisible()

@@ -44,3 +44,8 @@ test('the eve brings back all of them, and after the exam it is as before', () =
   assert.equal(todayCards([chat('2026-12-25', 30)], NOW).length, 40)
   assert.equal(todayCards([chat('2026-12-20', 30)], NOW).length, todayCards([chat(undefined, 30)], NOW).length)
 })
+
+test('with the same cards in two chats, the one with the exam counts', () => {
+  const copy = { ...chat('2026-12-26'), id: 'copy' }
+  assert.ok(todayCards([chat(), copy], NOW).every((card) => card.conversationId === 'copy'))
+})
