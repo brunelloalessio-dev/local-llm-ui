@@ -89,7 +89,6 @@ export const coding: typeof model = {
     nothing: 'There are no changes to save.',
     onlySecrets: 'Only files that look like secrets changed: they stay out.',
     noRepo: 'The repository of this chat is gone.',
-    online: 'Only a model that stays on this computer writes the message.',
     failed: 'Git did not make the commit.',
     changed: 'The changes are different now: open “Save the work” again.',
     fallback: (count) => (count === 1 ? 'Saves 1 file' : `Saves ${count} files`)

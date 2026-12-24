@@ -14,13 +14,10 @@ export const patch = {
   undo: 'Annulla',
   undone: 'Modifiche annullate: i file sono come prima.',
   dropped: 'Modifiche non applicate.',
-  closed: 'Chiudi',
   /** @param added Lines that come in. @param removed Lines that go out. */
   counts: (added: number, removed: number) => `+${added} −${removed}`,
   /** @param number The edit, starting from 1. */
   edit: (number: number) => `Modifica ${number}`,
-  before: 'Prima',
-  after: 'Dopo',
   empty: '(niente)',
   settings: {
     title: 'Modifiche ai file proposte dal modello',

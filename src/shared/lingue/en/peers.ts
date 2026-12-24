@@ -11,8 +11,7 @@ export const peers: typeof model = {
     add: 'Add',
     remove: 'Remove',
     badAddress: 'A home address is needed: a name ending in .local, or an address like 192.168.1.20.',
-    full: (max) => `At most ${max} computers.`,
-    saveNote: 'It is saved with “Save”.'
+    full: (max) => `At most ${max} computers.`
   },
   menu: {
     title: 'Other computers',

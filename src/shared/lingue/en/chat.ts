@@ -27,7 +27,6 @@ export const chat: typeof model = {
     webOff: 'Off: nothing leaves',
     webOn: 'On: the words searched leave',
     telegramOn: 'This chat passes through Telegram’s servers',
-    telegramOff: 'Not involved',
     calendarOn: 'The model may read it, only with a model that stays here',
     calendarOff: 'Off'
   },
@@ -116,7 +115,6 @@ export const chat: typeof model = {
   exportChat: 'Export the chat (.md)',
   shareChat: 'Send with AirDrop…',
   timer: {
-    title: 'Timer',
     left: (minutes: number) => {
       if (minutes >= 1440) {
         const days = Math.floor(minutes / 1440)

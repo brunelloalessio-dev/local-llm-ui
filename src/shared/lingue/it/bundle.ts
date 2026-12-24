@@ -20,8 +20,6 @@ export const bundle = {
   retry: (count: number) => (count === 1 ? 'Riprova quella rimasta' : `Riprova le ${count} rimaste`),
   no: 'No, grazie',
   dropped: 'Non ho fatto niente.',
-  /** @param first The first things. @param more How many more. */
-  things: (first: string, more: number) => (more ? `${first} e ${more === 1 ? 'un’altra' : `altre ${more}`}` : first),
   /** @param count How many things went in the list. */
   listed: (count: number) => `Nella lista, ${count} ${count === 1 ? 'voce' : 'voci'}`,
   copied: 'Copiato',

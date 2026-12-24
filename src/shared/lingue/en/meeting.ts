@@ -3,8 +3,6 @@
 import type { Testi } from '../it'
 
 export const meeting: Testi['meeting'] = {
-  name: 'Record a meeting',
-  help: 'Records the meeting, then transcribes on this computer and prepares the summary.',
   microphoneOnly: 'Microphone only',
   withComputer: 'Microphone and computer sound',
   sources: { microphone: 'From the microphone', both: 'From the microphone and the computer sound' },

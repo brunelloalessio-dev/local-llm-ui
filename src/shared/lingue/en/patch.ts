@@ -15,11 +15,8 @@ export const patch: Testi['patch'] = {
   undo: 'Undo',
   undone: 'Changes undone: the files are as before.',
   dropped: 'Changes not applied.',
-  closed: 'Close',
   counts: (added, removed) => `+${added} −${removed}`,
   edit: (number) => `Edit ${number}`,
-  before: 'Before',
-  after: 'After',
   empty: '(nothing)',
   settings: {
     title: 'File changes proposed by the model',

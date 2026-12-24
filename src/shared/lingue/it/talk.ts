@@ -1,6 +1,6 @@
 // «Parla con Fioca»: la conversazione a voce, a mani libere.
 export const talk = {
-  button: { name: 'Parla con Fioca', help: 'Conversazione a voce: ascolta, risponde e legge' },
+  button: { name: 'Parla con Fioca' },
   menu: { name: 'Voce e riunioni', help: 'Parla con Fioca, o registra una riunione' },
   screen: 'Parla con Fioca',
   listening: 'Ti ascolto…',
@@ -14,7 +14,5 @@ export const talk = {
     name: 'Fioca, in ascolto',
     open: 'Apri Fioca',
     stop: 'Ferma'
-  },
-  micOn: 'Il microfono è acceso',
-  problemMic: 'Il microfono non è partito.'
+  }
 }

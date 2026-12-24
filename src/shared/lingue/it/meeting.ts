@@ -1,8 +1,6 @@
 // Recording a meeting from the microphone, and the computer's sound if chosen: the button, its menu, the bar
 // while it records and what can go wrong.
 export const meeting = {
-  name: 'Registra una riunione',
-  help: 'Registra la riunione, poi trascrive sul computer e prepara il riassunto.',
   /** The two lines of the button's menu. */
   microphoneOnly: 'Solo microfono',
   withComputer: 'Microfono e audio del computer',

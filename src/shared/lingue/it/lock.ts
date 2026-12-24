@@ -10,7 +10,6 @@ export const lock = {
     title: 'Blocco con Touch ID',
     note: 'Nasconde la finestra di Fioca finché non usi Touch ID o la password del Mac. Il telefono e gli altri computer non c’entrano: li protegge il codice d’accesso.',
     unavailable: 'Questo computer non ha Touch ID: il blocco non è disponibile.',
-    onlyOnMac: 'Il blocco si sceglie dal computer con Fioca aperta, su un Mac con Touch ID.',
     after: 'Blocca dopo',
     afterNote: 'Il tempo senza toccare tastiera e mouse.',
     atStart: 'Solo all’apertura',

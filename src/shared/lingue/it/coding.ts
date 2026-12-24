@@ -104,7 +104,6 @@ export const coding = {
     nothing: 'Non ci sono modifiche da salvare.',
     onlySecrets: 'Sono cambiati solo file che sembrano segreti: restano fuori.',
     noRepo: 'La repo di questa chat non c’è più.',
-    online: 'Il messaggio lo scrive solo un modello che resta su questo computer.',
     failed: 'Git non ha fatto il commit.',
     changed: 'Le modifiche sono cambiate: riapri «Salva il lavoro».',
     fallback: (count: number) => (count === 1 ? 'Salva 1 file' : `Salva ${count} file`)

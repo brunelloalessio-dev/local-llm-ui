@@ -11,8 +11,7 @@ export const peers = {
     remove: 'Togli',
     badAddress: 'Serve un indirizzo di casa: un nome che finisce con .local oppure un indirizzo come 192.168.1.20.',
     /** @param max Most computers in the list. */
-    full: (max: number) => `Al massimo ${max} computer.`,
-    saveNote: 'Si salva con «Salva».'
+    full: (max: number) => `Al massimo ${max} computer.`
   },
   menu: {
     title: 'Altri computer',

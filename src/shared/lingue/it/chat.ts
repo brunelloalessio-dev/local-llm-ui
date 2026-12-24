@@ -29,7 +29,6 @@ export const chat = {
     webOff: 'Spenta: niente esce',
     webOn: 'Accesa: le parole cercate escono',
     telegramOn: 'Questa chat passa dai server di Telegram',
-    telegramOff: 'Non c’entra',
     calendarOn: 'Il modello può leggerlo, solo con un modello che resta qui',
     calendarOff: 'Spento'
   },
@@ -146,7 +145,6 @@ export const chat = {
   exportChatDocx: 'Esporta la chat (.docx)',
   shareChat: 'Manda con AirDrop…',
   timer: {
-    title: 'Timer',
     left: (minutes: number) => {
       if (minutes >= 1440) {
         const days = Math.floor(minutes / 1440)

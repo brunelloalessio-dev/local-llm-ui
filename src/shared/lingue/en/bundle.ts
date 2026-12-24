@@ -17,7 +17,6 @@ export const bundle: Testi['bundle'] = {
   retry: (count) => (count === 1 ? 'Try the one left again' : `Try the ${count} left again`),
   no: 'No, thanks',
   dropped: 'I did nothing.',
-  things: (first, more) => (more ? `${first} and ${more} more` : first),
   listed: (count) => `In the list, ${count} ${count === 1 ? 'thing' : 'things'}`,
   copied: 'Copied',
   open: (name) => `Correct: ${name}`,

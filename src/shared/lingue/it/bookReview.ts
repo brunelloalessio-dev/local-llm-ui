@@ -15,7 +15,6 @@ export const bookReview = {
   previous: 'Capitolo prima',
   next: 'Capitolo dopo',
   prepare: 'Prepara il capitolo',
-  preparing: 'Leggo il capitolo…',
   /** @param part Which part. @param total Of how many. */
   part: (part: number, total: number) =>
     total > 1 ? `Leggo il capitolo, parte ${part} di ${total}…` : 'Leggo il capitolo…',
@@ -31,7 +30,6 @@ export const bookReview = {
   cardsNote: 'Le schede vanno in una chat del progetto, che si vede anche dal telefono.',
   noCards: 'Da questo capitolo non sono uscite schede sicure.',
   skip: 'Salta',
-  skipped: 'Capitolo saltato.',
   done: 'Fatto: le schede sono in «Carte di oggi».',
   study: 'Apri le carte di oggi',
   tomorrow: 'Il prossimo capitolo è per domani.',
