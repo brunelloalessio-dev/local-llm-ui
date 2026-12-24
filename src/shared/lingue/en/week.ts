@@ -14,6 +14,10 @@ export const week: Testi['week'] = {
   allDay: 'All day',
   event: 'Event',
   reminder: 'Reminder',
+  months: {
+    title: 'The coming months',
+    note: 'The deadlines of the documents and the events added from the chats, of all the projects.'
+  },
   deadlines: {
     locale: 'en-GB',
     title: 'From your documents',

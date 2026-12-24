@@ -3,6 +3,8 @@ import type { WeekAnswer } from '../../../../shared/week'
 import { useLanguage } from '../../language'
 import { Sheet } from '../common/Sheet'
 import { DeadlineList } from './DeadlineList'
+import { useDeadlines } from './useDeadlines'
+import { WeekMonths } from './WeekMonths'
 import { WeekRow } from './WeekRow'
 
 const NONE: WeekAnswer = { here: false, off: false, denied: false, failed: false, cut: false, keys: [], items: [] }
@@ -28,13 +30,15 @@ function weekNotes(
 
 /**
  * The week, Monday to Sunday: the Mac's events and reminders and the birthdays of the Contacts, read and not written.
- * Away from the Mac it only says that the Calendar is not there. Under the days, the deadlines of the documents.
+ * Away from the Mac it only says that the Calendar is not there. Under the days, the coming months of all the projects and the
+ * deadlines of the documents.
  *
  * @returns the sheet
  */
 export function WeekSheet() {
   const { lingua, testi } = useLanguage()
   const texts = testi.week
+  const deadlines = useDeadlines()
   const read = window.lume.week?.read
   const [answer, setAnswer] = useState<WeekAnswer | null>(read ? null : NONE)
   useEffect(() => {
@@ -91,7 +95,8 @@ export function WeekSheet() {
               </section>
             )
           })}
-        <DeadlineList />
+        <WeekMonths deadlines={deadlines.found?.items ?? null} />
+        <DeadlineList deadlines={deadlines} />
       </div>
     </Sheet>
   )

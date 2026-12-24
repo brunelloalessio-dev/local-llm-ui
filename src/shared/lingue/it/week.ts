@@ -13,6 +13,11 @@ export const week = {
   allDay: 'Tutto il giorno',
   event: 'Evento',
   reminder: 'Promemoria',
+  /** The row of twelve months of all the projects, under the days. */
+  months: {
+    title: 'I prossimi mesi',
+    note: 'Le scadenze dei documenti e gli eventi aggiunti dalle chat, di tutti i progetti.'
+  },
   /** The deadlines found in the documents of the projects, under the days. */
   deadlines: {
     /** The language of the dates. */

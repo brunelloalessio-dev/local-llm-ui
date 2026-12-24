@@ -3,18 +3,19 @@ import type { ListedDeadline } from '../../../../shared/deadlines'
 import { useLanguage } from '../../language'
 import { ProjectDocumentViewer } from '../viewer/ProjectDocumentViewer'
 import { DeadlineRow } from './DeadlineRow'
-import { useDeadlines } from './useDeadlines'
+import type { useDeadlines } from './useDeadlines'
 
 /**
  * Under the days of the week, the deadlines found in the documents of every project (proposal A of 22/12/2026):
- * each opens its document, can be taken away, or proposes a reminder. No props. From another device, only where to
+ * each opens its document, can be taken away, or proposes a reminder. From another device, only where to
  * look: like the documents, the deadlines stay in the window.
  *
+ * @param props.deadlines what `useDeadlines` read, shared with the row of months above
  * @returns the section
  */
-export function DeadlineList() {
+export function DeadlineList({ deadlines }: { deadlines: ReturnType<typeof useDeadlines> }) {
   const words = useLanguage().testi.week.deadlines
-  const { found, removed, hide } = useDeadlines()
+  const { found, removed, hide } = deadlines
   const [opened, setOpened] = useState<ListedDeadline | null>(null)
   if (!window.lume.deadlines) return <p className="border-t border-white/10 pt-3 text-white/70">{words.onComputer}</p>
   if (!found) return null

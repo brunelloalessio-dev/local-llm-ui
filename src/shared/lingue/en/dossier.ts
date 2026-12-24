@@ -27,6 +27,7 @@ export const dossier: Testi['dossier'] = {
   timeline: {
     title: 'Timeline',
     month: (month, count) => `${month}: ${count === 1 ? '1 thing' : `${count} things`}`,
+    months: 'Months',
     added: 'Document added',
     chat: 'Open the chat'
   },
