@@ -24,6 +24,15 @@ export const study = {
   dueMenu: (count: number) => `Da ripassare oggi · ${count}`,
   /** The deck of the day, from all the chats. */
   today: 'Carte di oggi',
+  /** The cards asked aloud, with the candle. ! `how` names the words `quizWord` understands. */
+  voice: {
+    title: 'Interrogami a voce',
+    right: 'Giusto, c’era tutto l’essenziale.',
+    /** @param answer La risposta della scheda, letta ad alta voce. */
+    answer: (answer: string) => `La risposta: ${answer}`,
+    how: 'Di’ «la sapevo» o «da ripassare».',
+    close: 'Chiudi'
+  },
   loading: 'Preparo le carte…',
   none: 'Per oggi hai finito. Le altre tornano nei prossimi giorni.',
   /** @param title la chat da cui viene la scheda */

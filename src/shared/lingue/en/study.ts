@@ -18,6 +18,13 @@ export const study: Testi['study'] = {
   reviewMenu: 'Review the missed ones',
   dueMenu: (count) => `Due for review today · ${count}`,
   today: 'Today’s cards',
+  voice: {
+    title: 'Quiz me aloud',
+    right: 'Right, everything essential was there.',
+    answer: (answer) => `The answer: ${answer}`,
+    how: 'Say “I knew it” or “review again”.',
+    close: 'Close'
+  },
   loading: 'Getting the cards ready…',
   none: 'You are done for today. The others come back in the next days.',
   fromChat: (title) => `From the chat “${title}”`,
