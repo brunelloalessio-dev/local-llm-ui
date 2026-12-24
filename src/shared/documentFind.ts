@@ -43,7 +43,13 @@ export function findInDocuments(
     .sort((a, b) => b.doc.addedAt - a.doc.addedAt)
   for (const { projectId, doc } of all) {
     const [match] = findAll(doc.text, query, 1)
-    if (!match) continue
+    if (!match) {
+      // Not in its words, but the paper may be where the words say.
+      if (doc.place && findAll(doc.place, query, 1).length)
+        out.push({ projectId, name: doc.name, page: null, snippet: doc.place })
+      if (out.length === PALETTE_DOCUMENT_HITS) break
+      continue
+    }
     const mark = [...doc.text.slice(0, match.start).matchAll(MARK)].at(-1)
     const around = doc.text.slice(Math.max(0, match.start - BEFORE), match.end + AFTER)
     out.push({

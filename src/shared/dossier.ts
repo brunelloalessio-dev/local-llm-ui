@@ -13,7 +13,7 @@ import { DOSSIER_CHATS_MAX } from './limits'
 import type { Conversation } from './types'
 
 /** A document of the project; `facts` is missing until it was read for the dossier. */
-export type DossierDocument = { name: string; addedAt: number; facts?: DocumentFacts }
+export type DossierDocument = { name: string; addedAt: number; place?: string; facts?: DocumentFacts }
 
 /** What the computer gives, only to its window: like the texts of the documents, it does not travel. */
 export type DossierData = { documents: DossierDocument[]; deadlines: Deadline[] }
@@ -50,6 +50,8 @@ export type Dossier = {
   /** The year before, when something was spent. */
   before: { year: number; cents: number } | null
   documents: { kind: FactKind | 'unread'; names: string[] }[]
+  /** Where the paper of a document is, by name, for those that say it. */
+  places: Record<string, string>
   /** Those to come, from the nearest, then those past, from the latest. */
   days: DossierDay[]
   sums: DossierSum[]
@@ -178,6 +180,7 @@ export function dossierOf(data: DossierData, chats: Conversation[], now: Date): 
       const names = data.documents.map(({ name }) => name).filter((name) => kindOf.get(name) === kind)
       return names.length ? [{ kind, names }] : []
     }),
+    places: Object.fromEntries(data.documents.flatMap(({ name, place }) => (place ? [[name, place]] : []))),
     days: [...coming, ...past],
     sums,
     people: once([...people, ...written.people], ({ phone, email, name }) =>

@@ -54,7 +54,9 @@ export function dossierPage(
       ),
       ...table(
         words.documents,
-        dossier.documents.flatMap(({ kind, names }) => names.map((document) => [words.kinds[kind], document]))
+        dossier.documents.flatMap(({ kind, names }) =>
+          names.map((name) => [words.kinds[kind], [name, dossier.places[name]].filter(Boolean).join(' · ')])
+        )
       )
     ]
   }

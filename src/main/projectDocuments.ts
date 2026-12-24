@@ -122,13 +122,14 @@ export function saveProjectDocuments(projectId: string, documents: ProjectDocume
  * The lists of every project, without the texts, for the screens.
  *
  * @param projectIds - the projects there are
+ * @param withPlaces - whether to say where the papers are; false for another device
  * @returns the documents of each project that has some
  */
-export function documentListsOf(projectIds: string[]): Record<string, ProjectDocumentInfo[]> {
+export function documentListsOf(projectIds: string[], withPlaces = true): Record<string, ProjectDocumentInfo[]> {
   const lists: Record<string, ProjectDocumentInfo[]> = {}
   for (const id of projectIds) {
     const documents = projectDocuments(id)
-    if (documents.length) lists[id] = documentInfos(documents)
+    if (documents.length) lists[id] = documentInfos(documents, withPlaces)
   }
   return lists
 }

@@ -31,9 +31,10 @@ function dossierData(projectIdValue: unknown): DossierData {
   const projectId = knownProject(projectIdValue)
   if (!projectId) return { documents: [], deadlines: [] }
   return {
-    documents: projectDocuments(projectId).map(({ name, addedAt, facts }) => ({
+    documents: projectDocuments(projectId).map(({ name, addedAt, place, facts }) => ({
       name,
       addedAt,
+      ...(place && { place }),
       ...(facts && { facts })
     })),
     // Without those the person took away because they were wrong.

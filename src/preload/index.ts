@@ -289,6 +289,8 @@ const windowOnly: Omit<LumeApi, OperationName | 'kind'> = {
       return () => ipcRenderer.removeListener('project-docs:progress', handler)
     },
     remove: (projectId: string, documentId: string) => ipcRenderer.invoke('project-docs:remove', projectId, documentId),
+    setPlace: (projectId: string, documentId: string, place: string) =>
+      ipcRenderer.invoke('project-docs:place', projectId, documentId, place),
     search: (projectId: string, query: string) => ipcRenderer.invoke('project-docs:search', projectId, query),
     find: (query: string) => ipcRenderer.invoke('project-docs:find', query),
     read: (projectId: string, name: string) => ipcRenderer.invoke('project-docs:read', projectId, name)

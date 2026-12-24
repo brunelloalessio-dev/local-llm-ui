@@ -50,6 +50,14 @@ export function ProjectDocumentsSheet({ project }: { project: Notebook }) {
                 key={document.id}
                 document={document}
                 onRemove={picker ? () => remove(document.id) : undefined}
+                onPlace={
+                  picker
+                    ? (place) =>
+                        void picker
+                          .setPlace(project.id, document.id, place)
+                          .finally(() => void refreshProjectDocuments())
+                    : undefined
+                }
                 onReview={
                   window.lume.bookReview && document.chapters
                     ? () => {

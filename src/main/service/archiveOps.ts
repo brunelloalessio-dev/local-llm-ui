@@ -29,7 +29,11 @@ export function archiveOps(): Partial<Record<OperationName, Handler>> {
     leggiUso: () => usageSummary(),
     cercaPerSignificato: (body) => searchByMeaning(body.query),
     // Names and lengths only: the texts never leave the computer this way.
-    documentiProgetti: () => documentListsOf(getSettings().quaderni.map((project) => project.id)),
+    documentiProgetti: (_body, caller) =>
+      documentListsOf(
+        getSettings().quaderni.map((project) => project.id),
+        !caller.remoto
+      ),
     // ! Only the text of a photo comes in this way: no other device can make this computer read a file.
     aggiungiFotoDocumento: (body) => addProjectPhotos(boundedText(body.projectId, 80), body.photos),
     // Only the window forgets the numbers, like the restore of a copy.

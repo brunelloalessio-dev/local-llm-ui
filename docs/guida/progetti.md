@@ -52,6 +52,8 @@ Saltati 5.» e, aperta la lista, cosa è stato saltato e perché. **Dal telefono
 
 Sotto l'elenco, solo dalla finestra, **Cerca nei documenti** trova i pezzi con Invio, senza svegliare il modello: nome del file, pagina ed estratto. Quando una domanda lo richiede, il modello ci cerca dentro lo stesso (sopra la risposta compare «Ho cercato nei documenti», con i file e le pagine) e dice da quale documento viene quello che usa. Nella cartella del progetto compare la riga **Documenti · 3**.
 
+**Dov’è la carta:** con il segnaposto accanto a un documento scrivi dove tieni l’originale («faldone blu, 12»). Lo vedi nell’elenco e nel Fascicolo, e la ricerca lo trova. Solo nella finestra del computer.
+
 Se la risposta cita una pagina trovata così, «[pagina N]» diventa il chip «p. N»: nella finestra del computer un clic apre il testo di quel documento a quella pagina (Fioca tiene solo il testo, non il file). Dal telefono resta testo semplice.
 
 Con Ollama su questo computer e il modello piccolo `embeddinggemma` già scaricato, la ricerca del modello trova anche i pezzi che dicono la cosa con altre parole («posso cambiare idea?» trova il «diritto di ripensamento»): Fioca prepara i numeri dei pezzi quando non scrive, mai durante una risposta e senza scaricare niente; senza il modello piccolo si cerca solo per parole.

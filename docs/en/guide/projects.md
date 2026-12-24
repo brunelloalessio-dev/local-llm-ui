@@ -54,6 +54,8 @@ From the project's dots, **Documents…** opens their sheet; **Add documents…*
 
 Under the list, only in the computer's window, **Search the documents** finds the pieces with Enter, without waking the model: the file name, the page and the excerpt. When a question needs it, the model searches them the same way (above the answer, «Ho cercato nei documenti» shows the files and pages) and says which document it used. The project folder shows a **Documenti · 3** row.
 
+**Where the paper is:** with the pin next to a document, write where you keep the original (“blue binder, 12”). It shows in the list and in the dossier, and the search finds it. Only in the computer’s window.
+
 When the answer cites a page found this way, «[pagina N]» becomes the «p. N» chip: in the computer's window a click opens the text of that document at that page (Fioca keeps only the text, not the file). On the phone it stays plain text.
 
 With Ollama on this computer and the small `embeddinggemma` model already downloaded, the model's search also finds pieces that say the thing in other words (“can I change my mind?” finds the “right of withdrawal”): Fioca prepares the numbers of the pieces while it is not writing, never during a reply and without downloading anything; without the small model the search is by words only.

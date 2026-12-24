@@ -20,7 +20,10 @@ export function DossierDocuments() {
           {open && <p className="mb-1 text-xs text-white/70">{words.kinds[kind]}</p>}
           <div className="flex flex-wrap gap-1.5">
             {names.map((name) => (
-              <DossierSource key={name} source={{ document: name, page: null }} />
+              <span key={name} className="inline-flex items-center gap-1.5">
+                <DossierSource source={{ document: name, page: null }} />
+                {dossier.places[name] && <span className="text-xs text-white/70">{dossier.places[name]}</span>}
+              </span>
             ))}
           </div>
         </li>

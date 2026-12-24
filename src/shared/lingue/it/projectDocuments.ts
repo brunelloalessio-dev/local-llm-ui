@@ -71,6 +71,13 @@ export const projectDocuments = {
   /** @param max Most documents in a project. */
   full: (max: number) => `Il progetto ha già ${max} documenti: togline qualcuno.`,
   locked: 'Le chat sono chiuse: apri prima con la frase.',
+  place: 'Dov’è la carta',
+  placeExample: 'Faldone blu, 12',
+  keepPlace: 'Salva',
+  /** @param name Name of the document. */
+  placeOf: (name: string) => `Dov’è la carta di «${name}»`,
+  /** @param place What was written. */
+  kept: (place: string) => `La carta: ${place}`,
   searchLabel: 'Cerca nei documenti',
   searchPlaceholder: 'Una parola dei documenti',
   /** @param page Page of the piece. */

@@ -4,6 +4,7 @@ Per chi usa l'app. Il dettaglio è nella storia di git.
 
 ## Prossima versione
 
+- **Dov’è la carta:** su un documento di un progetto scrivi dove tieni l’originale («faldone blu, 12»); si vede nell’elenco e nel Fascicolo, e la ricerca lo trova. Solo nella finestra del computer.
 - **Diario:** due clic veloci su **Tieni** non raddoppiano più il testo, fermarsi prima che il microfono parta non dice più che manca, e con le chat bloccate l’avviso della sera non arriva.
 
 ## 3.12.0 — 2026-12-24

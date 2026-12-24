@@ -2,12 +2,14 @@
 // the file dialog and reads files of this computer.
 // ! Not in `operations.ts`: no other device can make Fioca read a file. The phone sees the list, and adds the text
 // ! of a photo it took (`projectPhotos.ts`).
+import { findAll } from '../shared/findText'
 import { randomUUID } from 'crypto'
 import { app, BrowserWindow, dialog, ipcMain, type WebContents } from 'electron'
 import { readFile } from 'fs/promises'
 import { basename, join } from 'path'
 import {
   DOCUMENT_NAME_MAX,
+  DOCUMENT_PLACE_MAX,
   PROJECT_DOCUMENT_CHARS,
   PROJECT_DOCUMENTS_MAX,
   PROJECT_PDF_PAGES_MAX,
@@ -97,7 +99,8 @@ async function addFiles(
   for (const doc of read) {
     const at = documents.findIndex((item) => item.name === doc.name)
     if (at >= 0) {
-      documents[at] = { ...doc, id: documents[at].id }
+      const { id, place } = documents[at]
+      documents[at] = { ...doc, id, ...(place && { place }) }
       stored += 1
     } else if (documents.length < PROJECT_DOCUMENTS_MAX) {
       documents.push(doc)
@@ -192,7 +195,11 @@ function searchInProject(projectIdValue: unknown, queryValue: unknown): Document
   const projectId = knownProject(projectIdValue)
   const query = oneLine(queryValue, SEMANTIC_QUERY_MAX)
   if (!projectId || !query || isLocked()) return []
-  return searchDocuments(documentIndex(projectId), query)
+  // A document is found by where its paper is, too.
+  const placed = projectDocuments(projectId)
+    .filter(({ place }) => place && findAll(place, query, 1).length)
+    .map(({ name, place }) => ({ name, page: null, text: computerTexts().projectDocuments.kept(place as string) }))
+  return [...placed, ...searchDocuments(documentIndex(projectId), query)]
 }
 
 ipcMain.handle('project-docs:search', (_event, projectIdValue: unknown, queryValue: unknown) =>
@@ -225,6 +232,23 @@ function readInProject(projectIdValue: unknown, nameValue: unknown): string | nu
 
 ipcMain.handle('project-docs:read', (_event, projectIdValue: unknown, nameValue: unknown) =>
   readInProject(projectIdValue, nameValue)
+)
+
+ipcMain.handle(
+  'project-docs:place',
+  (_event, projectIdValue: unknown, documentId: unknown, placeValue: unknown): boolean => {
+    const projectId = knownProject(projectIdValue)
+    if (!projectId || isLocked()) return false
+    const documents = projectDocuments(projectId)
+    if (!documents.some((doc) => doc.id === documentId)) return false
+    const place = oneLine(placeValue, DOCUMENT_PLACE_MAX)
+    saveProjectDocuments(
+      projectId,
+      documents.map((doc) => (doc.id === documentId ? { ...doc, place: place || undefined } : doc))
+    )
+    publish({ type: 'cambiato' })
+    return true
+  }
 )
 
 ipcMain.handle('project-docs:remove', (_event, projectIdValue: unknown, documentId: unknown): boolean => {

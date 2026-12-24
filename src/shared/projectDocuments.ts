@@ -6,6 +6,7 @@
 import {
   DOCUMENT_NAME_MAX,
   DOCUMENT_PIECE_CHARS,
+  DOCUMENT_PLACE_MAX,
   DOCUMENT_SEARCH_RESULTS,
   PAPER_NAME_CHARS,
   PROJECT_DOCUMENT_CHARS,
@@ -31,6 +32,8 @@ export type ProjectDocument = {
   text: string
   /** When it was added, in milliseconds. */
   addedAt: number
+  /** Where the paper itself is kept, in the person's words. It stays when a new version of the file is added. */
+  place?: string
   /** What is known of it for the dossier; missing until it was read. A new version of the file starts without. */
   facts?: DocumentFacts
   /** The table of contents of a PDF, to review it a chapter at a time. */
@@ -47,6 +50,8 @@ export type ProjectDocumentInfo = {
   name: string
   chars: number
   addedAt: number
+  /** Where the paper is; only the window gets it. */
+  place?: string
   /** It has chapters, so it can be reviewed one a day. */
   chapters?: true
 }
@@ -111,11 +116,13 @@ export function readProjectDocuments(raw: unknown): ProjectDocument[] {
     const outline = outlineFrom(item.outline)
     const reviews = reviewsFrom(item.reviews)
     const reviewChat = oneLine(item.reviewChat, 80)
+    const place = oneLine(item.place, DOCUMENT_PLACE_MAX)
     out.push({
       id,
       name,
       text,
       addedAt: Number.isFinite(item.addedAt) ? (item.addedAt as number) : 0,
+      ...(place && { place }),
       ...(facts && { facts }),
       ...(outline && { outline }),
       ...(reviews && { reviews }),
@@ -130,14 +137,16 @@ export function readProjectDocuments(raw: unknown): ProjectDocument[] {
  * The list without the texts.
  *
  * @param documents - the documents of a project
+ * @param withPlaces - whether to say where the papers are; false for another device
  * @returns name, length and day of each, and whether it has chapters
  */
-export const documentInfos = (documents: ProjectDocument[]): ProjectDocumentInfo[] =>
+export const documentInfos = (documents: ProjectDocument[], withPlaces = true): ProjectDocumentInfo[] =>
   documents.map((doc) => ({
     id: doc.id,
     name: doc.name,
     chars: doc.text.length,
     addedAt: doc.addedAt,
+    ...(withPlaces && doc.place && { place: doc.place }),
     ...(hasChapters(doc) && { chapters: true as const })
   }))
 
@@ -369,6 +378,8 @@ export type ProjectDocumentsApi = {
     /** Calls back with how many files are read out of how many; returns the way to stop listening. */
     onProgress: (listener: (done: number, total: number) => void) => () => void
     remove: (projectId: string, documentId: string) => Promise<boolean>
+    /** Writes where the paper is; empty takes it away. */
+    setPlace: (projectId: string, documentId: string, place: string) => Promise<boolean>
     /** The pieces that match the words. Their text stays in the window: it is not an operation. */
     search: (projectId: string, query: string) => Promise<DocumentHit[]>
     /** Every document of every project that holds the words, for the quick jump. */
