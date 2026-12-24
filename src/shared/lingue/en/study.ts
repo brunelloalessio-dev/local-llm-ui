@@ -17,6 +17,10 @@ export const study: Testi['study'] = {
   restart: 'Start over',
   reviewMenu: 'Review the missed ones',
   dueMenu: (count) => `Due for review today · ${count}`,
+  exam: 'The day of the exam',
+  examOf: (title) => `Exam of “${title}”`,
+  examLine: (days, left) =>
+    `${days === 0 ? 'The exam is today' : days === 1 ? 'The exam is tomorrow: go over everything' : `The exam is in ${days} days`}. ${left ? `${left} to go today.` : 'You are up to date.'}`,
   today: 'Today’s cards',
   voice: {
     title: 'Quiz me aloud',

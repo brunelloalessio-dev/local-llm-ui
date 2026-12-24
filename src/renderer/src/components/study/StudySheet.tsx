@@ -1,6 +1,7 @@
 import { useLanguage } from '../../language'
 import { Sheet } from '../common/Sheet'
 import { AloudButton } from './AloudButton'
+import { ExamDays } from './ExamDays'
 import { StudyProgress } from './StudyProgress'
 import { StudyQuestion } from './StudyQuestion'
 import { useStudyDay } from './useStudyDay'
@@ -14,7 +15,7 @@ import { useStudyDay } from './useStudyDay'
  */
 export function StudySheet({ onAloud }: { onAloud: () => void }) {
   const t = useLanguage().testi.study
-  const { round, failed, answer, review } = useStudyDay()
+  const { round, failed, answer, review, reload } = useStudyDay()
   const card = round?.cards[round.at]
   const total = round?.cards.length ?? 0
   return (
@@ -48,6 +49,7 @@ export function StudySheet({ onAloud }: { onAloud: () => void }) {
             )}
           </>
         )}
+        {round && <ExamDays onChange={reload} />}
       </div>
     </Sheet>
   )

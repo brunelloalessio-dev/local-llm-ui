@@ -115,6 +115,8 @@ export type Conversation = {
   digestDel?: string
   /** Written by an automation. */
   automatic?: boolean
+  /** The day of the exam for the study cards of this chat, as `aaaa-mm-gg`. */
+  examDay?: string
   /** Which automation wrote it, so the next run can compare with this answer. */
   automationId?: string
   /** A chat that is never saved: it lives in memory and goes when another chat is opened or Fioca closes. */

@@ -4,6 +4,7 @@
 import { localDay } from './dayKey'
 import { STUDY_NEW_A_DAY, STUDY_REVIEW_DAYS } from './limits'
 import type { StudyCard } from './studyCards'
+
 import type { Conversation, UiMessage } from './types'
 import { isObject } from './validate'
 
@@ -66,18 +67,33 @@ const isDue = (memory: StudyMemory | null, now: number): boolean =>
 export const dueCards = (deck: Deck | undefined, now: number): number[] =>
   (deck?.studyCards ?? []).flatMap((_, index) => (isDue(memoryOf(deck!, index, now), now) ? [index] : []))
 
+/**
+ * How many days are left to the exam of a chat.
+ *
+ * @param chat - the chat
+ * @param now - the current moment, in milliseconds
+ * @returns whole days, 0 on the day itself; null without an exam, or once it has passed
+ */
+export function daysToExam(chat: Pick<Conversation, 'examDay'>, now: number): number | null {
+  if (!chat.examDay) return null
+  const left = Math.round((Date.parse(chat.examDay) - Date.parse(localDay(new Date(now)))) / DAY_MS)
+  return left >= 0 ? left : null
+}
+
 /** One card of today, with where it is. */
 export type TodayCard = StudyCard & { conversationId: string; messageId: string; index: number; title: string }
 
 /**
  * The cards to study today, from all the chats in one deck: those that come back, the oldest first, then some never
  * seen, a few a day. The same card in two chats (a copy of a chat) counts once.
+ * A chat with an exam to come shares its unseen cards over the days before the eve, and on the eve brings back all.
  *
  * @param conversations - all the chats
  * @param now - the current moment, in milliseconds
  * @returns the cards
  */
 export function todayCards(conversations: Conversation[], now: number): TodayCard[] {
+  const exams = new Map(conversations.map((chat) => [chat.id, daysToExam(chat, now)]))
   const all = conversations.flatMap((chat) =>
     chat.temporary
       ? []
@@ -97,11 +113,30 @@ export function todayCards(conversations: Conversation[], now: number): TodayCar
       return !seen.has(key) && seen.add(key)
     })
   const today = localDay(new Date(now))
-  const started = each.filter(({ memory }) => memory?.reps === 1 && localDay(new Date(memory.last)) === today).length
+  const exam = ({ card }: (typeof each)[number]) => exams.get(card.conversationId) ?? null
+  const startedToday = ({ memory }: (typeof each)[number]) =>
+    memory?.reps === 1 && localDay(new Date(memory.last)) === today
   const due = each
-    .filter(({ memory }) => isDue(memory, now))
+    .filter(
+      (one) =>
+        isDue(one.memory, now) ||
+        // The eve: all that was not already seen today.
+        (exam(one) === 1 && one.memory !== null && localDay(new Date(one.memory.last)) !== today)
+    )
     .sort((a, b) => (a.memory?.due ?? 0) - (b.memory?.due ?? 0))
-  const fresh = each.filter(({ memory }) => !memory).slice(0, Math.max(0, STUDY_NEW_A_DAY - started))
+  const usual = each.filter((one) => exam(one) === null)
+  const fresh = usual
+    .filter(({ memory }) => !memory)
+    .slice(0, Math.max(0, STUDY_NEW_A_DAY - usual.filter(startedToday).length))
+  for (const [chat, days] of exams) {
+    if (days === null) continue
+    const cards = each.filter(({ card }) => card.conversationId === chat)
+    const unseen = cards.filter(({ memory }) => !memory)
+    const started = cards.filter(startedToday).length
+    // The days before the eve, today included: the eve is for going over everything.
+    const share = Math.ceil((unseen.length + started) / Math.max(1, days - 1)) - started
+    fresh.push(...unseen.slice(0, Math.max(0, share)))
+  }
   return [...due, ...fresh].map(({ card }) => card)
 }
 

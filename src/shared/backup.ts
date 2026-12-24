@@ -34,7 +34,7 @@ import { choiceFrom } from './choiceQuestion'
 import { readKept } from './kept'
 import { listProposalFrom, readTickLists } from './tickList'
 import { studyDueFrom, studyPlanFrom } from './studyReview'
-import { boundedText, cutText, isObject } from './validate'
+import { boundedText, cutText, isObject, realDay } from './validate'
 
 /** The modes accepted from a backup. */
 const KNOWN_MODES = new Set<Mode>(['chat', 'digest', 'recap', 'analisi'])
@@ -212,6 +212,7 @@ function conversationFrom(value: unknown): Conversation | null {
     pinOrder: Number.isInteger(row.pinOrder) ? Number(row.pinOrder) : undefined,
     tag: readChatTag(row.tag),
     automatic: row.automatic === true ? true : undefined,
+    examDay: realDay(row.examDay) || undefined,
     automationId:
       typeof row.automationId === 'string' && row.automationId.trim()
         ? row.automationId.trim().slice(0, 80)

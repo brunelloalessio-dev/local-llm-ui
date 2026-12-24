@@ -24,6 +24,12 @@ export const study = {
   dueMenu: (count: number) => `Da ripassare oggi · ${count}`,
   /** The deck of the day, from all the chats. */
   today: 'Carte di oggi',
+  exam: 'Il giorno dell’esame',
+  /** @param title Name of the chat. */
+  examOf: (title: string) => `Esame di «${title}»`,
+  /** @param days Days to the exam. @param left Cards still to do today. */
+  examLine: (days: number, left: number) =>
+    `${days === 0 ? 'L’esame è oggi' : days === 1 ? 'L’esame è domani: ripassa tutto' : `L’esame è tra ${days} giorni`}. ${left === 1 ? 'Oggi ne manca 1.' : left ? `Oggi ne mancano ${left}.` : 'Sei in pari.'}`,
   /** The cards asked aloud, with the candle. ! `how` names the words `quizWord` understands. */
   voice: {
     title: 'Interrogami a voce',

@@ -37,6 +37,8 @@ export type CardApi = {
   decidiPiano: (conversationId: string, messageId: string, scelta: 'vai' | 'no') => Promise<AutomationResult>
   /** The study cards of today from all the chats, each with the days it stays away if known. */
   carteDiOggi: () => Promise<(TodayCard & { days: number })[]>
+  /** Sets the day of the exam for the cards of a chat; empty takes it away. */
+  dataEsame: (conversationId: string, giorno: string) => Promise<AutomationResult>
   /** Remembers whether a study card was known: it decides when it comes back. */
   rispondiCarta: (
     conversationId: string,

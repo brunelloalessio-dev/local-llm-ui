@@ -15,7 +15,7 @@ type Round = { cards: DayCard[]; at: number; missed: DayCard[]; again: boolean; 
  * The round of the cards of today, asked to the computer when it opens.
  *
  * @returns the round (null while it is read), the messages of the chat of its card, whether the computer did not answer, `answer`, how many come back
- * tomorrow if known, and `review` for the missed ones
+ * tomorrow if known, `review` for the missed ones, and `reload` to ask the cards again
  */
 export function useStudyDay() {
   const { mergeSnapshot } = useSheetActions()
@@ -23,16 +23,17 @@ export function useStudyDay() {
   const { save, lost, tomorrow } = useSavedAnswers()
   const [round, setRound] = useState<Round | null>(null)
   const [unread, setUnread] = useState(false)
+  const [asked, setAsked] = useState(0)
   useEffect(() => {
     let live = true
     window.lume.carteDiOggi().then(
-      (cards) => live && setRound({ cards, at: 0, missed: [], again: false, nth: 0 }),
+      (cards) => live && setRound({ cards, at: 0, missed: [], again: false, nth: asked }),
       () => live && setUnread(true)
     )
     return () => {
       live = false
     }
-  }, [])
+  }, [asked])
 
   /**
    * Remembers an answer and goes on. ! Only once the computer has it: a phone without network stays on the card.
@@ -60,6 +61,7 @@ export function useStudyDay() {
     failed: unread || lost,
     tomorrow: round && tomorrow(round.cards),
     answer,
+    reload: () => setAsked(asked + 1),
     review: () => round && setRound({ cards: round.missed, at: 0, missed: [], again: true, nth: round.nth + 1 })
   }
 }

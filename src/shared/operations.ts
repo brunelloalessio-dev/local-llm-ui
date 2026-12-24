@@ -128,6 +128,7 @@ export const OPERATIONS = {
     corpo: fields('conversationId', 'messageId', 'indice', 'scelta')
   },
   carteDiOggi: { metodo: 'GET', percorso: '/api/studio/oggi', corpo: nothing },
+  dataEsame: { metodo: 'POST', percorso: '/api/studio/esame', corpo: fields('conversationId', 'giorno') },
   rispondiCarta: {
     metodo: 'POST',
     percorso: '/api/studio/rispondi',

@@ -11,7 +11,7 @@ import { decideEvent } from '../eventDecision'
 import { decidePlan } from '../planDecision'
 import { decideRevision } from '../revisionDecision'
 import { letterPdf } from '../letterPdf'
-import { answerCard, dayDeck, markStudy } from '../studyDecision'
+import { answerCard, dayDeck, markStudy, setExamDay } from '../studyDecision'
 import { decideList } from '../tickLists'
 import { cancelTimer, startTimer } from '../timers'
 import { automationsLocked, onlyWithCode, snapshot, type Handler } from './common'
@@ -126,6 +126,11 @@ export function cardOps(): Partial<Record<OperationName, Handler>> {
     },
 
     carteDiOggi: () => dayDeck(),
+
+    dataEsame: (body, caller) => {
+      const ok = setExamDay(boundedText(body.conversationId, 80), body.giorno)
+      return { ok, state: snapshot(caller) }
+    },
 
     rispondiCarta: async (body, caller) => {
       const [chat, message] = [boundedText(body.conversationId, 80), boundedText(body.messageId, 80)]

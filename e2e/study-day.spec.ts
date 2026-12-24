@@ -81,3 +81,17 @@ test('one deck with what is due and what is new, answered here and from the phon
   await expect(entry).toHaveText('Altro')
   expect(ollama.questions).toHaveLength(0)
 })
+
+test('the day of the exam is set for a chat, and a line says whether today is done', async ({ fioca }) => {
+  const { window } = fioca
+  await expect(window.locator('#messaggio')).toBeEnabled()
+  await openEntry(window, 'Carte di oggi')
+  const sheet = window.getByRole('dialog', { name: 'Carte di oggi' })
+  await sheet.getByRole('button', { name: 'Il giorno dell’esame' }).click()
+  const when = new Date(Date.now() + 10 * DAY).toLocaleDateString('sv')
+  await sheet.getByLabel('Esame di «Storia moderna»').fill(when)
+  await expect(sheet.getByText(/L’esame è tra 10 giorni\. Oggi ne manca 1\./)).toBeVisible()
+  if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/exam.png` })
+  await sheet.getByLabel('Esame di «Storia moderna»').fill('')
+  await expect(sheet.getByText(/L’esame è tra/)).toHaveCount(0)
+})

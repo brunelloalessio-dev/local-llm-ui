@@ -4,6 +4,7 @@
  */
 import { localDay } from '../shared/dayKey'
 import { studyMissedFrom } from '../shared/studyCards'
+import { realDay } from '../shared/validate'
 import { memoryOf, todayCards, type TodayCard } from '../shared/studyReview'
 import { getConversation, saveConversation, sortedConversations } from './store'
 import { daysIfKnown, reviewed } from './studyScheduler'
@@ -82,6 +83,21 @@ export async function markStudy(
   const lost = new Set([...after.filter((index) => !before.includes(index)), ...again])
   for (const index of lost) await answerCard(conversationId, messageId, index, false)
   for (const index of before) if (!after.includes(index)) await answerCard(conversationId, messageId, index, true)
+  return true
+}
+
+/**
+ * Sets, or takes away, the day of the exam of a chat with cards.
+ *
+ * @param conversationId - the chat
+ * @param day - `aaaa-mm-gg`, not trusted; anything else takes it away
+ * @returns false when there is no such chat with cards
+ */
+export function setExamDay(conversationId: string, day: unknown): boolean {
+  const chat = getConversation(conversationId)
+  if (!chat?.messages.some((message) => message.studyCards?.length)) return false
+  chat.examDay = realDay(day) || undefined
+  saveConversation(chat)
   return true
 }
 
