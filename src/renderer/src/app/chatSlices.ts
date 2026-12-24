@@ -335,7 +335,8 @@ function liveActions(live: { current: SliceInput | null }): Actions {
  */
 function chatListKey({ state, settings, streaming }: Screen): string {
   const answering = streaming?.conversationId ?? ''
-  let key = `${state.activeId ?? ''}\0${answering}\0${JSON.stringify([settings.quaderni, settings.tagNames])}\0`
+  const waiting = waitingCount(state.automazioni ?? [])
+  let key = `${state.activeId ?? ''}\0${answering}\0${waiting}\0${JSON.stringify([settings.quaderni, settings.tagNames])}\0`
   for (const chat of state.conversations) {
     key += `${chat.id}\t${chat.title}\t${chat.updatedAt}\t${chat.fissata ? 1 : 0}${chat.pinOrder ?? ''}\t${chat.tag ?? ''}\t${chat.quadernoId ?? ''}\n`
   }
