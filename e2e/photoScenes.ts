@@ -111,6 +111,10 @@ export const WINDOW_SCENES: Scene[] = [
     name: 'settimana',
     open: (page) => openEntry(page, 'Questa settimana')
   },
+  { name: 'diario', open: (page) => openEntry(page, 'Diario') },
+  { name: 'spese', open: (page) => openEntry(page, 'Spese e acquisti') },
+  { name: 'raccolta', open: (page) => openEntry(page, 'Raccolta') },
+  { name: 'stamattina', open: (page) => page.getByRole('button', { name: 'Stamattina' }).click() },
   // ! Last: opening another chat makes it the open one, also for the phone that follows.
   { name: 'evento', open: chat('Dentista') },
   { name: 'eventi', open: chat('Agenda della settimana') },
