@@ -68,6 +68,8 @@ Di un PDF si leggono fino a 600 pagine. Un libro ePub, o un PDF con l'indice, ha
 
 Dai puntini del progetto, **Fascicolo** mette in una pagina una cosa di casa (auto, caldaia, affitto, gatto). In alto: fino a quando vale l'assicurazione, quanto hai speso quest'anno e la prossima scadenza. Sotto: documenti per tipo, date, spese, contatti, lettere scritte e chat. Ogni numero apre il suo documento. Si stampa.
 
+La **Linea del tempo** mette su dodici mesi le scadenze, i documenti e gli eventi aggiunti al Calendario dalle chat del progetto. Un clic su un mese mostra cosa c’è. Solo nella finestra del computer.
+
 I documenti nuovi si leggono una volta sola con **Leggi N documenti nuovi**, col modello del progetto, solo se è su questo computer. Contano solo le spese con una data, fino a oggi. Dal telefono si vedono solo i nomi dei documenti, i contatti e le lettere delle chat, e le chat.
 
 ## Cosa ricorda Fioca

@@ -70,6 +70,8 @@ Of a PDF up to 600 pages are read. An ePub book, or a PDF with a table of conten
 
 From the project's dots, **Dossier** puts one thing of the house (car, boiler, rent, cat) on one page. On top: until when the insurance is good, how much you spent this year and the next deadline. Below: documents by type, dates, spending, contacts, letters written and chats. Every figure opens its document. It prints.
 
+The **Timeline** puts on twelve months the deadlines, the documents and the events added to the Calendar from the project's chats. A click on a month shows what is in it. Only in the computer's window.
+
 New documents are read once with **Read N new documents**, by the model of the project, only if it is on this computer. Only spending with a date counts, up to today. From the phone you see only the names of the documents, the contacts and letters from chats, and the chats.
 
 ## What Fioca remembers

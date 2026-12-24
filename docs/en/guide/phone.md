@@ -68,7 +68,7 @@ With the **code** on: in Settings › Phone, copy the link. In the shortcut add 
 A shortcut sends one file to the computer and shows the answer. Fioca is open on the computer, the iPhone is on the same Wi-Fi, and **This computer only** is off. It is not yet tested on a real iPhone.
 
 - **A WhatsApp voice note** comes back as text. The model is not used, and the words stay in a chat titled “Voice note”, with day and time.
-- **A photo** is asked about, “What came in the mail?”: a letter, a bill or a receipt get their card, waiting for you in Fioca.
+- **A photo** is asked about, “Look at this photo: what is it?”: a letter, a bill or a receipt get their card, waiting for you in Fioca.
 - **A PDF, Word, Excel, epub or text** is summed up.
 
 If it takes more than 50 seconds the phone says so, and you find the answer in Fioca.

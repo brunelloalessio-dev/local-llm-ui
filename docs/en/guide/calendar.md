@@ -28,11 +28,11 @@ A new chat shows today’s appointments and reminders (on the Mac, with Calendar
 
 ## The morning sheet
 
-In the sidebar, **This morning** opens a single page with today’s appointments and reminders, late reminders, the deadlines of the project documents in the next 14 days, what the automations wrote today and a new bill (added in the last 7 days) that costs more per day than the one before. With [**Show birthdays**](#birthdays) today’s are there too. The weather of a town and the day’s news are there only if you turn them on in the sheet, under **Choose what to show**. Every line says where it comes from, and the source opens the document, the chat or the page. **Print** prints it.
+In the sidebar, **This morning** opens a single page with today’s appointments and reminders, late reminders, the deadlines of the project documents in the next 14 days, what the automations wrote today and a new bill (added in the last 7 days) that costs more per day than the one before. With [**Show birthdays**](#birthdays) today’s are there too. The weather of a town and the day’s news are there only if you turn them on in the sheet, under **Choose what to show**. The news come from the newspapers you choose under **From** (ANSA, Rai News, AGI, Internazionale, BBC News) or from **Another RSS address**; not from a search engine. Some, such as Il Post, refuse programs. Every line says where it comes from, and the source opens the document, the chat or the page. **Print** prints it.
 
 The model writes two lines on top only with **Write two lines** or at the automation’s time, and only a model that stays on this computer. Lines with a figure that is not on the sheet are thrown away.
 
-The ready-made automation **The morning sheet** prepares it at the time you choose (07:00 to begin with) and a notification opens it; it writes no chat. For weather and news Fioca goes online: only the town’s name and «news today» go out.
+The ready-made automation **The morning sheet** prepares it at the time you choose (07:00 to begin with) and a notification opens it; it writes no chat. For weather and news Fioca goes online: only the town’s name and the request to each newspaper go out, like opening its site.
 
 Limits: only in the computer’s window, not on the phone. On Windows the appointments come from the private Calendar address and there are no reminders.
 
@@ -90,9 +90,11 @@ Write “remind me in 30 minutes” (from 1 minute to 7 days: “remind me tomor
 
 These are requests that start by themselves: the news at lunchtime, the week on Monday morning. Open them from **Automations**, in **More** in the left bar. Each one is a candle: lit or out.
 
+The list is in three groups, on the phone too: **To look at** (an answer not opened yet, a run that failed or was missed, with **Open** or **Run it now**), **Running** and **Finished**, folded.
+
 ### The ready-made ones
 
-Seven come **ready-made**, with a dashed outline. One is [The morning sheet](#the-morning-sheet). Besides it and the two below there are **Weekly digest** (Sundays at 18:00, the news of the last seven days), **News I care about** (weekdays at 8:00, notifies only when there is something new), **This week’s offers** (Saturdays at 9:00) and **Watch a page** (its candle opens the sheet, where you paste the address).
+Eight come **ready-made**, with a dashed outline. One is [The morning sheet](#the-morning-sheet), another **The evening diary** (at 21:30, opens the [Diary](voice.md#diary); it notifies only if you have not written anything that day). Besides these and the two below there are **Weekly digest** (Sundays at 18:00, the news of the last seven days), **News I care about** (weekdays at 8:00, notifies only when there is something new), **This week’s offers** (Saturdays at 9:00) and **Watch a page** (its candle opens the sheet, where you paste the address).
 
 If a project has [documents](projects.md#project-documents), there is also **Month-end closing** (the last working day at 9:00, no web): it searches the project documents for this month’s and next month’s deadlines, payments and renewals and puts them in a table with what, amount, due date, document and page. Fioca writes the table itself, even when the model does not start; if there is room in memory the model adds a comment with what to do.
 

@@ -2,7 +2,7 @@
 
 [Guide](../guide.md) › Voice, voice notes and meetings. [In italiano](../../guida/voce.md)
 
-**On this page:** [Dictating](#dictating) · [Having answers read aloud](#having-answers-read-aloud) · [Listening to a document](#listening-to-a-document) · [Talk to Fioca](#talk-to-fioca) · [Voice notes and recordings](#voice-notes-and-recordings) · [Meetings](#meetings) · [Translator for two](#translator-for-two)
+**On this page:** [Dictating](#dictating) · [Having answers read aloud](#having-answers-read-aloud) · [Listening to a document](#listening-to-a-document) · [Talk to Fioca](#talk-to-fioca) · [Voice notes and recordings](#voice-notes-and-recordings) · [Meetings](#meetings) · [Diary](#diary) · [Translator for two](#translator-for-two)
 
 ## Dictating
 
@@ -63,7 +63,17 @@ In the button’s menu, **Meetings** lists the ones already made, even after cha
 
 ### Decisions and tasks
 
-After a recording, or by attaching the minutes (**Decisions and tasks** button), a card under the summary shows the decisions and the tasks, with who does them and by when. Tick the ones you want and press **Put in the list** or **Remind me** (only those with a day, with **Propose events and reminders** turned on; from the phone it needs the access code). A task whose words are not in the text is discarded. Check anyway: something may be missing.
+After a recording, or by attaching the minutes (**Decisions and tasks** button), a card under the summary shows the decisions and the tasks, with who does them and by when. Tick the ones you want and press **Put in the list** or **Remind me** (only those with a day, with **Propose events and reminders** turned on; from the phone it needs the access code). With a server on Windows the card says that a calendar file was opened, and the phone says so before the click. A task whose words are not in the text is discarded. Check anyway: something may be missing.
+
+## Diary
+
+In **More** in the sidebar, **Diary** is a sheet for two minutes in the evening. **Tell it, two minutes**: you speak, then **I am done**, and your voice becomes text; the sound is not kept. Or **Write**. **Keep** keeps the page, **Throw away** does not. Below are the earlier pages: you can search, correct and delete them.
+
+The pages are in the “Diary” project: open a chat there to ask about what you told. Only a model that stays on the computer reads them. They are not in the weekly copy; **Settings › Data › Export my data** takes them out.
+
+The ready-made automation [**The evening diary**](calendar.md#the-ready-made-ones) sends a notice only if you have not written anything that day.
+
+Limits: only in the computer's window, not on the phone. Voice works only on the Mac; on Windows you write.
 
 ## Translator for two
 

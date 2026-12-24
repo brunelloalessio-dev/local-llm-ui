@@ -2,6 +2,17 @@
 
 Per chi usa l'app. Il dettaglio è nella storia di git.
 
+## Non ancora uscito
+
+- **Diario:** in **Altro › Diario**, due minuti la sera per raccontare a voce (solo nella finestra del Mac, il suono non si tiene) o scrivere (Mac e Windows, solo dalla finestra, non dal telefono). Le pagine si cercano, si correggono e si eliminano; in una chat del progetto «Diario» puoi fare domande, con un modello che resta sul computer. **Il diario della sera** ti avvisa solo se quel giorno non hai scritto niente.
+- **Interrogami a voce:** in **Carte di oggi**, Fioca legge la domanda, ti ascolta e dice cosa mancava. Funziona anche a modello spento; solo nella finestra del Mac.
+- **Linea del tempo:** nel **Fascicolo**, dodici mesi con scadenze, eventi e documenti. Solo nella finestra del computer.
+- **Automazioni in tre gruppi:** **Da guardare**, **In corso** e **Finite**, anche dal telefono.
+- **Notizie da giornali scelti:** in **Stamattina** le notizie vengono dai giornali che scegli, non più da un motore di ricerca.
+- **Aiutami, ma non dirmelo** vale anche per un esercizio scritto nel messaggio, con dei numeri.
+- **Con un server Windows** le schede di una carta fotografata e di una riunione dicono che si è aperto un file per il calendario, e il telefono lo dice prima del clic.
+- Il tasto con la macchina fotografica ora chiede «Guarda questa foto: che cos’è?».
+
 ## 3.11.1 — 2026-12-23
 
 - **Promemoria dal telefono con un server Windows:** dopo «Aggiungi», sulle scadenze e sotto una risposta ora dice che il file è stato aperto sul computer, non «Aggiunto ai Promemoria».

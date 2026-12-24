@@ -26,11 +26,11 @@ Nella chat nuova compaiono gli appuntamenti e i promemoria di oggi (sul Mac, con
 
 ## Il foglio del mattino
 
-Nella barra, **Stamattina** apre una pagina sola con gli appuntamenti e i promemoria di oggi, i promemoria in ritardo, le scadenze dei documenti dei progetti nei prossimi 14 giorni, quello che le automazioni hanno scritto oggi e una bolletta nuova (aggiunta negli ultimi 7 giorni) che costa al giorno più di quella prima. Con [**Mostra i compleanni**](#compleanni) ci sono anche quelli di oggi. Meteo di una città e notizie del giorno ci sono solo se li accendi nel foglio, sotto **Scegli cosa mostrare**. Ogni riga dice da dove viene, e la fonte apre il documento, la chat o la pagina. **Stampa** lo stampa.
+Nella barra, **Stamattina** apre una pagina sola con gli appuntamenti e i promemoria di oggi, i promemoria in ritardo, le scadenze dei documenti dei progetti nei prossimi 14 giorni, quello che le automazioni hanno scritto oggi e una bolletta nuova (aggiunta negli ultimi 7 giorni) che costa al giorno più di quella prima. Con [**Mostra i compleanni**](#compleanni) ci sono anche quelli di oggi. Meteo di una città e notizie del giorno ci sono solo se li accendi nel foglio, sotto **Scegli cosa mostrare**. Le notizie vengono dai giornali che scegli in **Da dove** (ANSA, Rai News, AGI, Internazionale, BBC News) o da **Un altro indirizzo RSS**; non da un motore di ricerca. Alcuni, per esempio Il Post, non si lasciano leggere dai programmi. Ogni riga dice da dove viene, e la fonte apre il documento, la chat o la pagina. **Stampa** lo stampa.
 
 In cima il modello scrive due righe solo con **Scrivi due righe** o all’ora dell’automazione, e solo un modello che resta su questo computer. Le righe con un numero che nel foglio non c’è vengono buttate.
 
-L’automazione pronta **Il foglio del mattino** lo prepara all’ora che scegli (di partenza le 7:00) e una notifica lo apre; non scrive nessuna chat. Per meteo e notizie Fioca va in rete: escono solo il nome della città e «notizie di oggi».
+L’automazione pronta **Il foglio del mattino** lo prepara all’ora che scegli (di partenza le 7:00) e una notifica lo apre; non scrive nessuna chat. Per meteo e notizie Fioca va in rete: escono solo il nome della città e la richiesta a ogni giornale, come aprire il suo sito.
 
 Limiti: solo nella finestra del computer, non dal telefono. Su Windows gli appuntamenti arrivano dall’indirizzo privato del Calendario e i promemoria non ci sono.
 
@@ -85,9 +85,11 @@ Scrivi «ricordamelo tra 30 minuti» (da 1 minuto a 7 giorni: «ricordamelo doma
 
 Sono richieste che partono da sole: le notizie a pranzo, la settimana il lunedì mattina. Si aprono da **Automazioni**, in **Altro** nella barra a sinistra, e ognuna è una candela: accesa o spenta.
 
+L’elenco è in tre gruppi, anche dal telefono: **Da guardare** (una risposta non ancora aperta, un giro non riuscito o saltato, con **Apri** o **Falla ora**), **In corso** e **Finite**, chiuso.
+
 ### Quelle già pronte
 
-Sette sono **già pronte**, tratteggiate. Una è [Il foglio del mattino](#il-foglio-del-mattino). **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: legge il Calendario e i promemoria del Mac e ti riassume la settimana; se non può leggerli, per esempio con il Calendario spento, te lo dice e ti chiede gli impegni; chi l'aveva già salvata tiene la richiesta di prima).
+Otto sono **già pronte**, tratteggiate. Una è [Il foglio del mattino](#il-foglio-del-mattino), un’altra **Il diario della sera** (alle 21:30, apre il [Diario](voce.md#diario); avvisa solo se quel giorno non hai scritto niente). **Notizie a pranzo** (ogni giorno alle 12:30, cerca in rete) e **La mia settimana** (il lunedì alle 7:00, senza rete: legge il Calendario e i promemoria del Mac e ti riassume la settimana; se non può leggerli, per esempio con il Calendario spento, te lo dice e ti chiede gli impegni; chi l'aveva già salvata tiene la richiesta di prima).
 
 Poi **Digest della settimana** (la domenica alle 18:00, le notizie dei sette giorni), **Novità che mi interessano** (nei giorni feriali alle 8:00, avvisa solo se c'è qualcosa di nuovo), **Offerte della settimana** (il sabato alle 9:00) e **Controllo di una pagina** (la sua candela apre la scheda, dove incolli l'indirizzo).
 

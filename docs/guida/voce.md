@@ -2,7 +2,7 @@
 
 [Guida](../guida.md) › Voce, vocali e riunioni. [In English](../en/guide/voice.md)
 
-**In questa pagina:** [Dettare](#dettare) · [Farsi leggere le risposte](#farsi-leggere-le-risposte) · [Ascoltare un documento](#ascoltare-un-documento) · [Parla con Fioca](#parla-con-fioca) · [Vocali e registrazioni](#vocali-e-registrazioni) · [Riunioni](#riunioni) · [Traduttore a due](#traduttore-a-due)
+**In questa pagina:** [Dettare](#dettare) · [Farsi leggere le risposte](#farsi-leggere-le-risposte) · [Ascoltare un documento](#ascoltare-un-documento) · [Parla con Fioca](#parla-con-fioca) · [Vocali e registrazioni](#vocali-e-registrazioni) · [Riunioni](#riunioni) · [Diario](#diario) · [Traduttore a due](#traduttore-a-due)
 
 ## Dettare
 
@@ -61,7 +61,17 @@ Con la cifratura accesa anche la registrazione è cifrata. Fioca la cancella qua
 
 ### Decisioni e compiti
 
-Dopo una registrazione, o allegando un verbale (tasto **Decisioni e compiti**), sotto il riassunto c'è una scheda con le decisioni e i compiti, con chi li fa ed entro quando. Spunta quelli che vuoi e premi **Metti in lista** o **Ricordamelo** (solo quelli con un giorno, con **Proponi eventi e promemoria** acceso; dal telefono serve il codice d'accesso). Un compito le cui parole non sono nel testo viene scartato. Controlla comunque: qualcosa può mancare.
+Dopo una registrazione, o allegando un verbale (tasto **Decisioni e compiti**), sotto il riassunto c'è una scheda con le decisioni e i compiti, con chi li fa ed entro quando. Spunta quelli che vuoi e premi **Metti in lista** o **Ricordamelo** (solo quelli con un giorno, con **Proponi eventi e promemoria** acceso; dal telefono serve il codice d'accesso). Con un server Windows la scheda dice che si è aperto un file per il calendario, e il telefono lo dice prima del clic. Un compito le cui parole non sono nel testo viene scartato. Controlla comunque: qualcosa può mancare.
+
+## Diario
+
+In **Altro**, nella barra, **Diario** è un foglio per due minuti la sera. **Racconta, due minuti**: parli, poi **Ho finito**, e la voce diventa testo; il suono non si tiene. Oppure **Scrivi**. Con **Tieni** la pagina resta, con **Butta** no. Sotto ci sono le pagine di prima: si cercano, si correggono e si eliminano.
+
+Le pagine stanno nel progetto «Diario»: apri lì una chat per fare domande su quello che hai raccontato. Le legge solo un modello che resta sul computer. Non entrano nella copia settimanale; le porta fuori **Impostazioni › Dati › Esporta i miei dati**.
+
+L’automazione pronta [**Il diario della sera**](calendario.md#quelle-già-pronte) manda un avviso solo se quel giorno non hai ancora scritto niente.
+
+Limiti: solo nella finestra del computer, non dal telefono. A voce solo sul Mac; su Windows si scrive.
 
 ## Traduttore a due
 

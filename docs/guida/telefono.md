@@ -68,7 +68,7 @@ Con il **codice** acceso: in Impostazioni › Telefono copia il link. Nel comand
 Un comando manda un file al computer e mostra la risposta. Fioca è aperta sul computer, l’iPhone è sulla stessa Wi-Fi, e **Solo questo computer** è spento. Non è ancora provato su un iPhone vero.
 
 - **Un vocale di WhatsApp** torna scritto. Il modello non si usa, e le parole restano in una chat «Vocale», con giorno e ora.
-- **A una foto** Fioca chiede «Cosa mi è arrivato?»: una lettera, una bolletta o uno scontrino hanno la loro scheda, che ti aspetta in Fioca.
+- **A una foto** Fioca chiede «Guarda questa foto: che cos’è?»: una lettera, una bolletta o uno scontrino hanno la loro scheda, che ti aspetta in Fioca.
 - **Un PDF, Word, Excel, epub o testo** viene riassunto.
 
 Se servono più di 50 secondi il telefono lo dice, e la risposta la trovi in Fioca.
