@@ -62,6 +62,12 @@ test('the page answers without the model, and reads a new document only with the
   await expect(line.getByRole('listitem')).toHaveCount(2)
   await expect(line.getByText('Documento aggiunto')).toHaveCount(2)
   if (process.env.SHOT) await window.screenshot({ path: `${process.env.SHOT}/timeline.png` })
+  // With the keyboard: the arrow goes to the next month that has something, and Enter opens it.
+  await window.keyboard.press('ArrowRight')
+  await expect(line.getByRole('button', { name: /: 1 cosa$/ })).toBeFocused()
+  await window.keyboard.press('Enter')
+  await expect(line.getByRole('listitem')).toHaveCount(1)
+  await expect(line.getByRole('listitem')).toContainText('Assicurazione')
 
   ollama.chores.push(
     JSON.stringify({
