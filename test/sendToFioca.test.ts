@@ -55,8 +55,8 @@ test('a photo asks what it is, a document its summary', async () => {
   await receiveSent(HEIC, tools)
   await receiveSent(Buffer.from('Verbale: si decide di riparare il tetto.'), tools)
   assert.deepEqual(asked, [
-    [{ text: 'Cosa mi è arrivato?' }, { images: ['image/jpeg'] }],
-    [{ text: 'Cosa mi è arrivato?' }, { images: ['image/heic'] }],
+    [{ text: 'Guarda questa foto: che cos’è?' }, { images: ['image/jpeg'] }],
+    [{ text: 'Guarda questa foto: che cos’è?' }, { images: ['image/heic'] }],
     [
       { text: 'Riassumi questo documento.' },
       { documenti: [{ nome: 'Dal telefono.txt', testo: 'Verbale: si decide di riparare il tetto.', tagliato: false }] }

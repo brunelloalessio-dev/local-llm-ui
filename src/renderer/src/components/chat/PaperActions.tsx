@@ -31,7 +31,7 @@ export function PaperActions() {
   return (
     <div className="mt-3 space-y-2 text-sm">
       {card.document && <p>{words.kept(card.document, project)}</p>}
-      {card.reminded && <p>{words.reminded(say(card.reminded))}</p>}
+      {card.reminded && <p>{(card.remindedFile ? words.remindedFile : words.reminded)(say(card.reminded))}</p>}
       <div className="flex flex-wrap gap-2">
         {!card.reminded && (
           <button

@@ -1,8 +1,8 @@
 /** The button that photographs a paper, and the card of a letter or a bill that arrived. */
 export const paper = {
   button: 'Fotografa una carta',
-  /** ! Sent as the message: `asksPaper` recognises it in every language. */
-  request: 'Cosa mi è arrivato?',
+  /** ! Sent as the message: `asksPaper` recognises it in every language. It may be a letter, a fridge, an exercise. */
+  request: 'Guarda questa foto: che cos’è?',
   title: 'Carta fotografata',
   /** What Fioca answers above the card. */
   answer: {
@@ -89,6 +89,8 @@ export const paper = {
   kept: (document: string, project: string) => `«${document}» è nel progetto ${project}.`,
   /** @param day The day, in words. */
   reminded: (day: string) => `Promemoria aggiunto per il ${day}.`,
+  /** Where there are no Reminders. @param day The day, in words. */
+  remindedFile: (day: string) => `Si è aperto un file per il calendario, per il ${day}.`,
   legal: 'Fioca dice cosa c’è scritto. Non dà pareri legali.',
   check: 'Controlla data, importo e progetto.'
 }

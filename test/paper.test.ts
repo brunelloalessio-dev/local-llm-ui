@@ -43,6 +43,8 @@ test('the words of the button are recognised in every language, and nothing else
     assert.ok(!asksPaper(paper.replyRequest))
   }
   assert.ok(asksPaper("Che carta e' questa?"))
+  // The words of the button until 3.11: a page still open on a phone sends them.
+  assert.ok(asksPaper('Cosa mi è arrivato?') && asksPaper('What came in the mail?'))
   assert.ok(!asksPaper('Cosa c’è in questa foto?'))
 })
 
@@ -172,6 +174,10 @@ test('a saved card and a click are checked', () => {
     doubts: { cents: [1, 2] }
   }
   assert.deepEqual(paperFrom(JSON.parse(JSON.stringify(card))), card)
+  // Where a file was opened for the calendar, the card goes on saying so; without a day it says nothing.
+  const file = { ...card, reminded: '2027-01-08', remindedFile: true as const }
+  assert.deepEqual(paperFrom(JSON.parse(JSON.stringify(file))), file)
+  assert.equal(paperFrom({ ...file, reminded: '' })?.remindedFile, undefined)
   assert.equal(paperFrom({ ...card, kind: 'receipt' }), undefined)
   assert.equal(paperFrom({ ...card, cents: 1.5 }), undefined)
   assert.equal(doubtsFrom({ cents: ['1'], day: ['ieri'] }), undefined)

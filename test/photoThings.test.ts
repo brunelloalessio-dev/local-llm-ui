@@ -1,7 +1,14 @@
 // The three things photographed that are not papers: an exercise, a fridge and a sign.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { asksHints, checkResult, exerciseFrom, exerciseRead, tellsResult } from '../src/shared/exercise'
+import {
+  asksHints,
+  checkResult,
+  exerciseFrom,
+  exerciseRead,
+  tellsResult,
+  writtenExercise
+} from '../src/shared/exercise'
 import { asksFridge, fridgeRead, fridgeText, toBuy } from '../src/shared/fridge'
 import { TESTI } from '../src/shared/lingue/index'
 import { asksSign, signRead, signText } from '../src/shared/signs'
@@ -43,6 +50,18 @@ test('the words ask for the right thing, and ordinary requests do not', () => {
   for (const text of ['Riassumi senza darmi troppi dettagli', 'Leggi senza dirmi i nomi'])
     assert.ok(!asksHints(text), text)
   assert.ok(!asksFridge('Cosa preparo per l’appuntamento?') && asksFridge('Cosa preparo per cena?'))
+})
+
+test('an exercise written in the message is found, and a hint asked about something else is not one', () => {
+  assert.equal(writtenExercise('Aiutami, ma non dirmelo: 3x + 5 = 20'), '3x + 5 = 20')
+  assert.equal(writtenExercise('3x + 5 = 20. Aiutami ma non dirmelo'), '3x + 5 = 20.')
+  assert.match(writtenExercise('Aiutami con 3x + 5 = 20 ma non dirmelo'), /3x \+ 5 = 20/)
+  assert.match(
+    writtenExercise('Un treno fa 120 km in 1,5 ore, a che velocità va? Dammi un indizio'),
+    /^Un treno fa 120/
+  )
+  for (const text of ['Dammi un indizio', 'Dammi un indizio su come finisce il film', '3x + 5 = 20'])
+    assert.equal(writtenExercise(text), '', text)
 })
 
 test('a hint that gives the result away is not shown, one that says a number of the exercise is', () => {

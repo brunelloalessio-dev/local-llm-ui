@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { dayWords, reminderDay } from '../../../../shared/deadlines'
 import type { MinutesTask } from '../../../../shared/minutes'
+import { useReadyFrame } from '../../app/appFrame'
 import { useLanguage } from '../../language'
 import { ChoiceNameContext } from '../common/choiceName'
 import { Select } from '../common/Select'
@@ -32,8 +33,8 @@ export function MinutesRemind({
   // Only what every one of them can have: none is left out without a word.
   const possible = BEFORE.filter((days) => tasks.every(({ day }) => reminderDay(day, days, now)))
   const [before, setBefore] = useState(0)
-  // As in `ReminderChoice`: away from the Mac a file for the calendar opens for each.
-  const reminders = window.lume.kind === 'remote' || navigator.platform.startsWith('Mac')
+  // Of the computer that writes it, not of this device: a phone may be talking to a Windows one.
+  const { opensFiles } = useReadyFrame().state
   return (
     <div className="mt-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
       <ul className="space-y-1">
@@ -43,7 +44,7 @@ export function MinutesRemind({
           </li>
         ))}
       </ul>
-      {!reminders && <p className="text-xs text-white/70">{calendar.event.fileNote}</p>}
+      {opensFiles && <p className="text-xs text-white/70">{calendar.event.fileNote}</p>}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <ChoiceNameContext.Provider value={{ label: words.beforeLabel }}>
           <Select

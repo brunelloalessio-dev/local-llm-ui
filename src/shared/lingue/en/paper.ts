@@ -2,7 +2,7 @@ import type { Testi } from '../it'
 
 export const paper: Testi['paper'] = {
   button: 'Photograph a paper',
-  request: 'What came in the mail?',
+  request: 'Look at this photo: what is it?',
   title: 'Photographed paper',
   exercise: {
     title: 'Help me, but don’t tell me',
@@ -72,6 +72,7 @@ export const paper: Testi['paper'] = {
   project: 'Project',
   kept: (document, project) => `“${document}” is in the project ${project}.`,
   reminded: (day) => `Reminder added for ${day}.`,
+  remindedFile: (day) => `A file for the calendar was opened, for ${day}.`,
   legal: 'Fioca tells you what is written. It gives no legal advice.',
   check: 'Check date, amount and project.'
 }

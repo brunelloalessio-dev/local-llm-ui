@@ -56,6 +56,8 @@ export type PaperCard = PaperFacts & {
   document?: string
   /** The day of the reminder that was added. */
   reminded?: string
+  /** It was not a reminder but a file opened for the calendar: this computer has no Reminders. */
+  remindedFile?: true
 }
 
 /** What a click on the card sends: the day and the sum as they are on it, and where they go. */
@@ -63,7 +65,7 @@ export type PaperDecision = { day: string; cents: number | null } & ({ projectId
 
 /** The words that ask for it, as the button writes them; typed by hand beside a photo they do the same. */
 const ASKS =
-  /(?<!\p{L})(?:cosa mi (?:[eè]['’]?) arrivato|che carta [eè]['’]?(?: questa)?(?!\p{L})|what (?:came|did i get) in the (?:mail|post))/iu
+  /(?<!\p{L})(?:guarda questa foto: che cos['’][eè]|look at this photo: what is it|cosa mi (?:[eè]['’]?) arrivato|che carta [eè]['’]?(?: questa)?(?!\p{L})|what (?:came|did i get) in the (?:mail|post))/iu
 
 /** @param text - what the person wrote @returns whether it asks what a photographed paper is */
 export const asksPaper = (text: string): boolean => ASKS.test(text)
@@ -135,7 +137,7 @@ export const TABLE_AGAIN = question(
 )
 
 const EXERCISE = question(
-  'Chi ha scattato la foto vuole risolvere l’esercizio da solo. «testo»: copia l’esercizio. «tipo»: «equazione», ' +
+  'Chi chiede vuole risolvere l’esercizio da solo. «testo»: copia l’esercizio. «tipo»: «equazione», ' +
     '«sistema», «conto» se si risolve con un calcolo, anche un problema a parole, oppure «altro». «espressione»: per ' +
     'l’equazione copiala con «=», per il sistema le equazioni separate da «;», per il conto il solo calcolo che dà il ' +
     'risultato (120 / 1.5); moltiplicazioni con *, potenze con ^; vuoto per «altro». «risultato»: il risultato finale. ' +
@@ -353,6 +355,7 @@ export function paperFrom(value: unknown): PaperCard | undefined {
     ...(notice && { notice }),
     ...(projectId && { projectId }),
     ...(document && { document }),
-    ...(reminded && { reminded })
+    ...(reminded && { reminded }),
+    ...(reminded && value.remindedFile === true && { remindedFile: true as const })
   }
 }

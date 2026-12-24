@@ -19,6 +19,7 @@ export const activity: Testi['activity'] = {
   mendingCard: 'Fixing the card…',
   readingContract: 'Reading the contract…',
   preparing: 'Preparing everything…',
+  hints: 'Getting the hints ready…',
   readingMinutes: 'Reading the meeting…',
   readingPaper: 'Reading the paper…',
   unknownTool: 'Unknown tool…',

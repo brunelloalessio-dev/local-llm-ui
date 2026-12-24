@@ -86,7 +86,8 @@ export function snapshot(caller: Caller) {
     automazioni: getAutomations(),
     prompts: getPrompts(),
     lists: getLists(),
-    inCorso: replyInProgress()
+    inCorso: replyInProgress(),
+    opensFiles: process.platform !== 'darwin'
   }
 }
 

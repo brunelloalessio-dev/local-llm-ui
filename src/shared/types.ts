@@ -164,6 +164,8 @@ export type PersistedState = {
   kept?: KeptThing[]
   /** Only in the snapshots sent to a screen: it is not on disk. */
   inCorso?: InProgress | null
+  /** Only in the snapshots: this computer has no Reminders to write in, and opens a file for its calendar instead. */
+  opensFiles?: boolean
   /** Only in the snapshot for a paired computer: how the server calls it, and what it may change. */
   device?: { name: string; permissions: DevicePermissions }
 }

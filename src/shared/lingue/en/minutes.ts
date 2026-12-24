@@ -18,6 +18,7 @@ export const minutes: Testi['minutes'] = {
   remind: (count) => `Remind me (${count})`,
   listed: 'in the list',
   reminded: (day) => `reminder on ${day}`,
+  remindedFile: (day) => `file for the calendar, ${day}`,
   note: 'Every task comes from the words of the meeting. Reminders are for those with a day.',
   failed: 'They could not be added.'
 }

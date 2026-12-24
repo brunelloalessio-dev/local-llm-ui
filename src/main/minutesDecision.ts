@@ -37,9 +37,10 @@ async function remind(ids: [string, string], card: Minutes, tasks: number[], bef
   if (!due.length) return { ok: false, errore: words.gone }
   if (!calendarWriteOn(getSettings())) return { ok: false, errore: words.writeOff }
   for (const { at, day, title } of due) {
-    const problem = await writeEvent(dayReminder(title, day, card.document))
+    const proposal = dayReminder(title, day, card.document)
+    const problem = await writeEvent(proposal)
     if (problem) return { ok: false, errore: problem }
-    mark(...ids, [at], { reminded: day })
+    mark(...ids, [at], { reminded: day, ...(proposal.opensFile && { remindedFile: true }) })
   }
   return { ok: true }
 }

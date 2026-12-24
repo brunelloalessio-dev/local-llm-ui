@@ -26,6 +26,7 @@ export const activity = {
   mendingCard: 'Sistemo la scheda…',
   readingContract: 'Leggo il contratto…',
   preparing: 'Preparo tutto…',
+  hints: 'Preparo gli indizi…',
   readingMinutes: 'Leggo la riunione…',
   readingPaper: 'Leggo la carta…',
   unknownTool: 'Strumento sconosciuto…',

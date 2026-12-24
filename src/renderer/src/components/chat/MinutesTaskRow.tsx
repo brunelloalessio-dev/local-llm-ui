@@ -20,11 +20,12 @@ export function MinutesTaskRow({
   onToggle: () => void
 }) {
   const { minutes: words, week } = useLanguage().testi
-  const { what, who, when, day, listed, reminded, quote } = task
+  const { what, who, when, day, listed, reminded, remindedFile, quote } = task
   const say = (key: string) => dayWords(key, week.deadlines.locale, new Date())
   // The words of the meeting and the day worked out from them, side by side: a wrong one is seen.
   const by = when && day ? `${when} (${say(day)})` : when
-  const more = [who, by, listed && words.listed, reminded && words.reminded(say(reminded))].filter(Boolean).join(' · ')
+  const put = reminded && (remindedFile ? words.remindedFile : words.reminded)(say(reminded))
+  const more = [who, by, listed && words.listed, put].filter(Boolean).join(' · ')
   return (
     <li>
       <label className="flex cursor-pointer items-start gap-2 py-1.5" title={quote}>

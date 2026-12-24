@@ -67,6 +67,8 @@ export const MORNING_LINES_MAX = 400
 export const MORNING_TIMEOUT_MS = 120_000
 /** An exercise photographed: longest text, longest hint or result, and most hints. */
 export const EXERCISE_TEXT_MAX = 1200
+/** Fewest characters of an exercise written in a message. */
+export const EXERCISE_WRITTEN_MIN = 5
 export const EXERCISE_LINE_MAX = 300
 export const EXERCISE_HINTS_MAX = 5
 /** The photo of a fridge: recipes given back, and things seen in it. */

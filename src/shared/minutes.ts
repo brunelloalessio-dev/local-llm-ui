@@ -29,6 +29,8 @@ export type MinutesTask = {
   listed?: true
   /** The day of the reminder that was added. */
   reminded?: string
+  /** It was not a reminder but a file opened for the calendar: this computer has no Reminders. */
+  remindedFile?: true
 }
 
 /** The card under the answer. Nothing leaves it without a click. */
@@ -186,7 +188,12 @@ export const carriedMinutes = (card: Minutes, before: Minutes | undefined): Minu
   const again = card.tasks.map((task) => {
     const old = used.find((other) => same(task, other) || same(other, task))
     return old
-      ? { ...task, ...(old.listed && { listed: old.listed }), ...(old.reminded && { reminded: old.reminded }) }
+      ? {
+          ...task,
+          ...(old.listed && { listed: old.listed }),
+          ...(old.reminded && { reminded: old.reminded }),
+          ...(old.remindedFile && { remindedFile: old.remindedFile })
+        }
       : task
   })
   // One that was added and is not found this time stays: it is there, and the person should see it.
@@ -297,7 +304,8 @@ export function minutesFrom(value: unknown): Minutes | undefined {
           day: realDay(task.day),
           quote: oneLine(task.quote, MINUTES_QUOTE_MAX),
           ...(task.listed === true && { listed: true as const }),
-          ...(reminded && { reminded })
+          ...(reminded && { reminded }),
+          ...(reminded && task.remindedFile === true && { remindedFile: true as const })
         }
       ]
     })

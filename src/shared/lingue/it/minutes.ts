@@ -22,6 +22,8 @@ export const minutes = {
   listed: 'in lista',
   /** @param day The day of the reminder. */
   reminded: (day: string) => `promemoria il ${day}`,
+  /** Where there are no Reminders. @param day The day of the event in the file. */
+  remindedFile: (day: string) => `file per il calendario, ${day}`,
   note: 'Ogni compito viene dalle parole della riunione. I promemoria sono per quelli con un giorno.',
   failed: 'Non sono riuscito ad aggiungerli.'
 }

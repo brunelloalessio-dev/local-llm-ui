@@ -67,7 +67,10 @@ function keep(card: PaperCard, projectIdValue: unknown): Outcome & { projectId?:
 }
 
 /** Writes the reminder of a paper. @returns the day it is for, or why not */
-async function remind(card: PaperCard, before: unknown): Promise<Outcome & { reminded?: string }> {
+async function remind(
+  card: PaperCard,
+  before: unknown
+): Promise<Outcome & Pick<PaperCard, 'reminded' | 'remindedFile'>> {
   const words = computerTexts().week.deadlines
   const days =
     Number.isInteger(before) && (before as number) >= 0 && (before as number) <= REMINDER_BEFORE_MAX
@@ -85,7 +88,9 @@ async function remind(card: PaperCard, before: unknown): Promise<Outcome & { rem
   if (!proposal) return { ok: false, errore: words.gone }
   if (!calendarWriteOn(getSettings())) return { ok: false, errore: words.writeOff }
   const problem = await writeEvent(proposal)
-  return problem ? { ok: false, errore: problem } : { ok: true, reminded: proposal.start }
+  return problem
+    ? { ok: false, errore: problem }
+    : { ok: true, reminded: proposal.start, ...(proposal.opensFile && { remindedFile: true }) }
 }
 
 /**
@@ -118,10 +123,10 @@ export async function decidePaper(
   if (card.reminded || writing.has(messageId)) return { ok: true }
   writing.add(messageId)
   try {
-    const { ok, errore, reminded } = await remind(corrected, value.before)
+    const { ok, errore, ...done } = await remind(corrected, value.before)
     // ! A reminder confirms only its day: a sum still in doubt stays in doubt.
     const left = card.doubts?.cents && { cents: card.doubts.cents }
-    if (ok) change(conversationId, messageId, { day: numbers.day, reminded, ...(left && { doubts: left }) })
+    if (ok) change(conversationId, messageId, { day: numbers.day, ...done, ...(left && { doubts: left }) })
     return { ok, errore }
   } finally {
     writing.delete(messageId)

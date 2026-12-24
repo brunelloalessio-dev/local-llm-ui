@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { dayWords, reminderDay, type RemindOutcome } from '../../../../shared/deadlines'
+import { useReadyFrame } from '../../app/appFrame'
 import { useLanguage } from '../../language'
 import { ChoiceNameContext } from '../common/choiceName'
 import { Select } from '../common/Select'
@@ -30,8 +31,8 @@ export function ReminderChoice({
   const possible = BEFORE.filter((days) => reminderDay(due.day, days, now))
   const [before, setBefore] = useState(possible[0] ?? 0)
   const [outcome, setOutcome] = useState<'asking' | 'writing' | 'added' | 'opened' | string>('asking')
-  // Only for what is said before the click: from the phone the computer is not known until it answers.
-  const reminders = window.lume.kind === 'remote' || navigator.platform.startsWith('Mac')
+  // Of the computer that writes it, not of this device: a phone may be talking to a Windows one.
+  const { opensFiles } = useReadyFrame().state
 
   /** Adds it, and says what went wrong. */
   async function add() {
@@ -50,7 +51,7 @@ export function ReminderChoice({
   return (
     <div className="mt-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
       <p className="text-sm">{day && words.preview(due.title, dayWords(day, words.locale, now))}</p>
-      {!reminders && <p className="text-xs text-white/70">{calendar.event.fileNote}</p>}
+      {opensFiles && <p className="text-xs text-white/70">{calendar.event.fileNote}</p>}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <ChoiceNameContext.Provider value={{ label: words.beforeLabel }}>
           <Select

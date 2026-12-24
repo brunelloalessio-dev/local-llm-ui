@@ -44,6 +44,18 @@ test('an answer becomes a reminder, with its day and its words', async ({ fioca 
     await expect(there.getByRole('alert')).toBeVisible()
     if (process.env.SHOT) await phone.screenshot({ path: `${process.env.SHOT}/remind-phone.png` })
     if (calendar) expect(calendar.added()).toHaveLength(1)
+
+    // With a computer that has no Reminders the phone says it before the click: a file will open there.
+    const before = await app.evaluate(() => {
+      const { platform } = process
+      Object.defineProperty(process, 'platform', { value: 'win32' })
+      return platform
+    })
+    await phone.reload()
+    await there.getByRole('button', { name: 'Altro' }).tap()
+    await phone.getByRole('menuitem', { name: 'Ricordamelo' }).tap()
+    await expect(there.getByText('Si apre un file da aggiungere al calendario')).toBeVisible()
+    await app.evaluate((_, platform) => Object.defineProperty(process, 'platform', { value: platform }), before)
   } finally {
     await browser.close()
   }

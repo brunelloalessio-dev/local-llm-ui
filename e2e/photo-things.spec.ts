@@ -65,6 +65,29 @@ test('an exercise gives one hint at a time, checks the result, and says it only 
   }
 })
 
+test('an exercise written in the message has the same card, without a photo', async ({ fioca }) => {
+  const { window, ollama } = fioca
+  ollama.chores.push(
+    JSON.stringify({
+      testo: '3x + 5 = 20',
+      tipo: 'equazione',
+      espressione: '3x + 5 = 20',
+      risultato: 'x = 5',
+      indizi: ['Porta il 5 dall’altra parte.', 'Quindi x = 5.']
+    })
+  )
+  await window.locator('#messaggio').fill('Aiutami, ma non dirmelo: 3x + 5 = 20')
+  await window.getByRole('button', { name: 'Invia' }).click()
+  const card = window.getByRole('region', { name: 'Aiutami, ma non dirmelo' })
+  await expect(card.getByText('Porta il 5 dall’altra parte.')).toBeVisible()
+  await expect(card.getByText('Quindi x = 5.')).toHaveCount(0)
+  await card.getByRole('textbox', { name: 'Il tuo risultato' }).fill('5')
+  await card.getByRole('button', { name: 'Controlla' }).click()
+  await expect(card.getByText('Giusto!')).toBeVisible()
+  // The model was asked once for the hints, and never to answer.
+  expect(ollama.questions).toHaveLength(0)
+})
+
 test('a fridge gives recipes, and what is not in it goes in the list with a click', async ({ fioca }) => {
   const { window, ollama } = fioca
   await expect(window.locator('#messaggio')).toBeEnabled()
