@@ -87,6 +87,7 @@ export const projectDocuments = {
   searching: 'Cerco nei documenti del progetto…',
   /** @param query What was searched. */
   searched: (query: string) => `Ho cercato nei documenti: ${query}`,
+  diaryStays: ' Le pagine del diario restano sul computer.',
   /** @param count Documents that would be deleted with the project. */
   goWithProject: (count: number) =>
     count === 1 ? ' Anche il suo documento si cancella.' : ` Anche i suoi ${count} documenti si cancellano.`

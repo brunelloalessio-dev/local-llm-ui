@@ -1,3 +1,4 @@
+import { documentsGo } from './documentsGo'
 import { useState } from 'react'
 import type { Notebook } from '../../../../shared/types'
 import { useLanguage } from '../../language'
@@ -40,7 +41,7 @@ export function ProjectSheet({
   /** Asks for confirmation, saying what is lost, then deletes the project. */
   function confirmDelete() {
     const question =
-      texts.confirmRemove(project?.nome ?? '') + (documents ? testi.projectDocuments.goWithProject(documents) : '')
+      texts.confirmRemove(project?.nome ?? '') + documentsGo(project?.id ?? '', documents, testi.projectDocuments)
     if (window.confirm(question)) onDone(null)
   }
 

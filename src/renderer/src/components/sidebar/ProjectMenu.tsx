@@ -1,3 +1,4 @@
+import { documentsGo } from './documentsGo'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { FolderKanban, MoreHorizontal, Paperclip, Pencil, TextCursorInput, Trash2 } from 'lucide-react'
 import type { Notebook } from '../../../../shared/types'
@@ -28,7 +29,7 @@ export function ProjectMenu({ project }: { project: Notebook }) {
   function removeWithChats() {
     const question =
       labels.confermaEliminaConChat(project.nome, chatCount) +
-      (documents ? testi.projectDocuments.goWithProject(documents) : '')
+      documentsGo(project.id, documents, testi.projectDocuments)
     if (window.confirm(question)) onDeleteProject(project.id, true)
   }
 

@@ -54,5 +54,6 @@ export const projectDocuments: Testi['projectDocuments'] = {
   noHits: (query) => `Nothing about “${query}”.`,
   searching: 'Searching the project documents…',
   searched: (query) => `I searched the documents: ${query}`,
+  diaryStays: ' The pages of the diary stay on the computer.',
   goWithProject: (count) => (count === 1 ? ' Its document is deleted too.' : ` Its ${count} documents are deleted too.`)
 }
