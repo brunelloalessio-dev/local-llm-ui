@@ -25,6 +25,8 @@ test('a click blows the candle out, a second one changes nothing, and it lights 
   await newChat(window)
   const candle = candleOf(window)
   const flame = window.locator('[data-fiamma]')
+  // ! On a small screen it starts a few points above the edge, and the click scrolls it into sight: it is measured after.
+  await candle.scrollIntoViewIfNeeded()
   const before = await candle.boundingBox()
   await candle.click()
   await expect(flame).toHaveAttribute('data-spenta', 'true')
