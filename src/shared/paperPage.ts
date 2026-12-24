@@ -17,6 +17,21 @@ export type PaperPart =
 /** What goes on paper. `note` stands beside the day, as «Per 4 persone». */
 export type PaperPage = { title: string; note?: string; parts: PaperPart[] }
 
+/**
+ * A table of things under its heading, for a page where the first line of a table is not a heading of its own.
+ *
+ * @param title - the heading
+ * @param rows - one line a thing
+ * @returns the heading and the table, or nothing without lines
+ */
+export const titledTable = (title: string, rows: string[][]): PaperPart[] =>
+  rows.length
+    ? [
+        { kind: 'heading', text: title },
+        { kind: 'table', rows: [rows[0].map(() => ' '), ...rows] }
+      ]
+    : []
+
 /** The cells of a table that hold something: a sheet has an empty row and column more. */
 function filled(rows: string[][]): string[][] {
   const kept = rows.filter((row) => row.some((cell) => cell.trim()))

@@ -2,7 +2,7 @@ import { dayWords, daysTo } from '../../../../shared/deadlines'
 import type { Dossier, DossierDay } from '../../../../shared/dossier'
 import { eurosText } from '../../../../shared/expenses'
 import type { Testi } from '../../../../shared/lingue/index'
-import type { PaperPage, PaperPart } from '../../../../shared/paperPage'
+import { titledTable, type PaperPage } from '../../../../shared/paperPage'
 
 /**
  * The dossier for paper: the answers on top, then a table for each part.
@@ -21,15 +21,6 @@ export function dossierPage(
   const say = (day: string) => (day ? dayWords(day, testi.week.deadlines.locale, now) : words.noDay)
   const from = ({ document, page }: { document: string; page: number | null }) =>
     `${document}${page === null ? '' : `, ${words.page(page)}`}`
-  /** A part with its heading, when it has lines. */
-  const table = (title: string, rows: string[][]): PaperPart[] =>
-    // The first row is the heading of the table: here every line is a thing, and the title stands above.
-    rows.length
-      ? [
-          { kind: 'heading', text: title },
-          { kind: 'table', rows: [rows[0].map(() => ' '), ...rows] }
-        ]
-      : []
   const { cover, spent, sums } = dossier
   const top = [
     cover &&
@@ -40,19 +31,19 @@ export function dossierPage(
     title: name,
     note: top.join(' · ') || undefined,
     parts: [
-      ...table(
+      ...titledTable(
         words.days,
         dossier.days.map((day) => [say(day.day), nameOf(day), from(day)])
       ),
-      ...table(
+      ...titledTable(
         words.sums,
         sums.map((sum) => [say(sum.day), sum.what, eurosText(sum.cents, language), from(sum)])
       ),
-      ...table(
+      ...titledTable(
         words.people,
         dossier.people.map(({ name: who, phone, email }) => [who, phone, email])
       ),
-      ...table(
+      ...titledTable(
         words.documents,
         dossier.documents.flatMap(({ kind, names }) =>
           names.map((name) => [words.kinds[kind], [name, dossier.places[name]].filter(Boolean).join(' · ')])

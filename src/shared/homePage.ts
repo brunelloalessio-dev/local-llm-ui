@@ -6,7 +6,7 @@ import { dayWords } from './deadlines'
 import type { Dossier, DossierDay } from './dossier'
 import { localDay } from './dayKey'
 import type { Testi } from './lingue/index'
-import type { PaperPage, PaperPart } from './paperPage'
+import { titledTable, type PaperPage } from './paperPage'
 
 /** A project with its dossier. */
 export type HomeProject = { name: string; dossier: Dossier }
@@ -45,15 +45,10 @@ export function homePage(
         names.map((document) => [words.kinds[kind], from(name, document), dossier.places[document] ?? ''])
       )
   )
-  /** A part with its heading, when it has lines. */
-  const table = (title: string, rows: string[][]): PaperPart[] =>
-    // The first row of a table is its heading: here every line is a thing, and the title stands above.
-    rows.length
-      ? [
-          { kind: 'heading', text: title },
-          { kind: 'table', rows: [rows[0].map(() => ' '), ...rows] }
-        ]
-      : []
-  const parts = [...table(home.call, people), ...table(home.due, days), ...table(home.contracts, contracts)]
+  const parts = [
+    ...titledTable(home.call, people),
+    ...titledTable(home.due, days),
+    ...titledTable(home.contracts, contracts)
+  ]
   return parts.length ? { title: home.title, note: home.note, parts } : null
 }

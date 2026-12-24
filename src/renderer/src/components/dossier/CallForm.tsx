@@ -10,6 +10,7 @@ import { PrintButton } from '../common/PrintButton'
 import { refreshProjectDocuments } from '../sidebar/projectDocsStore'
 import { CallField } from './CallField'
 
+/** The sheet before anything is read or typed. */
 const EMPTY: CallNotes = { firm: '', account: '', ask: '', operator: '', number: '' }
 
 /**
@@ -49,6 +50,7 @@ export function CallForm({ project, onBack }: { project: Notebook; onBack: () =>
         last.cents === undefined ? '' : eurosText(last.cents, lingua)
       )
     : ''
+  /** One line of the sheet, which forgets «kept» once changed. */
   const field = (name: keyof CallNotes, label: string) => (
     <CallField
       label={label}
