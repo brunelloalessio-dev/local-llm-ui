@@ -13,6 +13,7 @@ import type { FillApi } from './fillTemplate'
 import type { TidyApi } from './tidy'
 import type { WhisperApi } from './whisperInstall'
 import type { LedgerApi } from './ledger'
+import type { DiaryApi } from './diary'
 import type { MorningApi } from './morning'
 import type { FaceApi } from './faceToFace'
 import type { KeptThing } from './kept'
@@ -341,6 +342,7 @@ export type Command =
   | 'new-chat'
   | 'settings'
   | 'morning'
+  | 'diary'
   | 'quick-reset'
   | 'talk-stop'
   | 'retry'
@@ -361,6 +363,7 @@ export type LumeApi = CardApi &
   DeadlinesApi &
   BookReviewApi &
   DossierApi &
+  DiaryApi &
   FillApi &
   TidyApi &
   WhisperApi &

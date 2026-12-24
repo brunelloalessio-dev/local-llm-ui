@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useCloseSheet } from '../common/closeSheet'
+import { showDiary } from '../diary/diaryStore'
 import { showMorning } from '../morning/morningStore'
-import { MORNING_ID, type ReadyAutomation } from '../../../../shared/automations'
+import { DIARY_ID, MORNING_ID, type ReadyAutomation } from '../../../../shared/automations'
 import { type AutomationResult } from '../../../../shared/types'
 import { useLanguage } from '../../language'
 import { useAutomations } from './automationsState'
@@ -41,10 +42,14 @@ export function useAutomationSheet() {
     setErrorText('')
     setDraft(next)
   }
-  /** Opens the morning sheet in place of this one. */
-  const openMorning = () => {
+  /** Opens the sheet an automation is for in place of this one. @returns false when it writes a chat instead */
+  const openSheet = (id: string): boolean => {
+    const show =
+      id === MORNING_ID && window.lume.morning ? showMorning : id === DIARY_ID && window.lume.diary && showDiary
+    if (!show) return false
     close()
-    showMorning(true)
+    show(true)
+    return true
   }
   /** Says that the last run was looked at. Without the computer nothing changes: it stays in its group. */
   const markSeen = (id: string) => void ask(() => window.lume.vistaAutomazione(id))
@@ -86,11 +91,11 @@ export function useAutomationSheet() {
         draft: automation,
         ask,
         onOpenChat: host.onOpenChat,
-        openMorning
+        openSheet
       })
     },
     tryNow: () =>
-      tryDraft({ readOnly: host.readOnly, changed, save, draft, ask, onOpenChat: host.onOpenChat, openMorning })
+      tryDraft({ readOnly: host.readOnly, changed, save, draft, ask, onOpenChat: host.onOpenChat, openSheet })
   }
 }
 
@@ -155,7 +160,7 @@ async function saveDraft(
  * @param input.draft which one: the draft, or one of the list; null when there is none
  * @param input.ask the call to the computer
  * @param input.onOpenChat opens the chat of the trial
- * @param input.openMorning opens the morning sheet, which has no chat
+ * @param input.openSheet opens the sheet of one that has no chat
  * @returns nothing
  */
 async function tryDraft(input: {
@@ -165,13 +170,13 @@ async function tryDraft(input: {
   draft: { id: string } | null
   ask: (operation: () => Promise<AutomationResult>) => Promise<AutomationResult | null>
   onOpenChat: (chatId: string, state: AutomationResult['state']) => void
-  openMorning: () => void
+  openSheet: (id: string) => boolean
 }): Promise<void> {
   if (!input.draft) return
   // Try what is on screen: save first, if something changed.
   if (!input.readOnly && input.changed && !(await input.save())) return
-  // The morning sheet is a page of the window, not a chat: elsewhere the computer says where it opens.
-  if (input.draft.id === MORNING_ID && window.lume.morning) return input.openMorning()
+  // The morning sheet and the diary are of the window: elsewhere the computer says where they open.
+  if (input.openSheet(input.draft.id)) return
   const result = await input.ask(() => window.lume.provaAutomazione(input.draft!.id))
   if (result?.chatId) input.onOpenChat(result.chatId, result.state)
 }

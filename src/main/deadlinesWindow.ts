@@ -17,6 +17,7 @@ import {
   type ListedDeadline,
   type RemindOutcome
 } from '../shared/deadlines'
+import { DIARY_PROJECT } from '../shared/diary'
 import { DEADLINES_HIDDEN_MAX, EVENT_TITLE_MAX, REMINDER_BEFORE_MAX } from '../shared/limits'
 import { boundedText, oneLine } from '../shared/validate'
 import { writeEvent } from './eventDecision'
@@ -41,8 +42,10 @@ function hiddenMarks(): string[] {
 
 /** @returns every deadline of every project, the wrong ones too, from the nearest */
 function allDeadlines(now: Date): ListedDeadline[] {
+  // ! Not in the diary: every page begins with a date, and «scade» there is a memory, not a paper.
   return getSettings()
-    .quaderni.flatMap(({ id, nome }) =>
+    .quaderni.filter(({ id }) => id !== DIARY_PROJECT)
+    .flatMap(({ id, nome }) =>
       projectDocuments(id).flatMap((doc) =>
         documentDeadlines(doc, now).map((item) => ({
           ...item,

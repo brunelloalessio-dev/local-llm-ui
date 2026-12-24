@@ -1,19 +1,19 @@
-import { MORNING_ID } from '../../../../shared/automations'
+import { opensSheet } from '../../../../shared/automations'
 import { useAutomationSheetState } from './automationSheet'
 
 /**
  * Name, request and time of the automation being written.
  *
- * @returns the three fields, or only the time for the morning sheet
+ * @returns the three fields, or only the time for the morning sheet and the diary
  */
 export function AutomationFields() {
   const { draft, texts, update } = useAutomationSheetState()
   if (!draft) return null
-  // The morning sheet has its own name and asks nothing of the model: only the hour can change.
-  const morning = draft.id === MORNING_ID
+  // The morning sheet and the diary have their own name and ask nothing of the model: only the hour can change.
+  const fixed = opensSheet(draft.id)
   return (
     <>
-      {!morning && (
+      {!fixed && (
         <>
           <label className="block">
             <span className="mb-1 block text-xs text-white/70">{texts.name}</span>

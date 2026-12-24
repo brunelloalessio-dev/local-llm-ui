@@ -1,5 +1,5 @@
 import { ChevronLeft } from 'lucide-react'
-import { MORNING_ID, shownName } from '../../../../shared/automations'
+import { DIARY_ID, MORNING_ID, opensSheet, shownName } from '../../../../shared/automations'
 import { useLanguage } from '../../language'
 import { Sheet } from '../common/Sheet'
 import { AutomationActions } from './AutomationActions'
@@ -20,10 +20,11 @@ import { useAutomationSheetState } from './automationSheet'
  */
 export function AutomationForm() {
   const { draft, saved, texts, readOnly, errorText, show, save } = useAutomationSheetState()
-  const inside = useLanguage().testi.morning.chosenInside
+  const { morning, diary } = useLanguage().testi
   if (!draft) return null
-  // The morning sheet is put together by Fioca: only when it comes and how it tells can change.
-  const morning = draft.id === MORNING_ID
+  // The morning sheet and the diary are Fioca's own: only when they come and how they tell can change.
+  const fixed = opensSheet(draft.id)
+  const inside = draft.id === MORNING_ID ? morning.chosenInside : draft.id === DIARY_ID ? diary.chosenInside : ''
   return (
     <Sheet title={saved ? shownName(saved, texts) : texts.newTitle}>
       <form
@@ -39,14 +40,14 @@ export function AutomationForm() {
           {texts.all}
         </button>
         <fieldset disabled={readOnly} className="space-y-3 disabled:opacity-60">
-          {morning && <p className="text-white/70">{inside}</p>}
+          {inside && <p className="text-white/70">{inside}</p>}
           <AutomationFields />
-          {!morning && <AutomationTrigger />}
-          {!morning && <AutomationFolder />}
+          {!fixed && <AutomationTrigger />}
+          {!fixed && <AutomationFolder />}
           <AutomationRepeat />
-          {!morning && <AutomationChoices />}
-          <AutomationAlert />
-          {!morning && <AutomationNotes />}
+          {!fixed && <AutomationChoices />}
+          {draft.id !== DIARY_ID && <AutomationAlert />}
+          {!fixed && <AutomationNotes />}
         </fieldset>
         {errorText && <p className="text-xs leading-5 text-red-300">{errorText}</p>}
         <AutomationActions />

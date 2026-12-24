@@ -25,6 +25,7 @@ import { TriesOverlay } from './TriesOverlay'
 import { ReviewOverlay } from './ReviewOverlay'
 import { StudyOverlay } from './StudyOverlay'
 import { WeekOverlay } from './WeekOverlay'
+import { DiaryOverlay } from './DiaryOverlay'
 import { MorningOverlay } from './MorningOverlay'
 import { MeetingsOverlay } from './MeetingsOverlay'
 import { YearAuto } from './YearAuto'
@@ -52,6 +53,7 @@ export function AppSheets() {
       <LedgerOverlay />
       <TidyOverlay />
       <MorningOverlay />
+      <DiaryOverlay />
       <WeekOverlay />
       <TagNamesOverlay />
       <StudyOverlay />

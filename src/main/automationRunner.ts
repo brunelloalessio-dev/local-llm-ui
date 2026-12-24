@@ -7,7 +7,8 @@ import { RUN_PREVIEW_MAX } from '../shared/automationLog'
 import { notesNote } from '../shared/automationNotes'
 import {
   DIGEST_ID,
-  MORNING_ID,
+  DIARY_ID,
+  opensSheet,
   newAttempt,
   heldUntil,
   dueTime,
@@ -53,6 +54,7 @@ import { shouldWaitForCharger } from '../shared/battery'
 import { readBattery } from './battery'
 import { upcomingEventRun } from './eventAutomation'
 import { eventKey } from '../shared/eventAutomation'
+import { wroteOn } from './diary'
 import { prepareMorning } from './morning'
 import { commentOnTable, isMonthClose, saveMonthClose, tableFor } from './monthCloseRun'
 
@@ -316,19 +318,27 @@ export function noteMissedRuns(now = new Date()): void {
 }
 
 /**
- * Prepares the morning sheet at its time. It has no chat: the notice opens the page.
+ * Prepares the morning sheet at its time, or reminds of the diary. They have no chat: the notice opens the sheet.
  *
  * @param run - the automation and its appointment
  * @param now - the current moment
  * @param onFinished - told when the page is ready
  */
-async function runMorning(
+async function runSheet(
   { automazione: automation, previsto: planned }: DueRun,
   now: Date,
   onFinished: (finished: Finished) => void
 ): Promise<void> {
   recordOutcome(automation.id, newAttempt(automation, planned, now))
   const startedAt = Date.now()
+  if (automation.id === DIARY_ID) {
+    recordOutcome(automation.id, { ...newAttempt(automation, planned, now), fatto: true })
+    logRun(automation.id, startedAt, false, undefined, computerTexts().diary.onComputer)
+    recordUnseen(automation.id, false)
+    // Who has already written today is left in peace.
+    if (!wroteOn(localDay(planned))) onFinished({ automazione: automation, chatId: '' })
+    return publish({ type: 'cambiato' })
+  }
   const text = await prepareMorning()
   recordOutcome(automation.id, { ...newAttempt(automation, planned, now), fatto: true })
   // A run missed before is made up for: nothing of it waits any more.
@@ -359,11 +369,11 @@ export async function checkAutomations(
   let keepAwake: number | undefined
   try {
     // ! Before looking for the model: the page comes out also without it, only without its two lines.
-    const morning = nextDueRun(
-      scheduled().filter(({ id }) => id === MORNING_ID),
+    const sheet = nextDueRun(
+      scheduled().filter(({ id }) => opensSheet(id)),
       now
     )
-    if (morning) return await runMorning(morning, now, onFinished)
+    if (sheet) return await runSheet(sheet, now, onFinished)
     // A model that does not respond does not count as an attempt: retried next round.
     if (!(await ollamaStatus(getSettings())).online || replyInProgress()) return
     // Read again: during the wait it may have been turned off or moved.

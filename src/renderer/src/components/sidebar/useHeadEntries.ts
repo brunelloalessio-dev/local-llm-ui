@@ -6,12 +6,14 @@ import {
   GraduationCap,
   Library,
   ListChecks,
+  NotebookPen,
   Sunrise,
   Wallet,
   type LucideIcon
 } from 'lucide-react'
 import { HEAD_ENTRY_IDS, type HeadEntryId } from '../../../../shared/topEntries'
 import { useLanguage } from '../../language'
+import { showDiary } from '../diary/diaryStore'
 import { showKept } from '../kept/keptStore'
 import { showLedger } from '../ledger/ledgerStore'
 import { showLists } from '../lists/listsSheetStore'
@@ -34,7 +36,7 @@ export type HeadEntry = {
 }
 
 /**
- * The entries this device has, in the order they are shown. The morning sheet, the spending and the
+ * The entries this device has, in the order they are shown. The morning sheet, the diary, the spending and the
  * Downloads are only in the window (the Calendar, what the documents say and the names of the files do not travel), the cards only for who has some.
  *
  * @returns the entries
@@ -57,6 +59,7 @@ export function useHeadEntries(): HeadEntry[] {
       count: cards || undefined,
       run: () => showStudy(true)
     },
+    diary: Boolean(window.lume.diary) && { icon: NotebookPen, label: testi.diary.title, run: () => showDiary(true) },
     lists: { icon: ListChecks, label: testi.lists.menu, run: () => showLists(true) },
     automations: onAutomations && { icon: Clock, label: testi.barra.automazioni, run: onAutomations },
     kept: { icon: Library, label: testi.kept.menu, run: () => showKept(true) },

@@ -1,5 +1,5 @@
 import type { Body, OperationName } from '../../shared/operations'
-import { MORNING_ID, needsInput } from '../../shared/automations'
+import { DIARY_ID, needsInput, opensSheet } from '../../shared/automations'
 import { boundedText } from '../../shared/validate'
 import { runNow } from '../automationRunner'
 import { busyMessage, replyInProgress } from '../chat'
@@ -63,8 +63,8 @@ export function automationOps(): Partial<Record<OperationName, Handler>> {
       // ! The morning sheet is not a chat: the window opens it by itself, another device cannot.
       const refusal = !automation
         ? computerTexts().errors.automationGone
-        : automation.id === MORNING_ID
-          ? computerTexts().morning.onComputer
+        : opensSheet(automation.id)
+          ? computerTexts()[automation.id === DIARY_ID ? 'diary' : 'morning'].onComputer
           : replyInProgress()
             ? busyMessage()
             : ''

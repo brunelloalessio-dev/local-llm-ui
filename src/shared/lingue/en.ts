@@ -53,6 +53,7 @@ import { bills } from './en/bills'
 import { translate } from './en/translate'
 import { voiceReply } from './en/voiceReply'
 import { contract } from './en/contract'
+import { diary } from './en/diary'
 import { dossier } from './en/dossier'
 import { minutes } from './en/minutes'
 import { ledger } from './en/ledger'
@@ -209,6 +210,7 @@ export const en: Testi = {
   translate,
   voiceReply,
   contract,
+  diary,
   dossier,
   minutes,
   ledger,

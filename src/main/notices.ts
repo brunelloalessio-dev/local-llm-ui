@@ -1,6 +1,6 @@
 // The notices of the system: an automation that has finished, a timer that ran out, a long answer that is ready.
 import { Notification, type BrowserWindow } from 'electron'
-import { doneMessage, MORNING_ID } from '../shared/automations'
+import { DIARY_ID, doneMessage, MORNING_ID } from '../shared/automations'
 import type { ChatEvent, Command } from '../shared/types'
 import type { Finished } from './automationRunner'
 import { computerTexts } from './language'
@@ -43,7 +43,11 @@ export function notices(
       // With the window in front, the new chat is already visible.
       if (!Notification.isSupported() || focused()) return
       show(automation.id, doneMessage(automation, computerTexts().automations), () =>
-        automation.id === MORNING_ID ? sendCommand('morning') : openChat(chatId)
+        automation.id === MORNING_ID
+          ? sendCommand('morning')
+          : automation.id === DIARY_ID
+            ? sendCommand('diary')
+            : openChat(chatId)
       )
     },
 

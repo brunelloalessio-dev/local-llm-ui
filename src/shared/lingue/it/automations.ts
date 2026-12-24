@@ -211,11 +211,17 @@ export const automations = {
    * @param name Name of the automation.
    */
   replyReady: (name: string) => `«${name}»: la risposta è pronta.`,
+  /** The notice of the evening. */
+  diaryNotice: 'Com’è andata oggi? Bastano due minuti.',
   /** The ready-made automations, by their id. */
   presets: {
     'pronta-mattino': {
       nome: 'Il foglio del mattino',
       richiesta: 'Prepara il foglio del mattino: impegni di oggi, scadenze, promemoria e cosa aspetta me.'
+    },
+    'pronta-diario': {
+      nome: 'Il diario della sera',
+      richiesta: 'Ricordami di raccontare com’è andata la giornata.'
     },
     'pronta-notizie': {
       nome: 'Notizie a pranzo',

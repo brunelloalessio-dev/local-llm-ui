@@ -5,6 +5,7 @@ export const HEAD_ENTRY_IDS = [
   'morning',
   'week',
   'study',
+  'diary',
   'lists',
   'automations',
   'kept',

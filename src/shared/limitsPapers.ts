@@ -59,6 +59,9 @@ export const FACT_TEXT_MAX = 100
 export const DOSSIER_PARTS_MAX = 4
 export const DOSSIER_TIMEOUT_MS = 180_000
 export const DOSSIER_CHATS_MAX = 8
+/** A page of the diary, in characters, and how long one may speak. */
+export const DIARY_PAGE_MAX = 12_000
+export const DIARY_SECONDS = 120
 /** The row of months of a dossier: how many, how many of them already gone, and what counts as coming soon. */
 export const TIMELINE_MONTHS = 12
 export const TIMELINE_MONTHS_BEFORE = 3

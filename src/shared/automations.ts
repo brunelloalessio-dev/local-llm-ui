@@ -1,6 +1,6 @@
 /** Automations: requests that start on their own. Here: when one is due, which one, and how it reads. */
 
-import { automations as ITALIAN } from './lingue/it/automations'
+import { DIARY_ID, MONTH_CLOSE_ID, READY_AUTOMATIONS } from './readyAutomations'
 import { LINGUE, TESTI, type Testi } from './lingue/index'
 import { localDay } from './dayKey'
 import { isDue, VALID_TIME, atTime, hasAttemptsLeft, digestPrompt, type RunOutcome } from './digest'
@@ -19,6 +19,8 @@ import {
 import { boundedText, oneLine, trimmedText } from './validate'
 import { readRunLog, type RunRecord } from './automationLog'
 import { isMonthDay, runsOn, type MonthDay } from './monthDay'
+
+export { DIARY_ID, MONTH_CLOSE_ID, MORNING_ID, opensSheet, READY_AUTOMATIONS } from './readyAutomations'
 
 /** A saved automation. ! The field names are stored on disk and travel over the network. */
 export type Automation = {
@@ -437,108 +439,6 @@ export function digestTimeOf(automations: Automation[]): string {
   return digest?.attiva ? digest.ora : ''
 }
 
-/** The ready-made automation that prepares the month's closing from a project's documents. */
-export const MONTH_CLOSE_ID = 'pronta-chiusura-mese'
-/** The ready-made automation that prepares the morning sheet. ! It writes no chat: the page stays in the window. */
-export const MORNING_ID = 'pronta-mattino'
-
-/**
- * The proposals shown switched off in the list. The id is fixed: once saved, a proposal
- * is not offered again even if renamed, and it comes back when deleted.
- */
-export const READY_AUTOMATIONS: ReadyAutomation[] = [
-  {
-    id: MORNING_ID,
-    ...ITALIAN.presets[MORNING_ID],
-    ora: '07:00',
-    giorni: [0, 1, 2, 3, 4, 5, 6],
-    quadernoId: '',
-    // The Calendar and the documents are on the page: weather and news are read by the program.
-    webSearch: false,
-    mode: 'chat',
-    attiva: false
-  },
-  {
-    id: 'pronta-notizie',
-    ...ITALIAN.presets['pronta-notizie'],
-    ora: '12:30',
-    giorni: [0, 1, 2, 3, 4, 5, 6],
-    quadernoId: '',
-    webSearch: true,
-    mode: 'chat',
-    attiva: false
-  },
-  {
-    id: 'pronta-settimana',
-    ...ITALIAN.presets['pronta-settimana'],
-    ora: '07:00',
-    giorni: [1],
-    quadernoId: '',
-    // It is about personal facts, which must not end up in a search.
-    webSearch: false,
-    mode: 'chat',
-    attiva: false
-  },
-  {
-    id: 'pronta-novita',
-    ...ITALIAN.presets['pronta-novita'],
-    ora: '08:00',
-    giorni: [1, 2, 3, 4, 5],
-    quadernoId: '',
-    webSearch: true,
-    mode: 'chat',
-    attiva: false,
-    // Days with nothing new stay quiet.
-    onlyIfChanged: true
-  },
-  {
-    id: 'pronta-offerte',
-    ...ITALIAN.presets['pronta-offerte'],
-    ora: '09:00',
-    giorni: [6],
-    quadernoId: '',
-    webSearch: true,
-    mode: 'chat',
-    attiva: false
-  },
-  {
-    id: 'pronta-digest-settimana',
-    ...ITALIAN.presets['pronta-digest-settimana'],
-    // Sunday evening: the week is over and there is time to read.
-    ora: '18:00',
-    giorni: [0],
-    quadernoId: '',
-    webSearch: true,
-    mode: 'chat',
-    attiva: false
-  },
-  {
-    id: 'pronta-pagina',
-    ...ITALIAN.presets['pronta-pagina'],
-    ora: '09:00',
-    giorni: [1, 2, 3, 4, 5],
-    quadernoId: '',
-    webSearch: true,
-    mode: 'chat',
-    attiva: false,
-    onlyIfChanged: true
-  },
-  {
-    id: MONTH_CLOSE_ID,
-    ...ITALIAN.presets[MONTH_CLOSE_ID],
-    ora: '09:00',
-    giorni: [1, 2, 3, 4, 5],
-    // The last working day: the list arrives while there is still time to act on it.
-    monthDay: 'lastWorkday',
-    // Shown only with a project that has documents: `readyToShow` puts the first one here.
-    quadernoId: '',
-    // Policies and contracts must not end up in a web search.
-    webSearch: false,
-    mode: 'chat',
-    attiva: false
-  }
-]
-
 /** The mark of a ready-made request that still wants something from the person: `[…]`. */
 const BLANK_MARK = /\[[^\]]*\]/
 
@@ -636,6 +536,7 @@ export function chatTitle(automation: Automation, when: Date, texts: AutomationT
  * @returns The text of the notification.
  */
 export function doneMessage(automation: Automation, texts: AutomationTexts): string {
+  if (automation.id === DIARY_ID) return texts.diaryNotice
   return isOriginalDigest(automation) ? texts.digestReady : texts.replyReady(automation.nome)
 }
 

@@ -1,0 +1,31 @@
+import type { Testi } from '../it'
+
+export const diary: Testi['diary'] = {
+  title: 'Diary',
+  subtitle: 'It stays on this computer. Your voice becomes text and the sound is not kept.',
+  ask: 'How was today?',
+  more: 'Anything else to tell?',
+  tell: 'Tell it, two minutes',
+  write: 'Write',
+  stop: 'I am done',
+  left: (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} left`,
+  listening: 'I am listening…',
+  text: 'Today’s page',
+  keep: 'Keep',
+  drop: 'Throw away',
+  search: 'Search the diary',
+  nothing: 'No page with these words.',
+  pages: 'Pages',
+  today: 'Today',
+  yesterday: 'Yesterday',
+  edit: 'The text of the page',
+  save: 'Save',
+  cancel: 'Cancel',
+  remove: 'Delete',
+  confirmRemove: (day) => `Delete the page of ${day}? It cannot be recovered.`,
+  noMic: 'The microphone did not start. You can write.',
+  failed: 'I could not save it. The text is still here.',
+  note: 'The pages are in the “Diary” project: open a chat there to ask about what you told. They are not in the weekly copy; Settings › Data › Export my data takes them out.',
+  onComputer: 'The diary opens in the Fioca window on the computer.',
+  chosenInside: 'At the chosen time a notice comes, only if you have not written anything that day.'
+}

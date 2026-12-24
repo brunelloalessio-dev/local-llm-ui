@@ -256,3 +256,30 @@
   animation: none;
   opacity: 0;
 }
+
+/* A candle that burns down (`WaxCandle`): the wax and what is on it move together, a little at a time. */
+.wax-candle-wax {
+  transition:
+    y 1s linear,
+    height 1s linear;
+}
+
+.wax-candle-top {
+  transition: transform 1s linear;
+}
+
+.wax-candle-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: wax-candle-sway 2.7s ease-in-out infinite;
+}
+
+@keyframes wax-candle-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg) scaleY(0.96);
+  }
+  50% {
+    transform: rotate(3deg) scaleY(1.06);
+  }
+}

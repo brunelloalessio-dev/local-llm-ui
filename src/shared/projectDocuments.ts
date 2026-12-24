@@ -17,7 +17,7 @@ import { factsFrom, type DocumentFacts } from './documentFacts'
 import type { DocumentMatch } from './documentFind'
 import { fold, searchWords } from './memorySearch'
 import { splitIntoParts } from './documentParts'
-import { LEADING_MARK } from './partMark'
+import { DAY_MARK, LEADING_MARK } from './partMark'
 import { boundedText, isObject, oneLine } from './validate'
 
 /** The name of the tool the model calls. */
@@ -192,7 +192,10 @@ export function documentPieces(text: string): Omit<DocumentHit, 'name'>[] {
     }
     const body = mark ? block.slice(mark[0].length) : block
     if (!body.trim()) continue
-    for (const part of splitIntoParts(body, DOCUMENT_PIECE_CHARS)) {
+    // A long page of the diary: each of its parts says the day, or nobody would know when it was.
+    const day = DAY_MARK.exec(body)?.[0] ?? ''
+    for (const [at, piece] of splitIntoParts(body, DOCUMENT_PIECE_CHARS).entries()) {
+      const part = at ? day + piece : piece
       if (current && current.length + part.length + 2 > DOCUMENT_PIECE_CHARS) flush()
       if (!current) currentPage = page
       current = current ? `${current}\n\n${part}` : part

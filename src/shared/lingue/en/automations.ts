@@ -171,10 +171,15 @@ export const automations: Testi['automations'] = {
     return `Give me the digest of today’s news, in Italy and around the world. ${opening}, read the useful pages and cite your sources.`
   },
   replyReady: (name: string) => `“${name}”: the answer is ready.`,
+  diaryNotice: 'How was today? Two minutes are enough.',
   presets: {
     'pronta-mattino': {
       nome: 'The morning sheet',
       richiesta: 'Prepare the morning sheet: today’s appointments, deadlines, reminders and what is waiting for me.'
+    },
+    'pronta-diario': {
+      nome: 'The evening diary',
+      richiesta: 'Remind me to tell how the day went.'
     },
     'pronta-notizie': {
       nome: 'Lunchtime news',
